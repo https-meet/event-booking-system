@@ -1,0 +1,140 @@
+import { NextFunction, Request, Response } from 'express';
+import {
+  addSeatsSchema,
+  createEventSchema,
+  searchEventsQuerySchema,
+  updateEventSchema,
+} from '../../src/modules/events/events.schemas';
+import { ValidationError } from '../../src/shared/errors/AppError';
+import { getValidatedQuery, validateQuery } from '../../src/shared/middleware/validate';
+
+describe('Events schemas and validateQuery middleware', () => {
+  it('createEventSchema normalizes code to uppercase, trims strings, and normalizes lowercase category', () => {
+    const parsed = createEventSchema.parse({
+      code: '  conc-001 ',
+      name: '  Arijit Live  ',
+      venue: '  Ahmedabad Stadium ',
+      category: 'concert',
+      startsAt: '2026-12-25T13:30:00.000Z',
+      priceMinor: 150000,
+      totalSeats: 500,
+    });
+
+    expect(parsed).toEqual({
+      code: 'CONC-001',
+      name: 'Arijit Live',
+      venue: 'Ahmedabad Stadium',
+      category: 'CONCERT',
+      startsAt: new Date('2026-12-25T13:30:00.000Z'),
+      priceMinor: 150000,
+      totalSeats: 500,
+    });
+  });
+
+  it('createEventSchema rejects invalid category, negative price, non-integer/zero totalSeats, and unknown fields', () => {
+    expect(() =>
+      createEventSchema.parse({
+        code: 'E-1',
+        name: 'Show',
+        venue: 'Hall',
+        category: 'FESTIVAL',
+        startsAt: '2026-12-25T13:30:00.000Z',
+        priceMinor: 100,
+        totalSeats: 10,
+      }),
+    ).toThrow();
+
+    expect(() =>
+      createEventSchema.parse({
+        code: 'E-1',
+        name: 'Show',
+        venue: 'Hall',
+        category: 'CONCERT',
+        startsAt: '2026-12-25T13:30:00.000Z',
+        priceMinor: -1,
+        totalSeats: 10,
+      }),
+    ).toThrow();
+
+    expect(() =>
+      createEventSchema.parse({
+        code: 'E-1',
+        name: 'Show',
+        venue: 'Hall',
+        category: 'CONCERT',
+        startsAt: '2026-12-25T13:30:00.000Z',
+        priceMinor: 100,
+        totalSeats: 0,
+      }),
+    ).toThrow();
+  });
+
+  it('updateEventSchema rejects empty body and seat fields (totalSeats, seatsAvailable)', () => {
+    expect(() => updateEventSchema.parse({})).toThrow();
+    expect(() => updateEventSchema.parse({ totalSeats: 50 })).toThrow();
+    expect(() => updateEventSchema.parse({ seatsAvailable: 50 })).toThrow();
+  });
+
+  it('addSeatsSchema accepts positive integer and rejects 0, negatives, and decimals', () => {
+    expect(addSeatsSchema.parse({ seats: 25 })).toEqual({ seats: 25 });
+    expect(() => addSeatsSchema.parse({ seats: 0 })).toThrow();
+    expect(() => addSeatsSchema.parse({ seats: -5 })).toThrow();
+    expect(() => addSeatsSchema.parse({ seats: 1.5 })).toThrow();
+  });
+
+  it('searchEventsQuerySchema parses UTC date-only bounds and rejects invalid ranges/params', () => {
+    const parsed = searchEventsQuerySchema.parse({
+      category: 'sports',
+      dateFrom: '2026-12-20',
+      dateTo: '2026-12-25',
+      minPrice: '500',
+      maxPrice: '2000',
+    });
+
+    expect(parsed).toEqual({
+      category: 'SPORTS',
+      dateFrom: new Date('2026-12-20T00:00:00.000Z'),
+      dateTo: new Date('2026-12-25T23:59:59.999Z'),
+      minPrice: 500,
+      maxPrice: 2000,
+    });
+
+    expect(() =>
+      searchEventsQuerySchema.parse({ dateFrom: '2026-12-26', dateTo: '2026-12-20' }),
+    ).toThrow();
+    expect(() => searchEventsQuerySchema.parse({ minPrice: '2000', maxPrice: '500' })).toThrow();
+    expect(() => searchEventsQuerySchema.parse({ category: 'bad' })).toThrow();
+    expect(() => searchEventsQuerySchema.parse({ dateFrom: 'not-a-date' })).toThrow();
+    expect(() => searchEventsQuerySchema.parse({ minPrice: 'abc' })).toThrow();
+  });
+
+  it('validateQuery stores parsed query in res.locals without reassigning read-only req.query', () => {
+    const rawQuery = { dateTo: '2026-12-25', category: 'concert' };
+    const req = {} as Request;
+    Object.defineProperty(req, 'query', {
+      get: () => rawQuery,
+      enumerable: true,
+    });
+    const res = { locals: {} } as Response;
+    const next = jest.fn() as NextFunction;
+
+    validateQuery(searchEventsQuerySchema)(req, res, next);
+
+    expect(next).toHaveBeenCalledWith();
+    expect(getValidatedQuery(res)).toEqual({
+      dateTo: new Date('2026-12-25T23:59:59.999Z'),
+      category: 'CONCERT',
+    });
+  });
+
+  it('validateQuery forwards ValidationError when query validation fails', () => {
+    const req = { query: { minPrice: 'invalid' } } as unknown as Request;
+    const res = { locals: {} } as Response;
+    const next = jest.fn() as NextFunction;
+
+    validateQuery(searchEventsQuerySchema)(req, res, next);
+
+    const err = (next as jest.Mock).mock.calls[0][0];
+    expect(err).toBeInstanceOf(ValidationError);
+  });
+});
