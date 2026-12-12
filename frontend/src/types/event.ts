@@ -29,3 +29,26 @@ export interface EventSearchParams {
   minPrice?: number;
   maxPrice?: number;
 }
+
+export interface CreateEventRequest {
+  code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  startsAt: string;
+  priceMinor: number;
+  totalSeats: number;
+}
+
+export interface UpdateEventRequest {
+  code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  startsAt: string;
+  priceMinor: number;
+}
+
+export interface AddSeatsRequest {
+  seats: number;
+}
