@@ -11,6 +11,7 @@
 - **JWT (JSON Web Token):** A signed compact token (`header.payload.signature`) that proves who the caller is (`sub`) and their role (`role`) without looking up a session store on every request.
 - **bcrypt cost rounds (`BCRYPT_ROUNDS`):** Controls how slow the password hash is ($2^{rounds}$ iterations). Production uses `10` to resist brute-force attacks; tests use `4` so test suites stay fast.
 - **Account enumeration:** A security leak where returning "user not found" vs "wrong password" reveals which emails are registered. Returning a single `INVALID_CREDENTIALS` message prevents it.
+- **Check-then-act race condition:** Reading a row's state in one query and writing/deleting based on it in a second query allows another concurrent request to change the state in between. Atomic conditional SQL updates/deletes combine the check and the mutation into one statement.
 
 ## Architecture in 60 seconds
 Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.json()`, reach route handlers, and fall through to a 404 middleware and centralized `errorHandler`. Business rules will live in constructor-injected services (not controllers) and persist through repository interfaces backed by Prisma 7 and PostgreSQL. Startup wiring is isolated in `src/composition-root.ts` and `src/server.ts`.
@@ -33,6 +34,11 @@ Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.jso
    - `registerSchema` and `loginSchema` use `.strict()` so unexpected fields (like `role: "ADMIN"` during registration) fail with `400 VALIDATION_ERROR` instead of being silently ignored.
 7. **Idempotent admin seed:**
    - `prisma/seed.ts` uses `seedAdmin`, which checks `findByEmail` first and inserts `ADMIN` only if absent—never overwriting an existing account and never printing `ADMIN_PASSWORD`.
+8. **Express 5 read-only `req.query` & `res.locals.validatedQuery`:**
+   - Express 5 defines `req.query` as a read-only getter, so `validateQuery` stores parsed query objects (with converted `Date` bounds and integer prices) on typed `res.locals.validatedQuery` instead of mutating `req.query`.
+9. **Atomic conditional `deleteMany` for events:**
+   - `PrismaEventRepository.deleteIfNoConfirmedBookings` runs `prisma.event.deleteMany({ where: { id, bookings: { none: { status: 'CONFIRMED' } } } })` instead of checking `booking.count()` first and then calling `delete`.
+   - Why: a check-then-delete has a race window where a concurrent booking could be confirmed between the `SELECT` and the `DELETE` (and get cascade-deleted). When `deleteMany` returns `count === 0`, a follow-up `findUnique` distinguishes `404 NOT_FOUND` from `409 EVENT_HAS_ACTIVE_BOOKINGS`.
 
 ## Concurrency explained simply
 *(To be expanded in Phase 4 when booking and cancellation transactions are implemented.)*
@@ -50,3 +56,5 @@ Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.jso
   All integration test files share one `ticketbooking_test` database and truncate tables between tests. Running them serially prevents one file from wiping rows while another file is asserting against them.
 - **How do you prevent someone from registering themselves as an ADMIN?**
   `registerSchema` uses Zod `.strict()` to reject `role` with `400 VALIDATION_ERROR`, and `AuthService.register` hard-codes `role: 'USER'`. Admin accounts can only be created by `prisma/seed.ts` using `ADMIN_*` environment variables.
+- **Why does `DELETE /api/events/:id` use `deleteMany` with a `bookings: { none: ... }` filter instead of checking bookings first?**
+  Checking bookings in one query and deleting in a second query creates a race condition if a user confirms a booking in between (`onDelete: Cascade` would erase their confirmed booking). A single conditional `deleteMany` enforces the rule atomically inside PostgreSQL.

@@ -17,11 +17,11 @@
 ## Phase 2 — Auth — E-01, E-02, B-03/04/05
 - [x] Register, login, hasher, token service, `authenticate`, `requireRole`, admin seed script
 - [x] Walkthrough 01, interview notes
-- [ ] Checkpoint
+- [x] Checkpoint approved
 
 ## Phase 3 — Events — E-03…E-07, E-09, BR-01
-- [ ] Create, list, search, update, delete, add-seats (checklist in doc 04)
-- [ ] Walkthrough 02
+- [x] Create, list, search, update, delete, add-seats (checklist in doc 04)
+- [x] Walkthrough 02
 - [ ] Checkpoint
 
 ## Phase 4 — Bookings — E-08, E-10, E-11, BR-02…BR-05
