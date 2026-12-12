@@ -62,9 +62,9 @@ function AddSeatsForm({
   return (
     <Modal open title={`Add seats — ${event.name}`} onClose={onClose}>
       <form noValidate onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-2">
           Current capacity:{' '}
-          <span className="font-semibold text-slate-900">
+          <span className="font-mono font-semibold text-ink tabular-nums">
             {event.seatsAvailable} / {event.totalSeats}
           </span>{' '}
           seats available.
@@ -87,7 +87,7 @@ function AddSeatsForm({
         {serverError && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700"
+            className="rounded-xs border border-danger/40 bg-danger/5 px-3 py-2 text-sm font-medium text-danger"
           >
             {serverError}
           </div>
