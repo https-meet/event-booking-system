@@ -1,9 +1,11 @@
 import { FormEvent, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Ticket } from 'lucide-react';
 import { ApiError } from '../api/client';
+import { AuthShell } from '../components/layout/AuthShell';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { PasswordInput } from '../components/ui/PasswordInput';
+import { BRAND_NAME } from '../config/brand';
 import { useAuth } from '../context/AuthContext';
 
 interface LocationState {
@@ -52,65 +54,54 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto mt-10 max-w-md px-4">
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 inline-flex rounded-xl bg-indigo-50 p-3 text-indigo-600">
-            <Ticket className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-          <p className="mt-1 text-sm text-slate-600">Sign in to browse and book upcoming events.</p>
+    <AuthShell title="Sign in" subtitle="Your bookings are one step away.">
+      {state?.registeredEmail && (
+        <div
+          role="status"
+          className="mb-4 rounded-xs border border-line border-l-4 border-l-success bg-surface px-3 py-2 text-sm text-success"
+        >
+          Account created! Sign in with your new credentials.
         </div>
+      )}
 
-        {state?.registeredEmail && (
-          <div
-            role="status"
-            className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
-          >
-            Account created! Sign in with your new credentials.
-          </div>
-        )}
+      {apiError && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xs border border-line border-l-4 border-l-danger bg-surface px-3 py-2 text-sm font-medium text-danger"
+        >
+          {apiError}
+        </div>
+      )}
 
-        {apiError && (
-          <div
-            role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700"
-          >
-            {apiError}
-          </div>
-        )}
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+        <Input
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+          placeholder="you@example.com"
+        />
+        <PasswordInput
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          placeholder="••••••••"
+        />
+        <Button type="submit" loading={submitting} className="w-full">
+          Sign in
+        </Button>
+      </form>
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-          <Input
-            label="Email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={fieldErrors.email}
-            placeholder="you@example.com"
-          />
-          <Input
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
-            placeholder="••••••••"
-          />
-          <Button type="submit" loading={submitting} className="w-full">
-            Sign in
-          </Button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          New to EventPass?{' '}
-          <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Create an account
-          </Link>
-        </p>
-      </div>
-    </div>
+      <p className="mt-6 text-sm text-ink-2">
+        New to {BRAND_NAME}?{' '}
+        <Link to="/register" className="font-semibold text-ink underline underline-offset-4">
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
   );
 }
