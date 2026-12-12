@@ -1,7 +1,7 @@
 import { ButtonHTMLAttributes } from 'react';
 import { Loader2 } from 'lucide-react';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -14,6 +14,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary:
     'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus-visible:ring-indigo-500 disabled:opacity-50',
   ghost: 'text-slate-700 hover:bg-slate-100 focus-visible:ring-indigo-500 disabled:opacity-50',
+  danger:
+    'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 disabled:bg-rose-300',
 };
 
 export function Button({
