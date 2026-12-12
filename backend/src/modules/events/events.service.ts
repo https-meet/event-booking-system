@@ -1,4 +1,4 @@
-import { ConflictError, ValidationError } from '../../shared/errors/AppError';
+import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors/AppError';
 import { Clock } from '../../shared/services/Clock';
 import { hasEventStarted, normalizeEventCode, validateSearchFilters } from './event-search';
 import { EventRepository } from './event.repository';
@@ -113,8 +113,57 @@ export class EventService {
     return events.map(toPublicEvent);
   }
 
-  async updateEvent(_id: string, _input: UpdateEventServiceInput): Promise<PublicEvent> {
-    return EMPTY_PUBLIC_EVENT;
+  /**
+   * Updates allowed fields of an upcoming event (E-06, BR-01).
+   * @throws NotFoundError if the event does not exist.
+   * @throws ConflictError if the event already started or the new code collides with another event.
+   * @throws ValidationError if a provided startsAt is not in the future.
+   */
+  async updateEvent(id: string, input: UpdateEventServiceInput): Promise<PublicEvent> {
+    const existing = await this.eventRepo.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found.');
+    }
+
+    const now = this.clock.now();
+    if (hasEventStarted(existing.startsAt, now)) {
+      throw new ConflictError(
+        'Cannot update an event that has already started.',
+        'EVENT_ALREADY_STARTED',
+      );
+    }
+
+    if (input.startsAt && hasEventStarted(input.startsAt, now)) {
+      throw new ValidationError('Event start time must be in the future.', [
+        { field: 'startsAt', message: 'Event start time must be in the future' },
+      ]);
+    }
+
+    let normalizedCode: string | undefined;
+    if (input.code !== undefined) {
+      normalizedCode = normalizeEventCode(input.code);
+      if (normalizedCode !== existing.code) {
+        const collision = await this.eventRepo.findByCode(normalizedCode);
+        if (collision) {
+          throw new ConflictError('Event code already exists.', 'EVENT_CODE_ALREADY_EXISTS');
+        }
+      }
+    }
+
+    const updated = await this.eventRepo.update(id, {
+      ...(normalizedCode !== undefined ? { code: normalizedCode } : {}),
+      ...(input.name !== undefined ? { name: input.name.trim() } : {}),
+      ...(input.venue !== undefined ? { venue: input.venue.trim() } : {}),
+      ...(input.category !== undefined ? { category: input.category } : {}),
+      ...(input.startsAt !== undefined ? { startsAt: input.startsAt } : {}),
+      ...(input.priceMinor !== undefined ? { priceMinor: input.priceMinor } : {}),
+    });
+
+    if (!updated) {
+      throw new NotFoundError('Event not found.');
+    }
+
+    return toPublicEvent(updated);
   }
 
   async deleteEvent(_id: string): Promise<void> {
