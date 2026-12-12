@@ -21,7 +21,7 @@ Base path: `/api`. JSON in, JSON out. Auth header: `Authorization: Bearer <jwt>`
 | 404 | Resource not found (`NOT_FOUND`) |
 | 409 | Business-rule conflict (see codes below) |
 
-**Business error codes (409 unless noted):** `EMAIL_ALREADY_REGISTERED`, `EVENT_CODE_ALREADY_EXISTS`, `INSUFFICIENT_SEATS` (includes sold out), `EVENT_ALREADY_STARTED`, `BOOKING_ALREADY_CANCELLED`, `EVENT_HAS_ACTIVE_BOOKINGS`.
+**Business error codes (409 unless noted):** `EMAIL_ALREADY_REGISTERED`, `EVENT_CODE_ALREADY_EXISTS`, `INSUFFICIENT_SEATS` (includes sold out), `EVENT_ALREADY_STARTED`, `BOOKING_ALREADY_CANCELLED`, `EVENT_HAS_ACTIVE_BOOKINGS`, `SEAT_CAPACITY_EXCEEDED`.
 
 **Money:** `priceMinor`, `unitPriceMinor`, `totalPriceMinor` are integers in paise (₹1 = 100). **Dates:** ISO-8601 UTC strings.
 
@@ -63,20 +63,20 @@ Body: `{ "email", "password" }`
 ## 4. Events (all require login)
 
 ### POST /api/events — admin
-Body (all required): `code` (1–30 chars), `name`, `venue`, `category` (`CONCERT|CONFERENCE|SPORTS|THEATRE`, accept lowercase and normalise), `startsAt` (ISO date in the future), `priceMinor` (integer ≥ 0), `totalSeats` (integer ≥ 1).
+Body (all required): `code` (1–30 chars), `name`, `venue`, `category` (`CONCERT|CONFERENCE|SPORTS|THEATRE`, accept lowercase and normalise), `startsAt` (ISO date in the future), `priceMinor` (integer `0..100_000_000`), `totalSeats` (integer `1..1_000_000`).
 - **201** `{ "event": Event }` (`seatsAvailable = totalSeats`)
-- 400 validation (incl. `startsAt` in the past) · 401 · 403 · 409 `EVENT_CODE_ALREADY_EXISTS`
+- 400 validation (incl. `startsAt` in the past or numeric limits exceeded) · 401 · 403 · 409 `EVENT_CODE_ALREADY_EXISTS`
 
 ### GET /api/events — any logged-in user
 - **200** `{ "events": [Event, ...] }` — only events with `startsAt > now`, ordered by `startsAt` ascending.
 
 ### GET /api/events/search — any logged-in user
-Query params (all optional, combine with AND): `name` (partial, case-insensitive), `venue` (partial, case-insensitive), `category` (normalised case-insensitively; invalid → 400), `dateFrom`, `dateTo` (ISO dates; inclusive; date-only `dateFrom` means `00:00:00.000Z` and date-only `dateTo` means `23:59:59.999Z` in UTC), `minPrice`, `maxPrice` (integers in minor units, inclusive).
+Query params (all optional, combine with AND): `name` (partial, case-insensitive), `venue` (partial, case-insensitive), `category` (normalised case-insensitively; invalid → 400), `dateFrom`, `dateTo` (ISO dates; inclusive; date-only `dateFrom` means `00:00:00.000Z` and date-only `dateTo` means `23:59:59.999Z` in UTC), `minPrice`, `maxPrice` (integers `0..100_000_000` in minor units, inclusive).
 - **200** `{ "events": [...] }` (empty array if nothing matches). Still limited to upcoming events. No params = same as the list endpoint.
-- 400 invalid category, unparsable dates/numbers, `dateFrom > dateTo`, `minPrice > maxPrice`.
+- 400 invalid category, unparsable/out-of-range dates/numbers (`> 100_000_000`), `dateFrom > dateTo`, `minPrice > maxPrice`.
 
 ### PUT /api/events/:id — admin
-Body: any subset (at least one) of `code, name, venue, category, startsAt, priceMinor`. **Strict schema: seat fields (`totalSeats`, `seatsAvailable`) or unknown fields are rejected with `400 VALIDATION_ERROR`.**
+Body: any subset (at least one) of `code, name, venue, category, startsAt, priceMinor` (`0..100_000_000`). **Strict schema: seat fields (`totalSeats`, `seatsAvailable`) or unknown fields are rejected with `400 VALIDATION_ERROR`.**
 - **200** `{ "event": Event }` · 400 · 401 · 403 · 404 · 409 `EVENT_CODE_ALREADY_EXISTS` (an event keeping its **own** code is fine) · 409 `EVENT_ALREADY_STARTED` (cannot update an event that has already started)
 - Changing the price does **not** change existing bookings (they hold a snapshot).
 - If `startsAt` is provided it must be in the future.
@@ -86,14 +86,14 @@ Body: any subset (at least one) of `code, name, venue, category, startsAt, price
 - 409 `EVENT_HAS_ACTIVE_BOOKINGS` if any booking is `CONFIRMED`.
 
 ### POST /api/events/:id/add-seats — admin
-Body: `{ "seats": integer ≥ 1 }`
+Body: `{ "seats": integer 1..1_000_000 }`
 - **200** `{ "event": Event }` (`totalSeats` and `seatsAvailable` both increase by `seats`)
-- 400 invalid seats · 401 · 403 · 404 · 409 `EVENT_ALREADY_STARTED`
+- 400 invalid seats · 401 · 403 · 404 · 409 `EVENT_ALREADY_STARTED` · 409 `SEAT_CAPACITY_EXCEEDED` (if `totalSeats + seats > 1_000_000`, enforced atomically)
 
 ## 5. Bookings (all require login)
 
 ### POST /api/events/:id/book
-Body: `{ "tickets": integer ≥ 1 }` — reject `0`, negatives, decimals, strings, `null`, missing.
+Body: `{ "tickets": integer 1..1_000_000 }` — reject `0`, negatives, decimals, strings, `null`, missing, or values above `1_000_000`.
 - **201** `{ "booking": Booking }`. Effects: `seatsAvailable -= tickets`; `unitPriceMinor` = event price now; `totalPriceMinor = unitPriceMinor × tickets`; `status = CONFIRMED`; `bookedAt = now`.
 - 400 `VALIDATION_ERROR` · 401 · 404 event not found
 - 409 `EVENT_ALREADY_STARTED` · 409 `INSUFFICIENT_SEATS` (asked for more than available, or sold out)
