@@ -1,0 +1,42 @@
+# Interview Notes
+
+> Plain-English reference to help explain every architectural choice, dependency, and trade-off during the technical interview.
+
+## Glossary
+- **Composition root (`composition-root.ts`):** The single place in the backend where concrete infrastructure implementations (like `PrismaClient`) are instantiated and wired into the Express app.
+- **Driver adapter (`@prisma/adapter-pg`):** In Prisma 7, database queries run through a JavaScript driver adapter (such as `pg` via `@prisma/adapter-pg`) rather than Prisma's legacy Rust query engine binary.
+- **Fail-fast config (`parseEnv`):** Validating environment variables at startup with `zod` so missing secrets or invalid ports crash immediately with a clear message rather than failing later at runtime.
+- **Middleware:** Functions in Express that process an incoming request before or after route handlers (e.g., `helmet` security headers, `cors`, `express.json()`, and `errorHandler`).
+- **Integration test vs. unit test:** Unit tests verify small functions/classes in isolation (fast, no database); integration tests send real HTTP requests via Supertest or run queries against the real `ticketbooking_test` PostgreSQL database.
+
+## Architecture in 60 seconds
+Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.json()`, reach route handlers, and fall through to a 404 middleware and centralized `errorHandler`. Business rules will live in constructor-injected services (not controllers) and persist through repository interfaces backed by Prisma 7 and PostgreSQL. Startup wiring is isolated in `src/composition-root.ts` and `src/server.ts`.
+
+## Key design decisions & trade-offs
+1. **Prisma 7 with `@prisma/adapter-pg` and `pg`:**
+   - The installed Prisma version (`7.10.1`) moves connection URLs out of `schema.prisma` into `prisma.config.ts` and requires a driver adapter (`PrismaPg`) when constructing `PrismaClient`.
+   - Adding `@prisma/adapter-pg`, `pg`, and `@types/pg` follows the official Prisma 7 setup and keeps database pooling explicit.
+   - `schema.prisma` sets `moduleFormat = "cjs"` and generates the client into `src/generated/prisma` (gitignored and regenerated via `postinstall`) so CommonJS Jest/`ts-jest` tests run without ESM friction.
+2. **`bcrypt` vs. `bcryptjs` on Windows:**
+   - `bcrypt@6.0.0` (and `@types/bcrypt@6.0.0`) installed and resolved cleanly on Windows Node `v24.15.0`, so native `bcrypt` is used without needing `bcryptjs`.
+3. **Separate dev and test databases (`ticketbooking_dev` vs. `ticketbooking_test`):**
+   - Docker Compose runs Postgres 16 and creates `ticketbooking_test` via `docker/init-db.sql`. Integration tests truncate tables with `resetDatabase()` (`TRUNCATE TABLE ... RESTART IDENTITY CASCADE`) and run with `--runInBand` so suites never interfere with each other or with dev data.
+4. **Centralized `AppError` hierarchy + `errorHandler`:**
+   - Every expected failure throws a typed subclass (`ValidationError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`), malformed JSON payloads (`SyntaxError`) map to `400 VALIDATION_ERROR`, unknown routes map to `404 NOT_FOUND`, and unexpected errors return `500 INTERNAL_SERVER_ERROR` without leaking internal details.
+5. **Exact pinned versions & no Redis/pagination:**
+   - Dependencies are pinned with `--save-exact` for reproducible builds across local dev and CI. Data scale is small, so pagination and external caching (Redis) are intentionally omitted.
+
+## Concurrency explained simply
+*(To be expanded in Phase 4 when booking and cancellation transactions are implemented.)*
+
+## Known limitations & what I'd do next
+- No pagination on list/search endpoints yet (acceptable for small datasets; would add cursor pagination later).
+- No automated rate limiting yet (would add `express-rate-limit` on auth routes in production).
+
+## Likely questions & answers
+- **Why does `createApp()` accept options instead of reading `process.env` directly?**
+  Reading `process.env` only at startup (`server.ts` via `parseEnv`) keeps `createApp()` pure and easy to test in Jest without mutating global environment state.
+- **Why keep `GET /api/health` independent of the database?**
+  A liveness check verifies that the Express process is up and accepting HTTP traffic; database connectivity is verified separately by the `resetDatabase` integration test and repository tests.
+- **Why run integration tests with `--runInBand`?**
+  All integration test files share one `ticketbooking_test` database and truncate tables between tests. Running them serially prevents one file from wiping rows while another file is asserting against them.
