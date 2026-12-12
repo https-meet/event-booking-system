@@ -1,4 +1,6 @@
+import jwt from 'jsonwebtoken';
 import { UserRole } from '../../modules/users/user.types';
+import { UnauthorizedError } from '../errors/AppError';
 
 export interface TokenPayload {
   sub: string;
@@ -22,13 +24,28 @@ export class JwtTokenService implements TokenService {
     private readonly expiresIn: string,
   ) {}
 
-  sign(_payload: TokenPayload): string {
-    void this.secret;
-    void this.expiresIn;
-    return '';
+  sign(payload: TokenPayload): string {
+    return jwt.sign({ sub: payload.sub, role: payload.role }, this.secret, {
+      expiresIn: this.expiresIn as jwt.SignOptions['expiresIn'],
+    });
   }
 
-  verify(_token: string): TokenPayload {
-    return { sub: '', role: 'USER' };
+  verify(token: string): TokenPayload {
+    try {
+      const decoded = jwt.verify(token, this.secret);
+      if (typeof decoded !== 'object' || decoded === null) {
+        throw new UnauthorizedError('Invalid or expired token.');
+      }
+
+      const sub = decoded.sub;
+      const role = (decoded as jwt.JwtPayload).role;
+      if (typeof sub !== 'string' || (role !== 'USER' && role !== 'ADMIN')) {
+        throw new UnauthorizedError('Invalid or expired token.');
+      }
+
+      return { sub, role };
+    } catch {
+      throw new UnauthorizedError('Invalid or expired token.');
+    }
   }
 }
