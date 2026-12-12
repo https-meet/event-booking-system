@@ -1,4 +1,4 @@
-import { ConflictError } from '../../shared/errors/AppError';
+import { ConflictError, UnauthorizedError } from '../../shared/errors/AppError';
 import { PasswordHasher } from '../../shared/services/PasswordHasher';
 import { TokenService } from '../../shared/services/TokenService';
 import { UserRepository } from '../users/user.repository';
@@ -19,6 +19,8 @@ export interface LoginResult {
   token: string;
   user: PublicUser;
 }
+
+const INVALID_CREDENTIALS_MESSAGE = 'Invalid email or password.';
 
 function toPublicUser(user: UserRecord): PublicUser {
   return {
@@ -62,11 +64,24 @@ export class AuthService {
     return toPublicUser(created);
   }
 
-  async login(_input: LoginInput): Promise<LoginResult> {
-    void this.tokenService;
-    return {
-      token: '',
-      user: { id: '', name: '', email: '', role: 'USER' },
-    };
+  /**
+   * Authenticates a user by email and password and issues a signed JWT.
+   * @throws UnauthorizedError with INVALID_CREDENTIALS if email or password is wrong.
+   */
+  async login(input: LoginInput): Promise<LoginResult> {
+    const email = input.email.trim().toLowerCase();
+    const user = await this.userRepo.findByEmail(email);
+    if (!user) {
+      throw new UnauthorizedError(INVALID_CREDENTIALS_MESSAGE, 'INVALID_CREDENTIALS');
+    }
+
+    const matches = await this.passwordHasher.compare(input.password, user.passwordHash);
+    if (!matches) {
+      // Use the exact same error message as unknown email to prevent account enumeration.
+      throw new UnauthorizedError(INVALID_CREDENTIALS_MESSAGE, 'INVALID_CREDENTIALS');
+    }
+
+    const token = this.tokenService.sign({ sub: user.id, role: user.role });
+    return { token, user: toPublicUser(user) };
   }
 }
