@@ -16,6 +16,9 @@
     "test:report": "node scripts/run-test-report.js"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
     "lucide-react": "1.91.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
