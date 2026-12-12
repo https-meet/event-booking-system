@@ -28,18 +28,6 @@ export interface UpdateEventServiceInput {
   priceMinor?: number;
 }
 
-const EMPTY_PUBLIC_EVENT: PublicEvent = {
-  id: '',
-  code: '',
-  name: '',
-  venue: '',
-  category: 'CONCERT',
-  startsAt: new Date(0),
-  priceMinor: 0,
-  totalSeats: 0,
-  seatsAvailable: 0,
-};
-
 function toPublicEvent(event: EventRecord): PublicEvent {
   return {
     id: event.id,
@@ -184,7 +172,36 @@ export class EventService {
     }
   }
 
-  async addSeats(_id: string, _seats: number): Promise<PublicEvent> {
-    return EMPTY_PUBLIC_EVENT;
+  /**
+   * Adds seats to an upcoming event (E-09, G#13).
+   * @throws ValidationError if seats is not an integer >= 1.
+   * @throws NotFoundError if the event does not exist.
+   * @throws ConflictError if the event has already started.
+   */
+  async addSeats(id: string, seats: number): Promise<PublicEvent> {
+    if (!Number.isInteger(seats) || seats < 1) {
+      throw new ValidationError('Seats to add must be an integer >= 1.', [
+        { field: 'seats', message: 'Seats must be an integer >= 1' },
+      ]);
+    }
+
+    const existing = await this.eventRepo.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found.');
+    }
+
+    if (hasEventStarted(existing.startsAt, this.clock.now())) {
+      throw new ConflictError(
+        'Cannot add seats to an event that has already started.',
+        'EVENT_ALREADY_STARTED',
+      );
+    }
+
+    const updated = await this.eventRepo.addSeats(id, seats);
+    if (!updated) {
+      throw new NotFoundError('Event not found.');
+    }
+
+    return toPublicEvent(updated);
   }
 }
