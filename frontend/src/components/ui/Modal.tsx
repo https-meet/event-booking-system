@@ -26,25 +26,28 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-[4px] border border-ink bg-surface p-6"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="mb-4 flex items-center justify-between gap-4 border-b border-slate-100 pb-3">
-          <h2 id="modal-title" className="text-lg font-bold text-slate-900">
+        <div className="mb-4 flex items-center justify-between gap-4 border-b border-line pb-3">
+          <h2
+            id="modal-title"
+            className="font-display text-2xl font-bold tracking-wide text-ink uppercase"
+          >
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+            className="rounded-xs p-1.5 text-ink-2 transition-colors duration-150 hover:bg-paper hover:text-ink"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>

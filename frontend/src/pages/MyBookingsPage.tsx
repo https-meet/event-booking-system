@@ -129,7 +129,7 @@ export function MyBookingsPage() {
                     <Badge tone={getCategoryTone(booking.event.category)}>
                       {booking.event.category}
                     </Badge>
-                    <Badge tone={isConfirmed ? 'green' : 'slate'}>
+                    <Badge tone={isConfirmed ? 'success' : 'muted'}>
                       {isConfirmed ? 'Confirmed' : 'Cancelled'}
                     </Badge>
                     <span className="text-xs font-medium text-slate-400">{booking.event.code}</span>

@@ -8,9 +8,10 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   return (
     <div
       role="alert"
-      className="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 px-6 py-10 text-center"
+      className="rounded-xs border border-line border-l-4 border-l-danger bg-surface p-6 text-left sm:p-8"
     >
-      <p className="text-sm font-semibold text-rose-800">{message}</p>
+      <p className="text-xs font-semibold tracking-wider text-danger uppercase">Request error</p>
+      <p className="mt-1 text-sm font-medium text-ink">{message}</p>
       <Button variant="secondary" className="mt-4" onClick={onRetry}>
         <RefreshCw className="h-4 w-4" aria-hidden="true" />
         Retry

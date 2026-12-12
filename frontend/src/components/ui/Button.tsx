@@ -2,24 +2,29 @@ import { ButtonHTMLAttributes } from 'react';
 import { Loader2 } from 'lucide-react';
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type ButtonSize = 'md' | 'sm';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
+  size?: ButtonSize;
   loading?: boolean;
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary:
-    'bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:ring-indigo-500 disabled:bg-slate-300 disabled:text-slate-600',
-  secondary:
-    'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 focus-visible:ring-indigo-500 disabled:opacity-50',
-  ghost: 'text-slate-700 hover:bg-slate-100 focus-visible:ring-indigo-500 disabled:opacity-50',
-  danger:
-    'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 disabled:bg-rose-300',
+  primary: 'bg-ink text-paper border border-ink hover:bg-ink/90',
+  secondary: 'border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper',
+  ghost: 'border border-transparent bg-transparent text-ink hover:underline underline-offset-4',
+  danger: 'border border-danger bg-danger text-white hover:bg-danger/90',
+};
+
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+  md: 'h-10 px-4 text-sm',
+  sm: 'h-8 px-3 text-xs',
 };
 
 export function Button({
   variant = 'primary',
+  size = 'md',
   loading = false,
   disabled,
   className = '',
@@ -34,7 +39,7 @@ export function Button({
       type={type}
       disabled={isDisabled}
       aria-disabled={isDisabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-xs font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:border-line disabled:bg-line disabled:text-ink-3 ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`}
       {...props}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
