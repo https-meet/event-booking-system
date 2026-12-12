@@ -1,4 +1,5 @@
 import { CreateEventRequest, EventCategory, UpdateEventRequest } from '../types/event';
+import { MAX_PRICE_MINOR, MAX_SEATS } from './limits';
 
 export interface EventFormValues {
   code: string;
@@ -122,9 +123,16 @@ function validateCommonEventFields(
   const priceMinor = rupeesToPaise(values.priceRupees);
   if (priceMinor === null) {
     errors.priceRupees = 'Price must be 0 or more with up to 2 decimal places.';
+  } else if (priceMinor > MAX_PRICE_MINOR) {
+    errors.priceRupees = 'Maximum price is INR 10,00,000.';
   }
 
-  if (Object.keys(errors).length > 0 || !startsAtIso || priceMinor === null) {
+  if (
+    Object.keys(errors).length > 0 ||
+    !startsAtIso ||
+    priceMinor === null ||
+    priceMinor > MAX_PRICE_MINOR
+  ) {
     return { errors };
   }
 
@@ -155,6 +163,8 @@ export function buildCreateEventPayload(
 
   if (!Number.isInteger(totalSeats) || totalSeats < 1) {
     errors.totalSeats = 'Total seats must be a whole number of at least 1.';
+  } else if (totalSeats > MAX_SEATS) {
+    errors.totalSeats = 'Maximum seats allowed is 1,000,000.';
   }
 
   if (Object.keys(errors).length > 0 || !common.payload) {

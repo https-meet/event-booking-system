@@ -319,4 +319,27 @@ describe('Bookings routes (/api/events/:id/book, /api/bookings)', () => {
       expect(listRes.body.events[0].seatsAvailable).toBe(20);
     });
   });
+
+  describe('POST /api/events/:id/book — numeric limits', () => {
+    it('rejects tickets > MAX_SEATS and 1e21 with 400 VALIDATION_ERROR without changing seats', async () => {
+      const event = await seedEvent({ code: 'BOOK-LIM-1', totalSeats: 50, seatsAvailable: 50 });
+      const { token } = await seedUser('lim@example.com');
+
+      const overLimit = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ tickets: 1_000_001 });
+      expect(overLimit.status).toBe(400);
+      expect(overLimit.body.error.code).toBe('VALIDATION_ERROR');
+
+      const hugeTickets = await request(app)
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ tickets: 1e21 });
+      expect(hugeTickets.status).toBe(400);
+
+      const unchanged = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+      expect(unchanged.seatsAvailable).toBe(50);
+    });
+  });
 });

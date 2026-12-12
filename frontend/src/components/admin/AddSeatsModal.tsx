@@ -2,6 +2,7 @@ import { FormEvent, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { addSeatsApi } from '../../api/events.api';
 import { EventItem } from '../../types/event';
+import { MAX_SEATS } from '../../utils/limits';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Modal } from '../ui/Modal';
@@ -40,8 +41,8 @@ function AddSeatsForm({
 
     const trimmed = seatsInput.trim();
     const seats = POSITIVE_INT_PATTERN.test(trimmed) ? Number(trimmed) : NaN;
-    if (!Number.isInteger(seats) || seats < 1) {
-      setFieldError('Enter a whole number of at least 1 seat.');
+    if (!Number.isInteger(seats) || seats < 1 || seats > MAX_SEATS) {
+      setFieldError('Enter a whole number between 1 and 1,000,000 (at least 1).');
       return;
     }
 

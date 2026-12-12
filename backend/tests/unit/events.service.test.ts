@@ -252,5 +252,29 @@ describe('EventService', () => {
         code: 'EVENT_ALREADY_STARTED',
       });
     });
+
+    it('rejects seats > 1_000_000 (400) and totalSeats + seats > 1_000_000 (409 SEAT_CAPACITY_EXCEEDED) leaving event unchanged', async () => {
+      const nearCap = anEvent({
+        code: 'CAP-1',
+        totalSeats: 999_990,
+        seatsAvailable: 999_990,
+      });
+      eventRepo.seedEvent(nearCap);
+
+      await expect(service.addSeats(nearCap.id, 1_000_001)).rejects.toThrow(ValidationError);
+
+      await expect(service.addSeats(nearCap.id, 11)).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'SEAT_CAPACITY_EXCEEDED',
+      });
+
+      const unchanged = await eventRepo.findById(nearCap.id);
+      expect(unchanged?.totalSeats).toBe(999_990);
+      expect(unchanged?.seatsAvailable).toBe(999_990);
+
+      const exactCap = await service.addSeats(nearCap.id, 10);
+      expect(exactCap.totalSeats).toBe(1_000_000);
+      expect(exactCap.seatsAvailable).toBe(1_000_000);
+    });
   });
 });

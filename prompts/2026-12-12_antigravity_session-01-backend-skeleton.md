@@ -2225,3 +2225,372 @@ nothing to commit, working tree clean
 
 Paused at the Phase 7 checkpoint — ready when you confirm merging `feature/frontend-bookings-admin` into `main` or moving to Phase 8.
 
+go
+
+Appended the maxPrice=524444444400000 bug-reproduction integration test in events.routes.test.ts and running Jest.
+
+Added MAX_PRICE_MINOR cap to queryPriceSchema; running events.routes.test.ts and events.schemas.test.ts to verify GREEN.
+
+events.schemas.test.ts passed with the MAX_PRICE_MINOR and MAX_SEATS create/update limits; waiting for the Jest task to exit before running integration tests against Postgres.
+
+Unit tests passed (21/21); attempting integration tests for events.routes.test.ts and event.repository.test.ts.
+
+Added frontend numeric-limit RED tests across filterParams.test.ts, eventForm.test.ts, EventsPage.test.tsx, and AdminPage.test.tsx; running Vitest.
+
+Implemented MAX_PRICE_MINOR and MAX_SEATS client checks in filterParams.ts, eventForm.ts, and AddSeatsModal.tsx; running Prettier, typecheck, ESLint, and Vitest.
+
+Formatting, typechecking, and linting the backend before committing the final refactor and generating sequential test reports.
+
+Committed the filterParams refactor; running backend npm run test:report first (sequentially before frontend).
+
+Retrying backend npm run test:report outside the sandbox (required for Postgres); waiting for completion before running the frontend suite.
+
+Backend test:report passed (25/25 suites, 113/113 tests, 96.83% lines); now running frontend typecheck, lint, prettier --check, build, and test:report.
+
+Committed the updated test reports and docs (c48ad34); running the final backend suite first (sequentially before frontend).
+
+Re-running final backend npm test, typecheck, and lint outside the sandbox (required for Postgres); waiting for completion before running frontend verification.
+
+Backend checks passed (25/25 suites, 113/113 tests, typecheck, lint); running final frontend test, typecheck, lint, prettier --check ., and build.
+
+The numeric-limits bug fix is complete on branch fix/numeric-limits (zero existing tests modified).
+
+What was built
+
+  
+Shared & mirrored constants: Defined MAX_PRICE_MINOR = 100_000_000 (INR 10,00,000) and MAX_SEATS = 1_000_000 in backend/src/shared/limits.ts and mirrored them in frontend/src/utils/limits.ts.
+
+  
+Backend edge & atomic capacity limits (Cycles 1–4):
+  
+  
+
+  
+Reproduced GET /api/events/search?minPrice=1000&maxPrice=524444444400000 returning 500 in events.routes.test.ts, then capped minPrice/maxPrice at MAX_PRICE_MINOR in events.schemas.ts (400 VALIDATION_ERROR).
+
+  
+Enforced MAX_PRICE_MINOR on createEventSchema/updateEventSchema, MAX_SEATS on totalSeats, addSeatsSchema, and bookings.schemas.ts, and covered 1e21, Infinity, and "1e400" returning 400.
+
+  
+Added atomic conditional addSeatsWithinCap inside prisma.$transaction in event.repository.ts (and FakeEventRepository.ts) so EventService.addSeats throws 409 SEAT_CAPACITY_EXCEEDED without check-then-write races.
+
+  
+
+  
+Frontend limits & fallback checks: Enforced MAX_PRICE_MINOR ("Maximum price is INR 10,00,000.") in filterParams.ts and eventForm.ts, capped totalSeats and AddSeatsModal.tsx at MAX_SEATS, and verified API 400/409 SEAT_CAPACITY_EXCEEDED inline rendering.
+
+  
+Specs, reports & docs: Updated 01-requirements.md (decision 20), 03-api-spec.md, backend-test-report.txt, backend-coverage.txt, frontend-test-report.txt, INTERVIEW-NOTES.md, and AI-USAGE-LOG.md.
+
+  
+Full Command Outputs (run sequentially)
+1. Backend (npm test, typecheck, lint)
+text
+> event-ticket-booking-backend@0.1.0 test
+> jest --runInBand
+PASS tests/integration/events.routes.test.ts (5.073 s)
+PASS tests/integration/bookings.routes.test.ts
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/event.repository.test.ts
+PASS tests/integration/booking.repository.test.ts
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/unit/bookings.service.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/integration/cors.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/unit/bookings.schemas.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/errors.test.ts
+PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/clock.test.ts
+Test Suites: 25 passed, 25 total
+Tests:       113 passed, 113 total
+Snapshots:   0 total
+Time:        13.391 s, estimated 34 s
+Ran all test suites.
+> event-ticket-booking-backend@0.1.0 typecheck
+> tsc --noEmit
+> event-ticket-booking-backend@0.1.0 lint
+> eslint .
+2. Backend npm run test:report
+text
+> event-ticket-booking-backend@0.1.0 test:report
+> node scripts/run-test-report.js
+-------------------------|---------|----------|---------|---------|-------------------
+File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------------|---------|----------|---------|---------|-------------------
+All files                |   96.85 |    89.17 |     100 |   96.83 |                   
+ src                     |     100 |    92.85 |     100 |     100 |                   
+  app.ts                 |     100 |      100 |     100 |     100 |                   
+  composition-root.ts    |     100 |    66.66 |     100 |     100 | 36                
+ src/config              |     100 |       75 |     100 |     100 |                   
+  env.ts                 |     100 |       75 |     100 |     100 | 23                
+ src/modules/auth        |     100 |      100 |     100 |     100 |                   
+  auth.controller.ts     |     100 |      100 |     100 |     100 |                   
+  auth.routes.ts         |     100 |      100 |     100 |     100 |                   
+  auth.schemas.ts        |     100 |      100 |     100 |     100 |                   
+  auth.service.ts        |     100 |      100 |     100 |     100 |                   
+ src/modules/bookings    |   97.77 |    93.33 |     100 |   97.75 |                   
+  bookings.controller.ts |   94.73 |       50 |     100 |   94.73 | 8                 
+  bookings.repository.ts |     100 |      100 |     100 |     100 |                   
+  bookings.routes.ts     |     100 |      100 |     100 |     100 |                   
+  bookings.schemas.ts    |     100 |      100 |     100 |     100 |                   
+  bookings.service.ts    |   97.61 |    95.83 |     100 |   97.56 | 82                
+ src/modules/events      |   96.35 |    88.97 |     100 |   96.35 |                   
+  event-search.ts        |     100 |      100 |     100 |     100 |                   
+  event.repository.ts    |   94.59 |    89.74 |     100 |   94.59 | 79,96             
+  events.controller.ts   |     100 |      100 |     100 |     100 |                   
+  events.routes.ts       |     100 |       50 |     100 |     100 | 37                
+  events.schemas.ts      |   93.47 |    89.28 |     100 |   93.47 | 29,48-52          
+  events.service.ts      |   96.29 |    83.72 |     100 |   96.29 | 157,201           
+ src/modules/users       |    90.9 |       75 |     100 |    90.9 |                   
+  user.repository.ts     |    90.9 |       75 |     100 |    90.9 | 50                
+ src/shared              |     100 |      100 |     100 |     100 |                   
+  limits.ts              |     100 |      100 |     100 |     100 |                   
+ src/shared/errors       |     100 |       75 |     100 |     100 |                   
+  AppError.ts            |     100 |       75 |     100 |     100 | 53                
+ src/shared/middleware   |   92.98 |    91.66 |     100 |   92.85 |                   
+  authenticate.ts        |   86.66 |    83.33 |     100 |   86.66 | 18-19             
+  errorHandler.ts        |     100 |      100 |     100 |     100 |                   
+  requireRole.ts         |      80 |       75 |     100 |      80 | 11-12             
+  validate.ts            |     100 |      100 |     100 |     100 |                   
+ src/shared/services     |    91.3 |    77.77 |     100 |    91.3 |                   
+  Clock.ts               |     100 |      100 |     100 |     100 |                   
+  PasswordHasher.ts      |     100 |      100 |     100 |     100 |                   
+  TokenService.ts        |    87.5 |    77.77 |     100 |    87.5 | 37,43             
+-------------------------|---------|----------|---------|---------|-------------------
+PASS tests/integration/events.routes.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/integration/bookings.routes.test.ts
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/event.repository.test.ts
+PASS tests/integration/booking.repository.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/integration/cors.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/unit/bookings.schemas.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/bookings.service.test.ts
+PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/errors.test.ts
+PASS tests/unit/clock.test.ts
+Test Suites: 25 passed, 25 total
+Tests:       113 passed, 113 total
+Snapshots:   0 total
+Time:        15.68 s, estimated 27 s
+Ran all test suites.
+3. Frontend (npm test, typecheck, lint, prettier --check ., build)
+text
+> event-ticket-booking-frontend@0.1.0 test
+> vitest run
+ RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+ ✓ src/utils/eventForm.test.ts (7 tests) 24ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 514ms
+   ✓ AuthContext (2)
+     ✓ persists token and user on login and clears them on logout 467ms
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 69ms
+ ✓ src/utils/utils.test.ts (6 tests) 1111ms
+   ✓ formatPrice (2)
+     ✓ formats whole rupee minor units in INR without trailing decimals 900ms
+ ✓ src/components/layout/Navbar.test.tsx (3 tests) 395ms
+ ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 630ms
+   ✓ ConfirmDialog (2)
+     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 545ms
+ ✓ src/components/events/EventsComponents.test.tsx (3 tests) 623ms
+   ✓ EventCard (2)
+     ✓ renders details, enabled Book button, and triggers onBook for available future events 351ms
+ ✓ src/pages/MyBookingsPage.test.tsx (5 tests) 900ms
+   ✓ MyBookingsPage (5)
+     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 434ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 2132ms
+   ✓ LoginPage and RegisterPage (2)
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 1237ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 889ms
+ ✓ src/pages/AdminPage.test.tsx (6 tests) 4613ms
+   ✓ AdminPage and admin modals (6)
+     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 510ms
+     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1563ms
+     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 444ms
+     ✓ validates Add Seats positive integer and shows 409 started-event error inside modal 418ms
+     ✓ enforces MAX_PRICE_MINOR and MAX_SEATS in EventForm and AddSeatsModal and surfaces 409 SEAT_CAPACITY_EXCEEDED 1460ms
+ ✓ src/pages/EventsPage.test.tsx (6 tests) 4827ms
+   ✓ EventsPage dashboard, filters, and booking flow (6)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1592ms
+     ✓ shows error state with retry and refreshes events with toast after booking tickets 374ms
+     ✓ reproduces bug: selecting dateFrom later than dateTo shows inline error, keeps event grid, and skips API call 385ms
+     ✓ validates negative, non-numeric, and min > max prices, announces errors, and refreshes when corrected 996ms
+     ✓ shows inline "Please check your filters" with field messages on API 400 without hiding grid, and Reset clears everything 878ms
+     ✓ rejects filter price above MAX_PRICE_MINOR inline without API call and displays API 400 limit errors inline 596ms
+ ✓ src/utils/filterParams.test.ts (6 tests) 10ms
+ ✓ src/api/client.test.ts (4 tests) 22ms
+ Test Files  13 passed (13)
+      Tests  55 passed (55)
+   Start at  19:25:31
+   Duration  17.26s (environment 57%, setup 20%, tests 11%, import 7%, transform 2%, worker 1%)
+Environment  jsdom was created 13 times · 83.93s total, 57% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+> event-ticket-booking-frontend@0.1.0 typecheck
+> tsc -b --noEmit
+> event-ticket-booking-frontend@0.1.0 lint
+> eslint .
+Checking formatting...
+All matched files use Prettier code style!
+> event-ticket-booking-frontend@0.1.0 build
+> tsc -b && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2262 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.47 kB │ gzip:  0.32 kB
+dist/assets/index-Bj1uQSt0.css   32.76 kB │ gzip:  6.60 kB
+dist/assets/index-PSVw96k8.js   313.64 kB │ gzip: 96.42 kB
+✓ built in 1.83s
+4. Frontend npm run test:report
+text
+> event-ticket-booking-frontend@0.1.0 test:report
+> node scripts/run-test-report.js
+RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+      Coverage enabled with v8
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 93ms
+ ✓ src/utils/utils.test.ts (6 tests) 162ms
+ ✓ src/utils/eventForm.test.ts (7 tests) 22ms
+ ✓ src/components/layout/Navbar.test.tsx (3 tests) 319ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 431ms
+   ✓ AuthContext (2)
+     ✓ persists token and user on login and clears them on logout 369ms
+ ✓ src/components/events/EventsComponents.test.tsx (3 tests) 795ms
+   ✓ EventCard (2)
+     ✓ renders details, enabled Book button, and triggers onBook for available future events 446ms
+ ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 493ms
+   ✓ ConfirmDialog (2)
+     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 438ms
+ ✓ src/pages/MyBookingsPage.test.tsx (5 tests) 949ms
+   ✓ MyBookingsPage (5)
+     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 435ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 1953ms
+   ✓ LoginPage and RegisterPage (2)
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 1234ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 710ms
+ ✓ src/pages/AdminPage.test.tsx (6 tests) 3720ms
+   ✓ AdminPage and admin modals (6)
+     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 604ms
+     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1296ms
+     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 438ms
+     ✓ validates Add Seats positive integer and shows 409 started-event error inside modal 334ms
+     ✓ enforces MAX_PRICE_MINOR and MAX_SEATS in EventForm and AddSeatsModal and surfaces 409 SEAT_CAPACITY_EXCEEDED 889ms
+ ✓ src/pages/EventsPage.test.tsx (6 tests) 4601ms
+   ✓ EventsPage dashboard, filters, and booking flow (6)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1626ms
+     ✓ shows error state with retry and refreshes events with toast after booking tickets 367ms
+     ✓ reproduces bug: selecting dateFrom later than dateTo shows inline error, keeps event grid, and skips API call 385ms
+     ✓ validates negative, non-numeric, and min > max prices, announces errors, and refreshes when corrected 914ms
+     ✓ shows inline "Please check your filters" with field messages on API 400 without hiding grid, and Reset clears everything 880ms
+     ✓ rejects filter price above MAX_PRICE_MINOR inline without API call and displays API 400 limit errors inline 530ms
+ ✓ src/utils/filterParams.test.ts (6 tests) 8ms
+ ✓ src/api/client.test.ts (4 tests) 21ms
+ Test Files  13 passed (13)
+      Tests  55 passed (55)
+   Start at  19:23:12
+   Duration  16.05s (environment 62%, setup 19%, tests 10%, import 7%, transform 1%, worker 1%)
+Environment  jsdom was created 13 times · 81.87s total, 62% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   87.31 |    83.22 |   78.91 |   88.81 |                   
+ src               |       0 |      100 |       0 |       0 |                   
+  App.tsx          |       0 |      100 |       0 |       0 | 5                 
+  routes.tsx       |       0 |      100 |       0 |       0 | 13                
+ src/api           |   47.45 |    48.71 |   27.77 |   53.84 |                   
+  auth.api.ts      |       0 |      100 |       0 |       0 | 10-18             
+  bookings.api.ts  |       0 |      100 |       0 |       0 | 5-16              
+  client.ts        |    87.5 |     82.6 |   71.42 |    87.5 | 27-28,58,72       
+  events.api.ts    |       0 |        0 |       0 |       0 | 12-53             
+ ...mponents/admin |   96.59 |    86.66 |     100 |   96.34 |                   
+  ...eatsModal.tsx |     100 |    84.61 |     100 |     100 | 43,56             
+  ...FormModal.tsx |   95.23 |     87.5 |     100 |   94.82 | 110-111,161       
+ ...ponents/events |    86.2 |    79.54 |   76.92 |   88.88 |                   
+  ...ketsModal.tsx |   83.33 |    83.33 |   66.66 |      90 | 90-101            
+  EventCard.tsx    |     100 |     87.5 |     100 |     100 | 19                
+  EventFilters.tsx |      80 |       75 |   72.72 |      80 | 52,80,101-108     
+  EventGrid.tsx    |     100 |       75 |     100 |     100 | 63-70             
+ ...ponents/layout |   62.06 |       65 |   38.46 |   64.28 |                   
+  AdminRoute.tsx   |   85.71 |       75 |     100 |   85.71 | 9                 
+  Navbar.tsx       |    37.5 |    57.14 |      20 |      40 | 13-15,77-113      
+  ...Container.tsx |     100 |      100 |     100 |     100 |                   
+  ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
+ src/components/ui |   97.29 |    93.61 |   94.11 |   96.96 |                   
+  Badge.tsx        |     100 |      100 |     100 |     100 |                   
+  Button.tsx       |     100 |      100 |     100 |     100 |                   
+  ...irmDialog.tsx |     100 |      100 |     100 |     100 |                   
+  EmptyState.tsx   |     100 |      100 |     100 |     100 |                   
+  ErrorState.tsx   |     100 |      100 |     100 |     100 |                   
+  Input.tsx        |     100 |      100 |     100 |     100 |                   
+  Modal.tsx        |     100 |      100 |     100 |     100 |                   
+  Select.tsx       |     100 |      100 |     100 |     100 |                   
+  Spinner.tsx      |       0 |        0 |       0 |       0 | 4                 
+  Toast.tsx        |     100 |    66.66 |     100 |     100 | 18-23             
+  badgeTones.ts    |     100 |      100 |     100 |     100 |                   
+ src/context       |   88.09 |    84.61 |   88.88 |   88.09 |                   
+  AuthContext.tsx  |   88.09 |    84.61 |   88.88 |   88.09 | 50-52,75,111      
+ src/hooks         |   96.42 |    75.75 |     100 |      98 |                   
+  ...uncedValue.ts |     100 |      100 |     100 |     100 |                   
+  useEvents.ts     |   93.75 |    79.16 |     100 |   96.42 | 53                
+  useMyBookings.ts |     100 |     62.5 |     100 |     100 | 38-47             
+ src/pages         |   88.75 |     82.4 |   81.39 |   90.78 |                   
+  AdminPage.tsx    |   85.41 |    77.77 |   82.35 |   89.13 | 93-95,232-252     
+  EventsPage.tsx   |      90 |    81.81 |   71.42 |   88.88 | 105-108           
+  LoginPage.tsx    |     100 |       85 |     100 |     100 | 18,45-48          
+  ...kingsPage.tsx |   79.31 |    85.29 |   77.77 |   85.18 | 49-51,198         
+  NotFoundPage.tsx |       0 |      100 |       0 |       0 | 6                 
+  RegisterPage.tsx |   93.75 |    81.25 |     100 |   93.54 | 33,36             
+ src/utils         |   97.12 |     95.9 |     100 |   96.94 |                   
+  eventForm.ts     |   94.11 |    91.52 |     100 |   94.11 | 44,57,87,105      
+  eventStatus.ts   |     100 |      100 |     100 |     100 |                   
+  filterParams.ts  |     100 |      100 |     100 |     100 |                   
+  ...atDateTime.ts |     100 |      100 |     100 |     100 |                   
+  formatPrice.ts   |     100 |      100 |     100 |     100 |                   
+  limits.ts        |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
+5. Git Log & Status
+text
+c48ad34 docs: update test reports, INTERVIEW-NOTES, and AI-USAGE-LOG
+7500e55 refactor(limits): extract parsePriceFilterField and format test line
+3a35fd5 fix(frontend): enforce MAX_PRICE_MINOR and MAX_SEATS client checks
+0ecdb5d test(frontend): add failing tests for MAX_PRICE_MINOR and MAX_SEATS limits
+be94b15 docs: record numeric limits and SEAT_CAPACITY_EXCEEDED in spec docs
+e23b35a fix(bookings): enforce MAX_SEATS upper bound in bookTicketsSchema
+5424b27 test(bookings): add failing tests for tickets > MAX_SEATS
+5d0f07d fix(events): cap add-seats at MAX_SEATS atomically with 409 conflict
+9320211 test(events): add failing tests for add-seats limit and capacity cap
+6fe2d9d fix(events): enforce MAX_PRICE_MINOR and MAX_SEATS on create and update
+897e243 test(events): add failing tests for create/update numeric limits
+a261f0b fix(search): enforce MAX_PRICE_MINOR upper bound in queryPriceSchema
+ae8b911 test(search): reproduce 500 bug when maxPrice exceeds Postgres Int range
+c2fff2b chore: add mirrored numeric limit constants in backend and frontend
+On branch fix/numeric-limits
+nothing to commit, working tree clean

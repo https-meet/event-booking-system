@@ -91,4 +91,23 @@ describe('validateEventFilters', () => {
     expect(rangeBad.isValid).toBe(false);
     expect(rangeBad.errors.maxPriceRupees).toMatch(/less than|greater/i);
   });
+
+  it('rejects prices above MAX_PRICE_MINOR (INR 10,00,000) and allows exact boundary', () => {
+    const overLimit = validateEventFilters({
+      ...EMPTY_EVENT_FILTER_DRAFT,
+      minPriceRupees: '1000001',
+      maxPriceRupees: '1000000.01',
+    });
+
+    expect(overLimit.isValid).toBe(false);
+    expect(overLimit.errors.minPriceRupees).toMatch(/10,00,000/);
+    expect(overLimit.errors.maxPriceRupees).toMatch(/10,00,000/);
+
+    const atLimit = validateEventFilters({
+      ...EMPTY_EVENT_FILTER_DRAFT,
+      maxPriceRupees: '1000000',
+    });
+    expect(atLimit.isValid).toBe(true);
+    expect(atLimit.params.maxPrice).toBe(100_000_000);
+  });
 });

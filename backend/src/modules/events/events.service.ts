@@ -1,4 +1,5 @@
 import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors/AppError';
+import { MAX_SEATS } from '../../shared/limits';
 import { Clock } from '../../shared/services/Clock';
 import { hasEventStarted, normalizeEventCode, validateSearchFilters } from './event-search';
 import { EventRepository } from './event.repository';
@@ -184,9 +185,9 @@ export class EventService {
    * @throws ConflictError if the event has already started.
    */
   async addSeats(id: string, seats: number): Promise<PublicEvent> {
-    if (!Number.isInteger(seats) || seats < 1) {
-      throw new ValidationError('Seats to add must be an integer >= 1.', [
-        { field: 'seats', message: 'Seats must be an integer >= 1' },
+    if (!Number.isInteger(seats) || seats < 1 || seats > MAX_SEATS) {
+      throw new ValidationError(`Seats to add must be an integer between 1 and ${MAX_SEATS}.`, [
+        { field: 'seats', message: `Seats must be an integer between 1 and ${MAX_SEATS}` },
       ]);
     }
 
@@ -195,11 +196,17 @@ export class EventService {
       'Cannot add seats to an event that has already started.',
     );
 
-    const updated = await this.eventRepo.addSeats(id, seats);
-    if (!updated) {
+    const outcome = await this.eventRepo.addSeatsWithinCap(id, seats, MAX_SEATS);
+    if (outcome.status === 'NOT_FOUND') {
       throw new NotFoundError('Event not found.');
     }
+    if (outcome.status === 'CAPACITY_EXCEEDED') {
+      throw new ConflictError(
+        `Adding these seats would exceed maximum capacity of ${MAX_SEATS} seats.`,
+        'SEAT_CAPACITY_EXCEEDED',
+      );
+    }
 
-    return toPublicEvent(updated);
+    return toPublicEvent(outcome.event);
   }
 }

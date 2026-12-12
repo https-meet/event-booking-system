@@ -1,5 +1,6 @@
 import { EventCategory, EventSearchParams } from '../types/event';
 import { rupeesToPaise } from './eventForm';
+import { MAX_PRICE_MINOR } from './limits';
 
 export interface EventFilterDraft {
   name: string;
@@ -58,6 +59,22 @@ function toLocalDayBoundaryIso(dateInput: string, boundary: 'start' | 'end'): st
   return date.toISOString();
 }
 
+function parsePriceFilterField(raw: string): { value?: number; error?: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return {};
+  }
+
+  const paise = rupeesToPaise(trimmed);
+  if (paise === null) {
+    return { error: 'Enter a valid non-negative price (max 2 decimals).' };
+  }
+  if (paise > MAX_PRICE_MINOR) {
+    return { error: 'Maximum price is INR 10,00,000.' };
+  }
+  return { value: paise };
+}
+
 /**
  * Validates event filter inputs without calling Date.toISOString on invalid dates,
  * returning both converted API search params and field-level error messages.
@@ -98,25 +115,13 @@ export function validateEventFilters(draft: EventFilterDraft): ValidatedEventFil
     errors.dateTo = 'End date must be on or after start date.';
   }
 
-  const minPriceRaw = draft.minPriceRupees.trim();
-  if (minPriceRaw) {
-    const minPrice = rupeesToPaise(minPriceRaw);
-    if (minPrice === null) {
-      errors.minPriceRupees = 'Enter a valid non-negative price (max 2 decimals).';
-    } else {
-      params.minPrice = minPrice;
-    }
-  }
+  const minPriceResult = parsePriceFilterField(draft.minPriceRupees);
+  if (minPriceResult.error) errors.minPriceRupees = minPriceResult.error;
+  if (minPriceResult.value !== undefined) params.minPrice = minPriceResult.value;
 
-  const maxPriceRaw = draft.maxPriceRupees.trim();
-  if (maxPriceRaw) {
-    const maxPrice = rupeesToPaise(maxPriceRaw);
-    if (maxPrice === null) {
-      errors.maxPriceRupees = 'Enter a valid non-negative price (max 2 decimals).';
-    } else {
-      params.maxPrice = maxPrice;
-    }
-  }
+  const maxPriceResult = parsePriceFilterField(draft.maxPriceRupees);
+  if (maxPriceResult.error) errors.maxPriceRupees = maxPriceResult.error;
+  if (maxPriceResult.value !== undefined) params.maxPrice = maxPriceResult.value;
 
   if (
     params.minPrice !== undefined &&
