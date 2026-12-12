@@ -1,0 +1,247 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../api/client';
+import * as eventsApi from '../api/events.api';
+import { EventItem } from '../types/event';
+import { AdminPage } from './AdminPage';
+
+vi.mock('../api/events.api');
+
+function normalizeWs(value: string | null): string {
+  return (value ?? '').replace(/\s+/g, ' ').trim();
+}
+
+const sampleEvent: EventItem = {
+  id: 'ev-1',
+  code: 'CONC-001',
+  name: 'Arijit Live',
+  venue: 'DY Patil Stadium',
+  category: 'CONCERT',
+  startsAt: '2026-12-25T13:30:00.000Z',
+  priceMinor: 150000,
+  totalSeats: 200,
+  seatsAvailable: 120,
+};
+
+function renderAdminPage() {
+  return render(
+    <MemoryRouter>
+      <AdminPage />
+    </MemoryRouter>,
+  );
+}
+
+describe('AdminPage and admin modals', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry', async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.fetchUpcomingEventsApi)
+      .mockRejectedValueOnce(new ApiError('Database unreachable.', 503, 'INTERNAL_ERROR'))
+      .mockResolvedValueOnce({ events: [sampleEvent] });
+
+    renderAdminPage();
+    expect(screen.getByLabelText('Loading admin events')).toBeInTheDocument();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Database unreachable.');
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+
+    const table = await screen.findByRole('table');
+    expect(table.parentElement).toHaveClass('overflow-x-auto');
+    expect(within(table).getByText('CONC-001')).toBeInTheDocument();
+    expect(within(table).getByText('Arijit Live')).toBeInTheDocument();
+    expect(within(table).getByText('25 Dec 2026, 7:00 pm')).toBeInTheDocument();
+    expect(normalizeWs(within(table).getByTestId('admin-price-ev-1').textContent)).toBe('₹1,500');
+    expect(within(table).getByText('120 / 200')).toBeInTheDocument();
+  });
+
+  it('validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors', async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.fetchUpcomingEventsApi)
+      .mockResolvedValueOnce({ events: [sampleEvent] })
+      .mockResolvedValueOnce({ events: [sampleEvent] });
+    vi.mocked(eventsApi.createEventApi)
+      .mockRejectedValueOnce(
+        new ApiError('Validation failed.', 400, 'VALIDATION_ERROR', [
+          { field: 'venue', message: 'Venue is not approved' },
+        ]),
+      )
+      .mockResolvedValueOnce({ event: { ...sampleEvent, id: 'ev-2', code: 'CONF-002' } });
+
+    renderAdminPage();
+    await screen.findByRole('table');
+
+    await user.click(screen.getByRole('button', { name: /add event/i }));
+    const dialog = screen.getByRole('dialog', { name: 'Add event' });
+
+    // Submit empty invalid form
+    await user.click(within(dialog).getByRole('button', { name: 'Create event' }));
+    expect(eventsApi.createEventApi).not.toHaveBeenCalled();
+    expect(within(dialog).getByText('Event code is required.')).toBeInTheDocument();
+
+    // Fill valid inputs (with floating-point sensitive price 19.99)
+    await user.type(within(dialog).getByLabelText('Event code'), 'conf-002');
+    await user.type(within(dialog).getByLabelText('Event name'), 'AI Summit');
+    await user.type(within(dialog).getByLabelText('Venue'), 'Expo Hall');
+    await user.selectOptions(within(dialog).getByLabelText('Category'), 'CONFERENCE');
+    await user.type(within(dialog).getByLabelText('Starts at'), '2026-12-25T19:00');
+    await user.clear(within(dialog).getByLabelText('Price (INR)'));
+    await user.type(within(dialog).getByLabelText('Price (INR)'), '19.99');
+    await user.type(within(dialog).getByLabelText('Total seats'), '150');
+
+    // First submit gets 400 validation details from server
+    await user.click(within(dialog).getByRole('button', { name: 'Create event' }));
+    expect(await within(dialog).findByText('Venue is not approved')).toBeInTheDocument();
+    expect(within(dialog).getByText('Validation failed.')).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('alert')).toHaveLength(2);
+
+    // Retry submit succeeds
+    await user.click(within(dialog).getByRole('button', { name: 'Create event' }));
+
+    await waitFor(() => {
+      expect(eventsApi.createEventApi).toHaveBeenLastCalledWith({
+        code: 'CONF-002',
+        name: 'AI Summit',
+        venue: 'Expo Hall',
+        category: 'CONFERENCE',
+        startsAt: '2026-12-25T13:30:00.000Z',
+        priceMinor: 1999,
+        totalSeats: 150,
+      });
+    });
+
+    expect(await screen.findByRole('status')).toHaveTextContent(/created/i);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code', async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.fetchUpcomingEventsApi)
+      .mockResolvedValueOnce({ events: [sampleEvent] })
+      .mockResolvedValueOnce({ events: [{ ...sampleEvent, name: 'Arijit Live Encore' }] });
+    vi.mocked(eventsApi.updateEventApi)
+      .mockRejectedValueOnce(
+        new ApiError('An event with this code already exists.', 409, 'EVENT_CODE_ALREADY_EXISTS'),
+      )
+      .mockResolvedValueOnce({ event: { ...sampleEvent, name: 'Arijit Live Encore' } });
+
+    renderAdminPage();
+    await screen.findByRole('table');
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const dialog = screen.getByRole('dialog', { name: 'Edit event' });
+
+    expect(within(dialog).getByLabelText('Starts at')).toHaveValue('2026-12-25T19:00');
+    expect(within(dialog).getByLabelText('Price (INR)')).toHaveValue('1500');
+    expect(within(dialog).queryByLabelText('Total seats')).not.toBeInTheDocument();
+    expect(within(dialog).getByText('120 / 200 seats available (read-only)')).toBeInTheDocument();
+
+    const nameInput = within(dialog).getByLabelText('Event name');
+    await user.clear(nameInput);
+    await user.type(nameInput, 'Arijit Live Encore');
+
+    // First save hits 409 duplicate code
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'An event with this code already exists.',
+    );
+
+    // Second save succeeds and body must NOT contain totalSeats or seatsAvailable
+    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+
+    await waitFor(() => {
+      expect(eventsApi.updateEventApi).toHaveBeenLastCalledWith('ev-1', {
+        code: 'CONC-001',
+        name: 'Arijit Live Encore',
+        venue: 'DY Patil Stadium',
+        category: 'CONCERT',
+        startsAt: '2026-12-25T13:30:00.000Z',
+        priceMinor: 150000,
+      });
+    });
+    const lastPayload = vi.mocked(eventsApi.updateEventApi).mock.calls[1][1];
+    expect(lastPayload).not.toHaveProperty('totalSeats');
+    expect(lastPayload).not.toHaveProperty('seatsAvailable');
+    expect(await screen.findByRole('status')).toHaveTextContent(/updated/i);
+  });
+
+  it('validates Add Seats positive integer and shows 409 started-event error inside modal', async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.fetchUpcomingEventsApi)
+      .mockResolvedValueOnce({ events: [sampleEvent] })
+      .mockResolvedValueOnce({
+        events: [{ ...sampleEvent, totalSeats: 225, seatsAvailable: 145 }],
+      });
+    vi.mocked(eventsApi.addSeatsApi)
+      .mockRejectedValueOnce(
+        new ApiError(
+          'Cannot add seats to an event that has started.',
+          409,
+          'EVENT_ALREADY_STARTED',
+        ),
+      )
+      .mockResolvedValueOnce({ event: { ...sampleEvent, totalSeats: 225, seatsAvailable: 145 } });
+
+    renderAdminPage();
+    await screen.findByRole('table');
+
+    await user.click(screen.getByRole('button', { name: 'Add seats' }));
+    const dialog = screen.getByRole('dialog', { name: /add seats/i });
+
+    const seatsInput = within(dialog).getByLabelText('Seats to add');
+    await user.type(seatsInput, '0');
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm seats' }));
+    expect(eventsApi.addSeatsApi).not.toHaveBeenCalled();
+    expect(within(dialog).getByText(/at least 1/i)).toBeInTheDocument();
+
+    await user.clear(seatsInput);
+    await user.type(seatsInput, '25');
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm seats' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Cannot add seats to an event that has started.',
+    );
+
+    await user.click(within(dialog).getByRole('button', { name: 'Confirm seats' }));
+    await waitFor(() => {
+      expect(eventsApi.addSeatsApi).toHaveBeenLastCalledWith('ev-1', { seats: 25 });
+    });
+    expect(await screen.findByRole('status')).toHaveTextContent(/added 25 seats/i);
+  });
+
+  it('shows 409 EVENT_HAS_ACTIVE_BOOKINGS inside ConfirmDialog on delete and deletes successfully otherwise', async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.fetchUpcomingEventsApi)
+      .mockResolvedValueOnce({ events: [sampleEvent] })
+      .mockResolvedValueOnce({ events: [] });
+    vi.mocked(eventsApi.deleteEventApi)
+      .mockRejectedValueOnce(
+        new ApiError(
+          'Cannot delete an event with active confirmed bookings.',
+          409,
+          'EVENT_HAS_ACTIVE_BOOKINGS',
+        ),
+      )
+      .mockResolvedValueOnce(undefined);
+
+    renderAdminPage();
+    await screen.findByRole('table');
+
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    const dialog = screen.getByRole('dialog', { name: 'Delete event' });
+
+    await user.click(within(dialog).getByRole('button', { name: 'Yes, delete' }));
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Cannot delete an event with active confirmed bookings.',
+    );
+
+    await user.click(within(dialog).getByRole('button', { name: 'Yes, delete' }));
+    await waitFor(() => {
+      expect(eventsApi.deleteEventApi).toHaveBeenLastCalledWith('ev-1');
+    });
+    expect(await screen.findByRole('status')).toHaveTextContent(/deleted/i);
+  });
+});

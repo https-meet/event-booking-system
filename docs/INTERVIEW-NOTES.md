@@ -66,8 +66,13 @@ Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.jso
   Writing tiny focused primitives (`Button`, `Input`, `Select`, `Badge`, `Modal`, `EmptyState`, `Toast`) directly with Tailwind utility classes keeps the dependency tree light, avoids opaque third-party styling overrides, and guarantees we can explain every focus ring, keyboard `Escape` handler, and ARIA attribute line by line.
 - **How do `Book` button states work on `EventCard`?**
   `getEventBookingStatus(event, now)` checks `seatsAvailable <= 0` first (`"Sold out"`, disabled), then `new Date(event.startsAt).getTime() <= now.getTime()` (`"Started"`, disabled), and otherwise enables `"Book"`. Putting this logic in a pure utility (`src/utils/eventStatus.ts`) allows millisecond unit tests for exact boundaries while the backend enforces the authoritative check inside a PostgreSQL transaction.
+- **Why does `eventForm.ts` parse rupees with string splitting instead of `Math.round(Number(value) * 100)`?**
+  IEEE-754 floating-point arithmetic can introduce representation errors before rounding (e.g., `19.99 * 100` evaluates to `1998.9999999999998`). Splitting on `.`, validating up to two decimal digits with `/^\d+(?:\.\d{1,2})?$/`, and computing `Number(whole) * 100 + Number(frac.padEnd(2, '0'))` guarantees exact integer paise with zero floating-point drift.
+- **Why does `EventFormModal` show seats read-only and omit seat fields in edit mode?**
+  `PUT /api/events/:id` rejects seat properties with `400 VALIDATION_ERROR` so ticket inventory can only grow atomically via `POST /api/events/:id/add-seats`. Showing `seatsAvailable / totalSeats` read-only in edit mode communicates current capacity clearly while sending only editable metadata fields in `UpdateEventRequest`.
 
 ## Known limitations & what I'd do next
+- **Admin table lists upcoming events only:** Because the backend API exposes `GET /api/events` and `GET /api/events/search` strictly for upcoming events (`startsAt > now`) and has no "all events" endpoint, the Admin panel table currently shows only upcoming events. Next, I would add a protected admin endpoint (`GET /api/admin/events?status=all|upcoming|past` with pagination) so admins can inspect past events, attendance, and revenue.
 - No pagination on list/search endpoints yet (acceptable for small datasets; would add cursor pagination later).
 - No automated rate limiting yet (would add `express-rate-limit` on auth routes in production).
 

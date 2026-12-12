@@ -1,7 +1,7 @@
-import { RefreshCw } from 'lucide-react';
 import { EventItem } from '../../types/event';
 import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
+import { ErrorState } from '../ui/ErrorState';
 import { EventCard } from './EventCard';
 
 function EventCardSkeleton() {
@@ -54,18 +54,7 @@ export function EventGrid({
   }
 
   if (error) {
-    return (
-      <div
-        role="alert"
-        className="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 px-6 py-10 text-center"
-      >
-        <p className="text-base font-semibold text-rose-900">{error}</p>
-        <Button variant="secondary" onClick={onRetry} className="mt-4">
-          <RefreshCw className="h-4 w-4" aria-hidden="true" />
-          Retry
-        </Button>
-      </div>
-    );
+    return <ErrorState message={error} onRetry={onRetry} />;
   }
 
   if (events.length === 0) {
