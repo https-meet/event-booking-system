@@ -1,4 +1,5 @@
 import { EventCategory, EventSearchParams } from '../types/event';
+import { rupeesToPaise } from './eventForm';
 
 export interface EventFilterDraft {
   name: string;
@@ -33,29 +34,37 @@ function toLocalDayBoundaryIso(dateInput: string, boundary: 'start' | 'end'): st
   if (!match) return undefined;
 
   const year = Number(match[1]);
-  const monthIndex = Number(match[2]) - 1;
+  const month = Number(match[2]);
   const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) {
+    return undefined;
+  }
+
+  const monthIndex = month - 1;
   const date =
     boundary === 'start'
       ? new Date(year, monthIndex, day, 0, 0, 0, 0)
       : new Date(year, monthIndex, day, 23, 59, 59, 999);
 
-  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
-}
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== monthIndex ||
+    date.getDate() !== day
+  ) {
+    return undefined;
+  }
 
-function rupeesToPaise(raw: string): number | undefined {
-  const trimmed = raw.trim();
-  if (!trimmed) return undefined;
-  const parsed = Number(trimmed);
-  if (!Number.isFinite(parsed) || parsed < 0) return undefined;
-  return Math.round(parsed * 100);
+  return date.toISOString();
 }
 
 /**
- * Converts UI filter inputs (local YYYY-MM-DD dates and INR rupees) into API query params.
+ * Validates event filter inputs without calling Date.toISOString on invalid dates,
+ * returning both converted API search params and field-level error messages.
  */
-export function buildEventSearchParams(draft: EventFilterDraft): EventSearchParams {
+export function validateEventFilters(draft: EventFilterDraft): ValidatedEventFilters {
   const params: EventSearchParams = {};
+  const errors: EventFilterErrors = {};
 
   const name = draft.name.trim();
   if (name) params.name = name;
@@ -65,25 +74,68 @@ export function buildEventSearchParams(draft: EventFilterDraft): EventSearchPara
 
   if (draft.category) params.category = draft.category;
 
-  const dateFrom = toLocalDayBoundaryIso(draft.dateFrom, 'start');
-  if (dateFrom) params.dateFrom = dateFrom;
+  const dateFromRaw = draft.dateFrom.trim();
+  if (dateFromRaw) {
+    const dateFrom = toLocalDayBoundaryIso(dateFromRaw, 'start');
+    if (!dateFrom) {
+      errors.dateFrom = 'Enter a valid date.';
+    } else {
+      params.dateFrom = dateFrom;
+    }
+  }
 
-  const dateTo = toLocalDayBoundaryIso(draft.dateTo, 'end');
-  if (dateTo) params.dateTo = dateTo;
+  const dateToRaw = draft.dateTo.trim();
+  if (dateToRaw) {
+    const dateTo = toLocalDayBoundaryIso(dateToRaw, 'end');
+    if (!dateTo) {
+      errors.dateTo = 'Enter a valid date.';
+    } else {
+      params.dateTo = dateTo;
+    }
+  }
 
-  const minPrice = rupeesToPaise(draft.minPriceRupees);
-  if (minPrice !== undefined) params.minPrice = minPrice;
+  if (params.dateFrom && params.dateTo && dateFromRaw > dateToRaw) {
+    errors.dateTo = 'End date must be on or after start date.';
+  }
 
-  const maxPrice = rupeesToPaise(draft.maxPriceRupees);
-  if (maxPrice !== undefined) params.maxPrice = maxPrice;
+  const minPriceRaw = draft.minPriceRupees.trim();
+  if (minPriceRaw) {
+    const minPrice = rupeesToPaise(minPriceRaw);
+    if (minPrice === null) {
+      errors.minPriceRupees = 'Enter a valid non-negative price (max 2 decimals).';
+    } else {
+      params.minPrice = minPrice;
+    }
+  }
 
-  return params;
+  const maxPriceRaw = draft.maxPriceRupees.trim();
+  if (maxPriceRaw) {
+    const maxPrice = rupeesToPaise(maxPriceRaw);
+    if (maxPrice === null) {
+      errors.maxPriceRupees = 'Enter a valid non-negative price (max 2 decimals).';
+    } else {
+      params.maxPrice = maxPrice;
+    }
+  }
+
+  if (
+    params.minPrice !== undefined &&
+    params.maxPrice !== undefined &&
+    params.minPrice > params.maxPrice
+  ) {
+    errors.maxPriceRupees = 'Max price cannot be less than min price.';
+  }
+
+  return {
+    params,
+    errors,
+    isValid: Object.keys(errors).length === 0,
+  };
 }
 
-export function validateEventFilters(draft: EventFilterDraft): ValidatedEventFilters {
-  return {
-    params: buildEventSearchParams(draft),
-    errors: {},
-    isValid: true,
-  };
+/**
+ * Converts UI filter inputs (local YYYY-MM-DD dates and INR rupees) into API query params.
+ */
+export function buildEventSearchParams(draft: EventFilterDraft): EventSearchParams {
+  return validateEventFilters(draft).params;
 }
