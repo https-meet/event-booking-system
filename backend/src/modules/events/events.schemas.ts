@@ -120,7 +120,11 @@ export const updateEventSchema = z
 
 export const addSeatsSchema = z
   .object({
-    seats: z.number().int('seats must be an integer').min(1),
+    seats: z
+      .number()
+      .int('seats must be an integer')
+      .min(1)
+      .max(MAX_SEATS, `seats must be at most ${MAX_SEATS}`),
   })
   .strict();
 

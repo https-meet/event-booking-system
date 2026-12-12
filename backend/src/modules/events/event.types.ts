@@ -57,3 +57,8 @@ export interface EventSearchFilters {
 }
 
 export type DeleteEventOutcome = 'DELETED' | 'NOT_FOUND' | 'HAS_ACTIVE_BOOKINGS';
+
+export type AddSeatsOutcome =
+  | { status: 'UPDATED'; event: EventRecord }
+  | { status: 'NOT_FOUND' }
+  | { status: 'CAPACITY_EXCEEDED' };

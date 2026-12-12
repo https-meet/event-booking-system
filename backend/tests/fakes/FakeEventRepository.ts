@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { EventRepository } from '../../src/modules/events/event.repository';
 import {
+  AddSeatsOutcome,
   CreateEventRecordInput,
   DeleteEventOutcome,
   EventRecord,
@@ -8,6 +9,7 @@ import {
   UpdateEventRecordInput,
 } from '../../src/modules/events/event.types';
 import { ConflictError } from '../../src/shared/errors/AppError';
+import { MAX_SEATS } from '../../src/shared/limits';
 
 interface FakeBookingRef {
   eventId: string;
@@ -140,13 +142,17 @@ export class FakeEventRepository implements EventRepository {
     return 'DELETED';
   }
 
-  async addSeats(id: string, seats: number): Promise<EventRecord | null> {
+  async addSeatsWithinCap(id: string, seats: number, maxSeats: number): Promise<AddSeatsOutcome> {
     const index = this.events.findIndex((e) => e.id === id);
     if (index === -1) {
-      return null;
+      return { status: 'NOT_FOUND' };
     }
 
     const current = this.events[index];
+    if (current.totalSeats > maxSeats - seats) {
+      return { status: 'CAPACITY_EXCEEDED' };
+    }
+
     const updated: EventRecord = {
       ...current,
       totalSeats: current.totalSeats + seats,
@@ -154,6 +160,11 @@ export class FakeEventRepository implements EventRepository {
       updatedAt: new Date(),
     };
     this.events[index] = updated;
-    return { ...updated };
+    return { status: 'UPDATED', event: { ...updated } };
+  }
+
+  async addSeats(id: string, seats: number): Promise<EventRecord | null> {
+    const outcome = await this.addSeatsWithinCap(id, seats, MAX_SEATS);
+    return outcome.status === 'UPDATED' ? outcome.event : null;
   }
 }

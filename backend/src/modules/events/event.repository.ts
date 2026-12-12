@@ -1,6 +1,8 @@
 import { Prisma, PrismaClient } from '../../generated/prisma/client';
 import { ConflictError } from '../../shared/errors/AppError';
+import { MAX_SEATS } from '../../shared/limits';
 import {
+  AddSeatsOutcome,
   CreateEventRecordInput,
   DeleteEventOutcome,
   EventRecord,
@@ -19,6 +21,7 @@ export interface EventRepository {
   update(id: string, input: UpdateEventRecordInput): Promise<EventRecord | null>;
   deleteIfNoConfirmedBookings(id: string): Promise<DeleteEventOutcome>;
   addSeats(id: string, seats: number): Promise<EventRecord | null>;
+  addSeatsWithinCap(id: string, seats: number, maxSeats: number): Promise<AddSeatsOutcome>;
 }
 
 function isPrismaError(err: unknown, code: string): boolean {
@@ -113,20 +116,32 @@ export class PrismaEventRepository implements EventRepository {
     return existing ? 'HAS_ACTIVE_BOOKINGS' : 'NOT_FOUND';
   }
 
-  async addSeats(id: string, seats: number): Promise<EventRecord | null> {
-    try {
-      return await this.prisma.event.update({
-        where: { id },
+  async addSeatsWithinCap(id: string, seats: number, maxSeats: number): Promise<AddSeatsOutcome> {
+    // Atomic conditional update enforces totalSeats <= maxSeats without check-then-write races.
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.event.updateMany({
+        where: {
+          id,
+          totalSeats: { lte: maxSeats - seats },
+        },
         data: {
           totalSeats: { increment: seats },
           seatsAvailable: { increment: seats },
         },
       });
-    } catch (err: unknown) {
-      if (isPrismaError(err, 'P2025')) {
-        return null;
+
+      if (updated.count === 0) {
+        const existing = await tx.event.findUnique({ where: { id } });
+        return existing ? { status: 'CAPACITY_EXCEEDED' } : { status: 'NOT_FOUND' };
       }
-      throw err;
-    }
+
+      const event = await tx.event.findUniqueOrThrow({ where: { id } });
+      return { status: 'UPDATED', event };
+    });
+  }
+
+  async addSeats(id: string, seats: number): Promise<EventRecord | null> {
+    const outcome = await this.addSeatsWithinCap(id, seats, MAX_SEATS);
+    return outcome.status === 'UPDATED' ? outcome.event : null;
   }
 }
