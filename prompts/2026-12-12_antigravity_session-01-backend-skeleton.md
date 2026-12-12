@@ -646,3 +646,616 @@ Reminder: Export/save this chat session into prompts/ now.
 
 
 Stopped at the Phase 2 checkpoint—let me know when you're ready to merge feature/backend-auth into main (via --no-ff) and start Phase 3 (Events).
+
+
+Phase 3:
+Phase 2 is merged into main. Start Phase 3 (Events) on a new branch
+feature/backend-events. Requirements: E-03, E-04, E-05, E-06, E-07, E-09,
+BR-01.
+
+Same rules as before: strict TDD (stub / RED / GREEN / REFACTOR),
+Conventional Commits, Antigravity trailer with two blank lines via
+--cleanup=verbatim, real command output only.
+
+Design (docs 02, 03, 04):
+- EventRepository interface + PrismaEventRepository + FakeEventRepository;
+  EventService (all rules) + thin EventsController + routes; strict zod
+  schemas. Responses wrapped: { "event": ... } / { "events": [...] }.
+- All /api/events routes need authenticate. Create/update/delete/add-seats
+  also need requireRole('ADMIN'). Declare GET /api/events/search BEFORE any
+  /:id route.
+- Normalise: code trimmed + UPPERCASE; category case-insensitive.
+- Create: startsAt must be in the future (use the injected Clock),
+  priceMinor integer >= 0, totalSeats integer >= 1, seatsAvailable =
+  totalSeats. Duplicate code -> 409 EVENT_CODE_ALREADY_EXISTS, also
+  handle the Prisma unique-constraint race (P2002) with one integration test.
+- List/search: upcoming only (startsAt > now), ordered by startsAt asc.
+  Search filters (name/venue partial case-insensitive, category,
+  dateFrom/dateTo, minPrice/maxPrice) combine with AND; 400 on invalid
+  category/dates/numbers, dateFrom > dateTo, minPrice > maxPrice.
+- Update: strict schema (seat fields rejected with 400), partial update,
+  at least one field, keeping own code is OK, other event's code -> 409,
+  started event -> 409 EVENT_ALREADY_STARTED, unknown id -> 404.
+- Delete: 409 EVENT_HAS_ACTIVE_BOOKINGS if any CONFIRMED booking exists
+  (the bookings table already exists; test it by inserting a booking
+  through Prisma in the integration test), otherwise 204.
+- Add-seats: integer >= 1, atomic increment of totalSeats and
+  seatsAvailable in one DB statement, 409 if event started, 404 if unknown.
+- Unknown or malformed ids -> 404.
+
+Do real REFACTOR commits wherever there is genuine duplication (for
+example event normalisation, shared test builders like anEvent(), admin
+route guard). Do not make empty or cosmetic refactor commits; if a cycle
+needs none, say so. If a test you add passes immediately, label the commit
+as a characterization test and do not call it RED.
+
+Do not edit a test after a failed GREEN run unless the test itself was
+wrong; if you do, tell me exactly what you changed and why.
+
+Show a SHORT plan (max 12 lines) and wait for my "go". Then run the whole
+phase without stopping. Finish with walkthrough docs/walkthrough/02-events.md
+(with a "Try it yourself" task), updates to INTERVIEW-NOTES.md, PROGRESS.md
+and AI-USAGE-LOG.md, and the phase summary with real command output.
+
+  
+Create branch feature/backend-events from main and verify clean git/Postgres status.
+
+  
+Add event.types.ts, EventRepository, FakeEventRepository, and PrismaEventRepository (P2002 → 409, atomic addSeats, hasConfirmedBookings, 404 on malformed/missing UUIDs).
+
+  
+Extend validate.ts for query validation and TDD strict events.schemas.ts (code/category normalisation, seat-field rejection on update, search ranges, UTC date-only bounds).
+
+  
+TDD EventService.createEvent: future startsAt via Clock, seatsAvailable = totalSeats, unique normalized code (409 + parallel race test).
+
+  
+TDD EventService.listUpcoming and searchUpcoming (event-search.ts): startsAt > now, ascending order, AND-combined filters.
+
+  
+TDD EventService.updateEvent: partial update, own-code OK / duplicate-code 409, started event 409 EVENT_ALREADY_STARTED, unknown id 404.
+
+  
+TDD EventService.deleteEvent (409 EVENT_HAS_ACTIVE_BOOKINGS when a CONFIRMED booking exists, else 204) and addSeats (atomic increment, 409 if started, 404 if missing).
+
+  
+Wire EventsController, events.routes.ts (GET /search before /:id, authenticate + requireRole('ADMIN')), composition-root.ts, and app.ts.
+
+  
+Run Supertest integration tests for E-03–E-07, E-09, BR-01, parallel P2002 create race, Prisma CONFIRMED-booking delete check, and malformed ID 404.
+
+  
+Do real REFACTOR commits only where genuine duplication exists (e.g., anEvent() test builder, shared normalization, admin guard helper).
+
+  
+Run typecheck, lint, prettier --check, build, and npm test (real output only).
+
+  
+Write docs/walkthrough/02-events.md (with a "Try it yourself" task) and update INTERVIEW-NOTES.md, PROGRESS.md, and AI-USAGE-LOG.md.
+
+  
+
+Say "go" when you're ready for me to start Phase 3.
+
+go, with these amendments:
+
+1. Express 5: req.query is read-only. Do not reassign it in validate.ts;
+   store the parsed query in a typed res.locals (or similar) and add a test
+   that the search route receives the parsed values (e.g. date-only dateTo
+   becomes end of day UTC).
+2. Add a boundary test: an event with startsAt exactly equal to now is NOT
+   listed or searched (rule is startsAt > now), using FakeClock.
+3. Make delete atomic: use deleteMany({ where: { id, bookings: { none:
+   { status: 'CONFIRMED' } } } }). If it deletes 0 rows, look the event up
+   to choose 404 (missing) or 409 EVENT_HAS_ACTIVE_BOOKINGS. Explain this
+   in INTERVIEW-NOTES.md (why a check-then-delete would be a race).
+
+Then run the whole phase without stopping and give me the Phase 3
+checkpoint summary with real command output.
+
+Running test suite for listUpcoming and searchUpcoming.
+
+Running final Phase 3 verification (typecheck, lint, prettier --check, build, test) and checking git status.
+
+Still running the full Jest suite (npm run test); waiting for completion.
+
+Phase 3 (Events) is complete on branch feature/backend-events and paused at the Phase 3 checkpoint.
+
+(Note: Your existing unstaged edits in prompts/2026-12-12_antigravity_session-01-backend-skeleton.md were left untouched.)
+
+Phase 3 Checkpoint Summary (AGENTS.md §5)
+
+  
+
+  
+
+What was built:
+
+
+  
+
+  
+Built event.types.ts, event.repository.ts (EventRepository + PrismaEventRepository), and FakeEventRepository.ts + builders.ts (anEvent()).
+
+  
+Extended validate.ts with validateQuery storing parsed values in typed res.locals.validatedQuery (without mutating Express 5's read-only req.query), and built strict Zod events.schemas.ts.
+
+  
+Built event-search.ts and events.service.ts enforcing future start times via Clock, startsAt > now listing/search, normalized unique event codes (P2002 → 409), partial updates (rejecting seat fields and started events), atomic deleteMany (bookings: { none: { status: 'CONFIRMED' } }), and atomic addSeats.
+
+  
+Wired events.controller.ts, events.routes.ts (GET /search before /:id, authenticate + requireRole('ADMIN')), composition-root.ts, and app.ts.
+
+  
+Added docs/walkthrough/02-events.md (with a "Try it yourself" task) and updated docs/INTERVIEW-NOTES.md, docs/PROGRESS.md, and docs/AI-USAGE-LOG.md.
+
+  
+
+  
+
+  
+
+  
+
+Tests added and real command output:
+
+
+  
+
+  
+Total test suites now passing: 20 suites, 85 tests (32 new Events tests added across event.repository.test.ts, events.schemas.test.ts, events.service.test.ts, and events.routes.test.ts, including the startsAt === now boundary via FakeClock, parallel P2002 create race, Express 5 res.locals.validatedQuery date-only dateTo end-of-day UTC test, and Prisma CONFIRMED booking delete test).
+
+  
+
+  
+
+  
+text
+> event-ticket-booking-backend@0.1.0 typecheck
+> tsc --noEmit
+> event-ticket-booking-backend@0.1.0 lint
+> eslint .
+Checking formatting...
+All matched files use Prettier code style!
+> event-ticket-booking-backend@0.1.0 build
+> tsc
+> event-ticket-booking-backend@0.1.0 test
+> jest --runInBand
+PASS tests/integration/events.routes.test.ts (9.413 s)
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/event.repository.test.ts
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/clock.test.ts
+PASS tests/unit/errors.test.ts
+Test Suites: 20 passed, 20 total
+Tests:       85 passed, 85 total
+Snapshots:   0 total
+Time:        18.875 s
+Ran all test suites.
+06609ad docs(events): add walkthrough 02-events and update Phase 3 docs
+03cd56f style(events): format Phase 3 event files with Prettier
+7808ec0 feat(events): wire /api/events routes in app and composition root
+484d0a3 test(events): add failing integration tests for /api/events routes
+a6cb854 chore(events): add EventsController, events router, and clock override support
+d4ec0a4 refactor(events): extract upcoming-event guards in EventService
+e4f0260 feat(events): implement EventService.addSeats
+cff209a test(events): add failing unit tests for EventService.addSeats
+2c5912d feat(events): implement EventService.deleteEvent
+e9aaaab test(events): add failing unit tests for EventService.deleteEvent
+0232994 feat(events): implement EventService.updateEvent
+a866832 test(events): add failing unit tests for EventService.updateEvent
+9da83b2 feat(events): implement listUpcoming and searchUpcoming
+c77bc16 test(events): add failing unit tests for listUpcoming and searchUpcoming
+1077871 feat(events): implement EventService.createEvent
+980242f test(events): add failing unit tests for EventService.createEvent
+26287a5 chore(events): add EventService skeleton
+d48963d refactor(api): extract parseWithSchema helper in validate middleware
+511f0ca feat(events): implement validateQuery and strict event Zod schemas
+7ffcad1 test(events): add failing tests for event schemas and validateQuery
+9752c51 chore(events): add validateQuery stub and event schema skeletons
+f7f930f feat(events): implement PrismaEventRepository with atomic delete and addSeats
+611c7f8 test(events): add failing integration tests for PrismaEventRepository
+ed0d63a chore(events): add anEvent test data builder
+44e8958 chore(events): add event types, EventRepository stub, and FakeEventRepository
+On branch feature/backend-events
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   prompts/2026-12-12_antigravity_session-01-backend-skeleton.md
+no changes added to commit (use "git add" and/or "git commit -a")
+
+  
+
+  
+
+Requirement IDs now complete: E-03 (POST /api/events), E-04 (GET /api/events), E-05 (GET /api/events/search), E-06 (PUT /api/events/:id), E-07 (DELETE /api/events/:id), E-09 (POST /api/events/:id/add-seats), BR-01 (unique normalized event code).
+
+
+  
+
+  
+
+  
+
+Files to read first (in order) & commands to run:
+
+
+  
+
+  
+docs/walkthrough/02-events.md (plus try the "Try it yourself" exercise inside)
+
+  
+backend/src/modules/events/events.routes.ts & backend/src/modules/events/events.schemas.ts
+
+  
+backend/src/modules/events/events.service.ts & backend/src/modules/events/event.repository.ts
+
+  
+Run from backend/: npm test, npm run typecheck, npm run lint, npm run build.
+
+  
+
+  
+
+  
+
+  
+
+Quick self-check (mini-quiz):
+
+
+  
+
+  
+Why did we store the validated query on res.locals.validatedQuery instead of reassigning req.query in Express 5?
+
+  
+Why is deleteMany({ where: { id, bookings: { none: { status: 'CONFIRMED' } } } }) safer than checking booking.count() first and then deleting?
+
+  
+
+  
+
+  
+
+  
+
+Reminder: Export/save this chat session into prompts/ now.
+
+
+  
+
+  
+
+Stopped at the Phase 3 checkpoint—let me know when you're ready to merge feature/backend-events into main (via --no-ff) and start Phase 4 (Bookings).
+
+
+Phase 4:
+Phase 3 is merged into main. Start Phase 4 (Bookings) on a new branch
+feature/backend-bookings. Requirements: E-08, E-10, E-11, BR-02, BR-03,
+BR-04, BR-05.
+
+Same rules as before: strict TDD (stub / RED / GREEN / REFACTOR),
+Conventional Commits, Antigravity trailer with two blank lines via
+--cleanup=verbatim, real command output only, no editing tests after a
+failed GREEN unless the test itself was wrong (then tell me exactly what
+and why). Real refactors only; label characterization tests honestly.
+
+Design (docs 02, 03, 04):
+- BookingRepository interface + PrismaBookingRepository +
+  FakeBookingRepository; BookingService (all rules) + thin controller +
+  routes. Responses wrapped: { "booking": ... } / { "bookings": [...] }.
+- POST /api/events/:id/book (body { tickets }), GET /api/bookings/me,
+  POST /api/bookings/:id/cancel. All need authenticate.
+- Book: strict schema (integer >= 1; reject 0, -1, 1.5, "2", null,
+  missing -> 400). Order of checks: validate 400 -> event 404 (also for
+  malformed id) -> started 409 EVENT_ALREADY_STARTED (startsAt <= now via
+  Clock) -> not enough seats / sold out 409 INSUFFICIENT_SEATS. Overbooking
+  prevented by ONE transaction: atomic conditional decrement
+  (updateMany where id and seatsAvailable >= tickets); 0 rows -> 409;
+  otherwise create the booking in the same transaction. Booking stores
+  unitPriceMinor snapshot, totalPriceMinor = unit x tickets, bookedAt,
+  status CONFIRMED. On ANY error seats are unchanged. Booking exactly the
+  remaining seats works (seats -> 0).
+- My bookings: caller's only, newest bookedAt first, with event summary and
+  a server-computed `cancellable` (CONFIRMED and startsAt > now via Clock).
+- Cancel order: booking 404 (also malformed id) -> not owner 403 ->
+  already cancelled 409 BOOKING_ALREADY_CANCELLED -> event started 409
+  EVENT_ALREADY_STARTED. In ONE transaction: updateMany where id and status
+  CONFIRMED -> CANCELLED (+cancelledAt); 0 rows -> 409; otherwise increment
+  the event's seatsAvailable by the booking's tickets.
+- Concurrency integration tests (real Postgres): two parallel bookings for
+  the last seat -> exactly one 201 and one 409, seats end at 0; two
+  parallel cancels of the same booking -> exactly one 200 and one 409, seats
+  restored exactly once.
+- Extra tests: later price change does not alter an existing booking;
+  invariant 0 <= seatsAvailable <= totalSeats after each scenario; deleting
+  an event that has a CONFIRMED booking made through the real API -> 409,
+  and after cancelling it -> 204; one end-to-end journey test (register ->
+  login -> admin creates event -> user books -> my bookings -> cancel ->
+  seats restored).
+
+Backend wrap-up in this phase:
+- Run `npm run test:report` and `test:coverage`; save results to
+  docs/test-report/backend-test-report.txt and backend-coverage.txt (and
+  HTML coverage if the script does that); commit them. Report coverage for
+  services honestly; if a service is below 90%, add meaningful tests, do
+  not pad.
+- Write docs/walkthrough/03-bookings.md with a "Try it yourself" task, and
+  update INTERVIEW-NOTES.md (concurrency explained simply, price snapshot,
+  why 403 for cancelling someone else's booking), PROGRESS.md and
+  AI-USAGE-LOG.md.
+- Add docs/api-smoke-test.md: PowerShell commands (Invoke-RestMethod) to
+  register, login, create an event as admin, book, list bookings and
+  cancel, so I can try the API by hand.
+
+Show a SHORT plan (max 12 lines) and wait for my "go". Then run the whole
+phase without stopping and give me the Phase 4 checkpoint summary with real
+command output.
+
+1. Create branch `feature/backend-bookings` from `main` and verify clean git/Postgres status.
+2. Add `booking.types.ts`, `BookingRepository` interface, `FakeBookingRepository`, and `aBooking()` builder.
+3. TDD `PrismaBookingRepository` against Postgres: transactional `updateMany` seat decrement + booking create (`409 INSUFFICIENT_SEATS`), `findByUserId`, `findByIdWithEvent`, and transactional `updateMany` cancel + seat restore (`409 BOOKING_ALREADY_CANCELLED`).
+4. TDD strict `bookTicketsSchema` (`tickets` integer ≥ 1, rejecting `0`, `-1`, `1.5`, `"2"`, `null`, missing, extra keys → `400`).
+5. TDD `BookingService.bookTickets`: event `404`, `startsAt <= now` → `409 EVENT_ALREADY_STARTED`, insufficient seats → `409`, price snapshot (`unit * tickets`), seats unchanged on errors, booking last seats leaves `0`.
+6. TDD `BookingService.listMyBookings` (caller-only, newest `bookedAt` first, event summary, server `cancellable`) and `cancelBooking` (`404` → `403` owner → `409` already cancelled → `409` started → restore seats).
+7. Wire `BookingsController`, `bookings.routes.ts` (`GET /api/bookings/me`, `POST /api/bookings/:id/cancel`), `POST /api/events/:id/book`, `composition-root.ts`, and `app.ts` (`{ booking }` / `{ bookings }` wrappers).
+8. Run Supertest integration tests (`E-08`, `E-10`, `E-11`, `BR-02`–`BR-05`), parallel booking/cancel concurrency races, price-change snapshot, seat invariants, delete-after-book/cancel, and full E2E user journey.
+9. Do real REFACTOR commits only where duplication exists; run `typecheck`, `lint`, `prettier --check`, `build`, `npm run test:coverage`, and `npm run test:report` (ensuring ≥ 90% service coverage).
+10. Write `docs/walkthrough/03-bookings.md` (with "Try it yourself"), `docs/api-smoke-test.md` (PowerShell `Invoke-RestMethod`), and update `INTERVIEW-NOTES.md`, `PROGRESS.md`, and `AI-USAGE-LOG.md`.
+11. Commit `docs/test-report/` outputs and Phase 4 docs, then stop at the Phase 4 checkpoint (before merging to `main`).
+12. Say **"go"** when you're ready for me to start Phase 4.
+
+go, with these amendments:
+
+1. Keep business rules in BookingService, not in the repository. The
+   Prisma repository only does the atomic DB work and returns an outcome
+   (e.g. null / result object when the conditional update touches 0 rows).
+   BookingService throws INSUFFICIENT_SEATS / BOOKING_ALREADY_CANCELLED.
+2. Order of checks is validate (400) -> load (404) -> ownership (403) ->
+   business rules (409). Add tests: invalid tickets for a non-existent event
+   -> 400; malformed UUID for an event id or booking id -> 404.
+3. Add only meaningful tests to reach 90% service coverage. Never pad. If a
+   service is below 90%, report the real number and why.
+4. Commit the text test reports in docs/test-report/ and the coverage
+   summary. Commit HTML coverage only if it is small. Make sure
+   .gitignore does not hide docs/test-report.
+
+Then run the whole phase without stopping and give me the Phase 4
+checkpoint summary with real command output.
+
+Running final Phase 4 verification (typecheck, lint, prettier --check, build, test) and checking git status.
+
+Phase 4 (Bookings & Backend Wrap-up) is complete on branch feature/backend-bookings and paused at the Phase 4 checkpoint.
+
+(Note: Your unstaged edits in prompts/2026-12-12_antigravity_session-01-backend-skeleton.md remain untouched.)
+
+Phase 4 Checkpoint Summary (AGENTS.md §5)
+
+  
+
+  
+
+What was built:
+
+
+  
+
+  
+Built booking.types.ts, bookings.repository.ts (BookingRepository + PrismaBookingRepository running atomic single-transaction seat decrements/increments and returning outcome unions), FakeBookingRepository.ts, and aBooking() in builders.ts.
+
+  
+Built strict bookings.schemas.ts (tickets integer ≥ 1), bookings.service.ts (bookTickets, listMyBookings with server-computed cancellable, and cancelBooking enforcing 400 -> 404 -> 403 -> 409), bookings.controller.ts, and bookings.routes.ts, wired with POST /api/events/:id/book in events.routes.ts, composition-root.ts, and app.ts.
+
+  
+Generated and committed backend-test-report.txt and backend-coverage.txt (HTML coverage stays local via .gitignore since it spans 43 generated assets).
+
+  
+Added docs/walkthrough/03-bookings.md (with a "Try it yourself" task) and docs/api-smoke-test.md (PowerShell Invoke-RestMethod), and updated docs/INTERVIEW-NOTES.md, docs/PROGRESS.md, and docs/AI-USAGE-LOG.md.
+
+  
+
+  
+
+  
+
+  
+
+Tests added, real coverage numbers, and real command output:
+
+
+  
+
+  
+Total test suites now passing: 24 suites, 103 tests (18 new Bookings tests added across booking.repository.test.ts, bookings.schemas.test.ts, bookings.service.test.ts, and bookings.routes.test.ts, including check-order 400 before 404, malformed IDs → 404, parallel last-seat booking & parallel cancel races, price snapshot isolation, delete-after-book/cancel, seat invariants, and a full E2E journey).
+
+  
+Coverage (all services ≥ 90%):
+  
+  
+
+  
+Overall backend: 96.54% Stmts | 88.18% Branch | 100% Funcs | 96.53% Lines
+
+  
+auth.service.ts: 100% Lines
+
+  
+events.service.ts: 96.07% Lines
+
+  
+bookings.service.ts: 97.56% Lines
+
+  
+
+  
+
+  
+
+  
+text
+> event-ticket-booking-backend@0.1.0 typecheck
+> tsc --noEmit
+> event-ticket-booking-backend@0.1.0 lint
+> eslint .
+Checking formatting...
+All matched files use Prettier code style!
+> event-ticket-booking-backend@0.1.0 build
+> tsc
+> event-ticket-booking-backend@0.1.0 test
+> jest --runInBand
+PASS tests/integration/bookings.routes.test.ts
+PASS tests/integration/events.routes.test.ts
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/event.repository.test.ts
+PASS tests/integration/booking.repository.test.ts
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/unit/bookings.schemas.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/unit/bookings.service.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/errors.test.ts
+PASS tests/unit/clock.test.ts
+Test Suites: 24 passed, 24 total
+Tests:       103 passed, 103 total
+Snapshots:   0 total
+Time:        12.137 s
+Ran all test suites.
+30e88c9 docs(bookings): add walkthrough 03-bookings, smoke test guide, and Phase 4 docs
+ded03b7 style(bookings): format Phase 4 booking files with Prettier
+52697cf docs(bookings): add backend test report and coverage summary
+8f6b36c refactor(bookings): extract requireUserId helper in BookingsController
+0b44771 feat(bookings): wire booking endpoints in app and composition root
+7aa8d22 test(bookings): add failing integration tests for bookings and E2E journey
+95fb142 chore(bookings): add BookingsController and bookings router
+36a7854 feat(bookings): implement BookingService.cancelBooking
+52f57c3 test(bookings): add failing unit tests for BookingService.cancelBooking
+320b9b4 feat(bookings): implement BookingService.listMyBookings
+e0d6386 test(bookings): add failing unit tests for BookingService.listMyBookings
+86d464f feat(bookings): implement BookingService.bookTickets
+bbaddb4 test(bookings): add failing unit tests for BookingService.bookTickets
+610c20d chore(bookings): add BookingService skeleton
+6de2fb3 feat(bookings): implement strict bookTicketsSchema
+aea5446 test(bookings): add failing unit tests for bookTicketsSchema
+28be1d9 chore(bookings): add bookTicketsSchema stub
+3c73435 feat(bookings): implement PrismaBookingRepository transactions
+c582c2c test(bookings): add failing integration tests for PrismaBookingRepository
+03b6a65 chore(bookings): add booking types, BookingRepository stub, fake, and builder
+
+  
+
+  
+
+Requirement IDs now complete: E-08 (POST /api/events/:id/book), E-10 (GET /api/bookings/me), E-11 (POST /api/bookings/:id/cancel), BR-02, BR-03, BR-04, BR-05 — all backend requirements (B-01–B-05, E-01–E-11, BR-01–BR-05) are now complete!
+
+
+  
+
+  
+
+  
+
+Files to read first (in order) & commands to run:
+
+
+  
+
+  
+docs/walkthrough/03-bookings.md (plus try the "Try it yourself" exercise inside)
+
+  
+backend/src/modules/bookings/bookings.repository.ts & backend/src/modules/bookings/bookings.service.ts
+
+  
+docs/INTERVIEW-NOTES.md & docs/api-smoke-test.md
+
+  
+Run from backend/: npm test, npm run test:coverage, npm run test:report, npm run dev.
+
+  
+
+  
+
+  
+
+  
+
+Quick self-check (mini-quiz):
+
+
+  
+
+  
+Why do createBookingTransaction and cancelBookingTransaction return outcome objects instead of throwing ConflictError directly inside PrismaBookingRepository?
+
+  
+If an admin updates an event's ticket price after you booked 2 tickets, why does GET /api/bookings/me still show your original total?
+
+  
+
+  
+
+  
+
+  
+
+Reminder: Export/save this chat session into prompts/ now.
+
+
+  
+
+  
+
+Stopped at the Phase 4 checkpoint—let me know when you're ready to merge feature/backend-bookings into main (via --no-ff) and start Phase 5 (Frontend foundation and auth).
+
+git push origin feature/backend-bookings
+git checkout main
+git merge --no-ff feature/backend-bookings -m "merge: backend bookings (Phase 4)"
+git push origin main
+
+Done. All four commands succeeded:
+
+text
+To 
+ * [new branch]      feature/backend-bookings -> feature/backend-bookings
+Switched to branch 'main'
+Merge made by the 'ort' strategy.
+ 25 files changed, 1648 insertions(+), 6 deletions(-)
+To 
+   3083b63..c9aec39  main -> main
+
+  
+origin/feature/backend-bookings is pushed.
+
+  
+main has merge commit c9aec39 (merge: backend bookings (Phase 4)) and is pushed to origin/main.
+
+  
+Your unstaged edits in prompts/2026-12-12_antigravity_session-01-backend-skeleton.md remain untouched.
