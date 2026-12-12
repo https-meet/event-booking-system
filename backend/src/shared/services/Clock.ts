@@ -10,6 +10,6 @@ export interface Clock {
  */
 export class SystemClock implements Clock {
   now(): Date {
-    return new Date(0);
+    return new Date();
   }
 }

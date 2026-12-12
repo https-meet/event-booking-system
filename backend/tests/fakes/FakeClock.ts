@@ -11,8 +11,7 @@ export class FakeClock implements Clock {
   }
 
   now(): Date {
-    void this.current;
-    return new Date(0);
+    return new Date(this.current.getTime());
   }
 
   setNow(date: Date): void {
