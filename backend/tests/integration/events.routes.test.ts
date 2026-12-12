@@ -438,4 +438,58 @@ describe('Events routes (/api/events)', () => {
       expect(rawJsonOverflow.status).toBe(400);
     });
   });
+
+  describe('POST /api/events/:id/add-seats — numeric limits and SEAT_CAPACITY_EXCEEDED', () => {
+    it('rejects seats > MAX_SEATS (400) and enforces totalSeats <= MAX_SEATS atomically (409 SEAT_CAPACITY_EXCEEDED)', async () => {
+      const event = await prisma.event.create({
+        data: {
+          code: 'CAP-INT-1',
+          name: 'Capacity Test',
+          venue: 'Mega Dome',
+          category: 'SPORTS',
+          startsAt: new Date('2026-12-25T10:00:00.000Z'),
+          priceMinor: 10000,
+          totalSeats: 999_990,
+          seatsAvailable: 999_990,
+        },
+      });
+
+      const overSeats = await request(app)
+        .post(`/api/events/${event.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 1_000_001 });
+      expect(overSeats.status).toBe(400);
+
+      const hugeSeats = await request(app)
+        .post(`/api/events/${event.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 1e21 });
+      expect(hugeSeats.status).toBe(400);
+
+      const exceeded = await request(app)
+        .post(`/api/events/${event.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 11 });
+      expect(exceeded.status).toBe(409);
+      expect(exceeded.body.error.code).toBe('SEAT_CAPACITY_EXCEEDED');
+
+      const stillUnchanged = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+      expect(stillUnchanged.totalSeats).toBe(999_990);
+      expect(stillUnchanged.seatsAvailable).toBe(999_990);
+
+      const [resA, resB] = await Promise.all([
+        request(app)
+          .post(`/api/events/${event.id}/add-seats`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ seats: 6 }),
+        request(app)
+          .post(`/api/events/${event.id}/add-seats`)
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ seats: 6 }),
+      ]);
+      expect([resA.status, resB.status].sort((a, b) => a - b)).toEqual([200, 409]);
+      const finalEvent = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+      expect(finalEvent.totalSeats).toBe(999_996);
+    });
+  });
 });

@@ -159,4 +159,11 @@ describe('Events schemas and validateQuery middleware', () => {
     expect(() => updateEventSchema.parse({ priceMinor: 1e21 })).toThrow();
     expect(() => searchEventsQuerySchema.parse({ maxPrice: '1e400' })).toThrow();
   });
+
+  it('rejects addSeatsSchema seats > MAX_SEATS, 1e21, Infinity, and "1e400"', () => {
+    expect(() => addSeatsSchema.parse({ seats: MAX_SEATS + 1 })).toThrow();
+    expect(() => addSeatsSchema.parse({ seats: 1e21 })).toThrow();
+    expect(() => addSeatsSchema.parse({ seats: Infinity })).toThrow();
+    expect(() => addSeatsSchema.parse({ seats: '1e400' })).toThrow();
+  });
 });
