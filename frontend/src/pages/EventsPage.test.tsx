@@ -106,4 +106,30 @@ describe('EventsPage dashboard, filters, and booking flow', () => {
       expect(screen.getByText(/118 \/ 500/)).toBeInTheDocument();
     });
   });
+
+  it('reproduces bug: selecting dateFrom later than dateTo shows inline error, keeps event grid, and skips API call', async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.fetchUpcomingEventsApi).mockResolvedValue({ events: [sampleEvent] });
+    vi.mocked(eventsApi.searchEventsApi).mockRejectedValue(
+      new ApiError('Validation failed', 400, 'VALIDATION_ERROR'),
+    );
+
+    renderEventsPage();
+    expect(await screen.findByText('Arijit Live')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Date from'), '2026-12-30');
+    await user.type(screen.getByLabelText('Date to'), '2026-12-20');
+
+    const dateToInput = screen.getByLabelText('Date to');
+    await waitFor(
+      () => {
+        expect(dateToInput).toHaveAttribute('aria-invalid', 'true');
+      },
+      { timeout: 1500 },
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/after/i);
+    expect(eventsApi.searchEventsApi).not.toHaveBeenCalled();
+    expect(screen.getByText('Arijit Live')).toBeInTheDocument();
+  });
 });
