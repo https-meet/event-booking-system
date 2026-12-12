@@ -166,8 +166,22 @@ export class EventService {
     return toPublicEvent(updated);
   }
 
-  async deleteEvent(_id: string): Promise<void> {
-    return;
+  /**
+   * Deletes an event atomically if no CONFIRMED bookings exist (E-07, G#4).
+   * @throws NotFoundError if the event does not exist.
+   * @throws ConflictError if any CONFIRMED booking exists for the event.
+   */
+  async deleteEvent(id: string): Promise<void> {
+    const outcome = await this.eventRepo.deleteIfNoConfirmedBookings(id);
+    if (outcome === 'NOT_FOUND') {
+      throw new NotFoundError('Event not found.');
+    }
+    if (outcome === 'HAS_ACTIVE_BOOKINGS') {
+      throw new ConflictError(
+        'Cannot delete an event with active confirmed bookings.',
+        'EVENT_HAS_ACTIVE_BOOKINGS',
+      );
+    }
   }
 
   async addSeats(_id: string, _seats: number): Promise<PublicEvent> {
