@@ -91,8 +91,18 @@ export class BookingService {
     return toPublicBooking(outcome.booking);
   }
 
-  async listMyBookings(_userId: string): Promise<PublicBookingWithEvent[]> {
-    return [];
+  /**
+   * Lists the caller's bookings newest first with event summary and cancellable flag (E-10).
+   */
+  async listMyBookings(userId: string): Promise<PublicBookingWithEvent[]> {
+    const bookings = await this.bookingRepo.findByUserIdWithEvent(userId);
+    const now = this.clock.now();
+
+    return bookings.map((item) => ({
+      ...toPublicBooking(item),
+      cancellable: item.status === 'CONFIRMED' && !hasEventStarted(item.event.startsAt, now),
+      event: item.event,
+    }));
   }
 
   async cancelBooking(_userId: string, _bookingId: string): Promise<PublicBooking> {
