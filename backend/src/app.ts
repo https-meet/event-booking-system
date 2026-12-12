@@ -18,7 +18,20 @@ export function createApp(options: AppOptions = {}): Express {
   const app = express();
 
   app.use(helmet());
-  app.use(cors(options.corsOrigin ? { origin: options.corsOrigin } : undefined));
+  app.use(
+    cors(
+      options.corsOrigin
+        ? {
+            origin: (requestOrigin, callback) => {
+              const allowed = !requestOrigin || requestOrigin === options.corsOrigin;
+              callback(null, allowed);
+            },
+            methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+            allowedHeaders: ['Content-Type', 'Authorization'],
+          }
+        : undefined,
+    ),
+  );
   app.use(express.json());
 
   app.get('/api/health', (_req: Request, res: Response) => {
