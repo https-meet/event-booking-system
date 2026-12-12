@@ -434,7 +434,9 @@ describe('Events routes (/api/events)', () => {
         .post('/api/events')
         .set('Authorization', `Bearer ${adminToken}`)
         .set('Content-Type', 'application/json')
-        .send('{"code":"RAW-1","name":"Raw","venue":"V","category":"CONCERT","startsAt":"2026-12-25T10:00:00.000Z","priceMinor":1e400,"totalSeats":10}');
+        .send(
+          '{"code":"RAW-1","name":"Raw","venue":"V","category":"CONCERT","startsAt":"2026-12-25T10:00:00.000Z","priceMinor":1e400,"totalSeats":10}',
+        );
       expect(rawJsonOverflow.status).toBe(400);
     });
   });
