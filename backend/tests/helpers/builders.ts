@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { BookingRecord } from '../../src/modules/bookings/booking.types';
 import { EventRecord } from '../../src/modules/events/event.types';
 
 /**
@@ -18,6 +19,25 @@ export function anEvent(overrides: Partial<EventRecord> = {}): EventRecord {
     seatsAvailable: 100,
     createdAt: now,
     updatedAt: now,
+    ...overrides,
+  };
+}
+
+/**
+ * Builds a complete BookingRecord for tests with sensible defaults and overrides.
+ */
+export function aBooking(overrides: Partial<BookingRecord> = {}): BookingRecord {
+  const bookedAt = new Date('2026-12-12T11:00:00.000Z');
+  return {
+    id: randomUUID(),
+    userId: randomUUID(),
+    eventId: randomUUID(),
+    tickets: 2,
+    unitPriceMinor: 150000,
+    totalPriceMinor: 300000,
+    bookedAt,
+    cancelledAt: null,
+    status: 'CONFIRMED',
     ...overrides,
   };
 }
