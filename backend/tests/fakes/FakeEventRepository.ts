@@ -115,9 +115,7 @@ export class FakeEventRepository implements EventRepository {
       return 'NOT_FOUND';
     }
 
-    const hasConfirmed = this.bookings.some(
-      (b) => b.eventId === id && b.status === 'CONFIRMED',
-    );
+    const hasConfirmed = this.bookings.some((b) => b.eventId === id && b.status === 'CONFIRMED');
     if (hasConfirmed) {
       return 'HAS_ACTIVE_BOOKINGS';
     }

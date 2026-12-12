@@ -147,9 +147,9 @@ describe('EventService', () => {
           dateTo: new Date('2026-12-20T00:00:00.000Z'),
         }),
       ).rejects.toThrow(ValidationError);
-      await expect(
-        service.searchUpcoming({ minPrice: 2000, maxPrice: 1000 }),
-      ).rejects.toThrow(ValidationError);
+      await expect(service.searchUpcoming({ minPrice: 2000, maxPrice: 1000 })).rejects.toThrow(
+        ValidationError,
+      );
     });
   });
 

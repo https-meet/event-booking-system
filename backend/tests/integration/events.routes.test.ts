@@ -151,15 +151,10 @@ describe('Events routes (/api/events)', () => {
         ],
       });
 
-      const res = await request(app)
-        .get('/api/events')
-        .set('Authorization', `Bearer ${userToken}`);
+      const res = await request(app).get('/api/events').set('Authorization', `Bearer ${userToken}`);
 
       expect(res.status).toBe(200);
-      expect(res.body.events.map((e: { code: string }) => e.code)).toEqual([
-        'SOONER-1',
-        'LATER-1',
-      ]);
+      expect(res.body.events.map((e: { code: string }) => e.code)).toEqual(['SOONER-1', 'LATER-1']);
     });
 
     it('search receives parsed query values (date-only dateTo = end of day UTC) and combines filters', async () => {

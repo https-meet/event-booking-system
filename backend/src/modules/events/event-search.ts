@@ -20,11 +20,7 @@ export function hasEventStarted(startsAt: Date, now: Date): boolean {
  * @throws ValidationError if dateFrom > dateTo or minPrice > maxPrice.
  */
 export function validateSearchFilters(filters: EventSearchFilters): EventSearchFilters {
-  if (
-    filters.dateFrom &&
-    filters.dateTo &&
-    filters.dateFrom.getTime() > filters.dateTo.getTime()
-  ) {
+  if (filters.dateFrom && filters.dateTo && filters.dateFrom.getTime() > filters.dateTo.getTime()) {
     throw new ValidationError('dateFrom must be before or equal to dateTo.', [
       { field: 'dateFrom', message: 'dateFrom must be before or equal to dateTo' },
     ]);
