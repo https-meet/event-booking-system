@@ -1,3 +1,5 @@
+import bcrypt from 'bcrypt';
+
 /**
  * Abstraction for one-way password hashing and verification.
  */
@@ -12,12 +14,11 @@ export interface PasswordHasher {
 export class BcryptPasswordHasher implements PasswordHasher {
   constructor(private readonly rounds: number) {}
 
-  async hash(_plainText: string): Promise<string> {
-    void this.rounds;
-    return '';
+  async hash(plainText: string): Promise<string> {
+    return bcrypt.hash(plainText, this.rounds);
   }
 
-  async compare(_plainText: string, _hash: string): Promise<boolean> {
-    return false;
+  async compare(plainText: string, hash: string): Promise<boolean> {
+    return bcrypt.compare(plainText, hash);
   }
 }
