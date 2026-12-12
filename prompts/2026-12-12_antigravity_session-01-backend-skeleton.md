@@ -1259,3 +1259,451 @@ main has merge commit c9aec39 (merge: backend bookings (Phase 4)) and is pushed 
 
   
 Your unstaged edits in prompts/2026-12-12_antigravity_session-01-backend-skeleton.md remain untouched.
+
+
+Phase 4 is merged into main. Start the FRONTEND on a new branch
+feature/frontend-core. This combines roadmap Phases 5 and 6:
+F-01, F-02, F-03, F-04, F-05 (and part of F-08).
+
+Rules as before: Conventional Commits, Antigravity trailer with two blank
+lines via --cleanup=verbatim, real command output only, small frequent
+commits. TDD (stub / RED / GREEN / REFACTOR) for all logic-bearing code:
+eventStatus util, formatPrice, formatDateTime, API client + error parsing,
+AuthContext, ProtectedRoute/AdminRoute, forms' validation, EventFilters,
+BookTicketsModal, EventCard. Pure styling does not need TDD but commit it
+in small steps.
+
+Stack (docs/ai-context/07-frontend-spec.md): React + TypeScript + Vite +
+Tailwind CSS + React Router; Vitest + React Testing Library. Approved
+libraries: react, react-dom, react-router-dom, tailwindcss with its official
+Vite plugin, vitest, @testing-library/react, @testing-library/user-event,
+@testing-library/jest-dom, jsdom, lucide-react, eslint/prettier config
+packages. Follow the current official docs, pin exact versions, and ask
+before adding anything else. Frontend lives in frontend/ with the folder
+structure from doc 07. VITE_API_URL comes from frontend/.env.example.
+Check backend CORS works with FRONTEND_ORIGIN.
+
+Scope for this run:
+1. Scaffold: Vite + React + TS strict, Tailwind, Vitest/RTL, ESLint,
+   Prettier, router, layout/navbar (responsive), ui components needed
+   (Button, Input, Modal, Badge, Spinner, EmptyState, Toast, ConfirmDialog).
+2. Auth: api client (attaches token, parses the standard error format, logs
+   out on 401), AuthContext (token + user in localStorage), Login and
+   Register pages with inline validation and API error display, route guards
+   (anonymous -> /login and back to the requested page after login; admin
+   route guard).
+3. Events dashboard: grid of EventCards (name, category chip, venue, local
+   date/time, price in INR from paise, seats left with a small bar), loading
+   skeletons, empty state, error state with retry.
+4. Search/filter bar: name, venue, category, date from/to, min/max price in
+   rupees converted to paise, Reset; debounced; calls
+   GET /api/events/search with only filled params, otherwise GET /api/events.
+   Send full ISO timestamps for the user's local day boundaries.
+5. Book button states via utils/eventStatus.ts: seatsAvailable 0 ->
+   disabled "Sold out"; startsAt <= now -> disabled "Started"; otherwise
+   enabled. BookTicketsModal: quantity stepper min 1, max seatsAvailable,
+   live total, shows API errors inside the modal, on success closes, toasts,
+   refreshes the list.
+6. Design: follow the design direction in doc 07 (indigo/violet gradient
+   header, rounded cards, category chip colours, responsive 1/2/3-4 columns,
+   accessible semantic HTML, focus rings).
+
+Also add a backend demo seed (backend/prisma/seed-demo.ts + npm script
+`db:seed:demo`): idempotent, creates about 8 realistic future events across
+all four categories with varied prices, one with very few seats, and one
+sold out (seatsAvailable = 0); also one event that has already started,
+inserted directly through Prisma, for testing the "Started" state. Never
+overwrite existing events (skip by code). Verify it by running it twice.
+
+Run frontend `npm test`, `typecheck`, `lint`, `build` and show real output.
+Write docs/walkthrough/04-frontend-core.md (with a "Try it yourself" task)
+and update INTERVIEW-NOTES.md (why localStorage token + XSS trade-off, why
+no UI library, how Book button states work), PROGRESS.md and
+AI-USAGE-LOG.md. Add the frontend test report command to the existing
+report workflow (docs/test-report/frontend-test-report.txt).
+
+Show a SHORT plan (max 12 lines) and wait for my "go". Then run without
+stopping and give me the checkpoint summary with real command output and
+instructions for starting backend + frontend together.
+
+
+
+1. Create branch `feature/frontend-core` from `main` and add idempotent `backend/prisma/seed-demo.ts` (`db:seed:demo`: ~8 future events across all 4 categories, low-seat, sold-out, plus 1 already-started event; run twice to verify).
+2. Scaffold `frontend/` with Vite + React + strict TypeScript, official Tailwind CSS Vite plugin (`tailwindcss`, `@tailwindcss/vite`), React Router, Vitest + React Testing Library + `jsdom`, `lucide-react`, ESLint, Prettier, `frontend/.env.example`, and `test:report` script (all exact-pinned).
+3. Verify backend CORS (`FRONTEND_ORIGIN=http://localhost:5173`) matches `VITE_API_URL=http://localhost:4000`.
+4. TDD `utils/` (`formatPrice.ts` paise → ₹, `formatDateTime.ts`, `eventStatus.ts` Sold out / Started / Book).
+5. TDD `api/client.ts` (Bearer header, standard error envelope parsing, 401 auto-logout callback) and typed `auth.api.ts` / `events.api.ts` / `bookings.api.ts`.
+6. TDD `AuthContext` (`localStorage` token + user), `ProtectedRoute`, and `AdminRoute` (redirect to `/login` and return after login; non-admin redirected from `/admin`).
+7. Build responsive `Navbar` (mobile menu), `PageContainer`, accessible UI primitives (`Button`, `Input`, `Select`, `Modal`, `Badge`, `Spinner`, `EmptyState`, `Toast`, `ConfirmDialog`), and `NotFoundPage` / route placeholders for `/bookings` & `/admin`.
+8. TDD `LoginPage` and `RegisterPage` (inline validation, API error banner, redirect to original path).
+9. TDD `useDebouncedValue`, `useEvents`, and `EventFilters` (name, venue, category, local day-boundary ISO `dateFrom`/`dateTo`, rupees-to-paise `minPrice`/`maxPrice`, debounced search vs `/events`, Reset).
+10. TDD `EventCard` (category chip, seats progress bar, `eventStatus`), `EventGrid` (skeletons/empty/error-retry), `BookTicketsModal` (min 1, max `seatsAvailable`, live total, API errors, toast + refresh), and `EventsPage` (indigo/violet gradient hero, responsive 1/2/3–4 cols).
+11. Run `npm test`, `npm run test:report` (`docs/test-report/frontend-test-report.txt`), `npm run typecheck`, `npm run lint`, and `npm run build` (real output).
+12. Write `docs/walkthrough/04-frontend-core.md` (with "Try it yourself") and update `INTERVIEW-NOTES.md`, `PROGRESS.md`, and `AI-USAGE-LOG.md`.
+
+Say **"go"** when you're ready for me to start `feature/frontend-core`.
+
+go, with these amendments:
+
+1. CORS: do not just verify it. If a change is needed, do it on this branch
+   with a backend RED test first (an OPTIONS preflight from
+   FRONTEND_ORIGIN returns the right Access-Control-Allow-Origin and allows
+   the Authorization header), then a fix(api) commit.
+2. Frontend tests must not depend on the machine timezone: set TZ
+   explicitly in the test setup (Asia/Kolkata) or compute expectations the
+   same way the code does. Normalise whitespace in currency assertions.
+3. Mock the api/ modules in component tests, not fetch.
+4. seed-demo: all event dates relative to now (+3 to +60 days), never print
+   passwords, and keep it out of `npm test`. Verify by running it twice.
+5. Extra approved packages: @vitejs/plugin-react, @types/react,
+   @types/react-dom, @types/node, typescript-eslint,
+   eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals,
+   @vitest/coverage-v8. Anything else: ask first.
+
+Build only the UI primitives this scope actually uses. If time becomes
+tight, prioritise: auth + events dashboard + booking modal first, polish
+last. Then run the whole phase without stopping and give me the checkpoint
+summary with real command output and instructions for starting backend +
+frontend together.
+
+Ran create feature/frontend-core branch and check Postgres
+Searched tailwindcss.com for Tailwind CSS Vite installation @tailwindcss/vite react
+Created cors.test.ts
+Ran run CORS preflight characterization test · Exited with code 1
+Timed 5s
+
+Running CORS preflight check on backend.
+
+Ran commit RED CORS preflight test
+Edited app.ts
+Ran run CORS preflight test for GREEN verification
+Timed 5s
+Ran commit CORS fix in app.ts
+Created seed-demo.ts
+Edited package.json
+Ran run backend demo seed twice to verify idempotency
+Ran commit backend demo event seed script
+Created package.json
+Ran install frontend runtime dependencies
+Created tsconfig.json
+Created tsconfig.app.json
+Created vite.config.ts
+Created vitest.config.ts
+Created eslint.config.js
+Created .prettierrc
+Created .prettierignore
+Created .env.example
+Created .env
+Created index.html
+Created index.css
+Created setup.ts
+Created run-test-report.js
+Ran install frontend dev dependencies
+Created api.ts
+Created user.ts
+Created event.ts
+Created booking.ts
+Checked task Install frontend dev dependencies
+Timed 30s
+
+Installing frontend dev dependencies (`vite`, `tailwindcss`, `vitest`, `@testing-library/react`, `eslint`); waiting for completion.
+
+Analyzed package.json:L1-48
+Ran verify frontend scaffold typecheck and lint
+Timed 5s
+Ran commit frontend scaffold and types
+Edited .gitignore
+Ran untrack and ignore tsbuildinfo files
+Created formatPrice.ts
+Created formatDateTime.ts
+Created eventStatus.ts
+Ran commit frontend utility stubs
+Created utils.test.ts
+Ran run frontend utils tests for RED failure · Exited with code 1
+Ran commit RED tests for frontend utils
+Edited formatPrice.ts
+Edited formatDateTime.ts
+Edited eventStatus.ts
+Ran run frontend utils tests for GREEN
+Ran commit GREEN implementation for frontend utils
+Created client.ts
+Ran commit frontend API client stub
+Created client.test.ts
+Ran run API client tests for RED failure · Exited with code 1
+Ran commit RED tests for API client
+Edited client.ts
+Created auth.api.ts
+Created events.api.ts
+Created bookings.api.ts
+Ran run frontend tests for API client GREEN
+Ran commit GREEN implementation for API client and endpoints
+Created AuthContext.tsx
+Ran commit AuthContext stub
+Created AuthContext.test.tsx
+Ran run AuthContext tests for RED failure · Exited with code 1
+Ran commit RED tests for AuthContext
+Edited AuthContext.tsx
+Ran run frontend tests for AuthContext GREEN
+Ran commit GREEN implementation for AuthContext
+Created Spinner.tsx
+Created Button.tsx
+Created Input.tsx
+Created Select.tsx
+Created Badge.tsx
+Created Modal.tsx
+Created EmptyState.tsx
+Created Toast.tsx
+Created Navbar.tsx
+Created PageContainer.tsx
+Ran commit UI primitives and responsive layout
+Created ProtectedRoute.tsx
+Created AdminRoute.tsx
+Ran commit route guard stubs
+Created RouteGuards.test.tsx
+Ran run route guard tests for RED failure · Exited with code 1
+Ran commit RED tests for route guards
+Edited ProtectedRoute.tsx
+Edited AdminRoute.tsx
+Ran run frontend tests for route guards GREEN
+Ran commit GREEN implementation for route guards
+Created LoginPage.tsx
+Created RegisterPage.tsx
+Ran commit LoginPage and RegisterPage stubs
+Created AuthPages.test.tsx
+Ran run LoginPage and RegisterPage tests for RED failure · Exited with code 1
+Ran commit RED tests for LoginPage and RegisterPage
+Edited LoginPage.tsx
+Edited RegisterPage.tsx
+Ran run frontend tests for auth pages GREEN
+Timed 5s
+Ran commit GREEN implementation for LoginPage and RegisterPage
+Created useDebouncedValue.ts
+Created filterParams.ts
+Ran commit useDebouncedValue and filterParams stub
+Created filterParams.test.ts
+Ran run filterParams tests for RED failure · Exited with code 1
+Timed 5s
+Ran commit RED tests for buildEventSearchParams
+Edited filterParams.ts
+Ran run frontend tests for filterParams GREEN
+Timed 5s
+Ran commit GREEN implementation for filterParams
+Created EventCard.tsx
+Created BookTicketsModal.tsx
+Ran commit EventCard and BookTicketsModal stubs
+Created EventsComponents.test.tsx
+Ran run EventCard and BookTicketsModal tests for RED failure · Exited with code 1
+Timed 5s
+Ran commit RED tests for EventCard and BookTicketsModal
+Edited EventCard.tsx
+Edited BookTicketsModal.tsx
+Ran run frontend tests for EventCard and BookTicketsModal GREEN
+Timed 5s
+Ran commit GREEN implementation for EventCard and BookTicketsModal
+Created EventFilters.tsx
+Created EventsPage.tsx
+Ran commit EventFilters and EventsPage stubs
+Created EventsPage.test.tsx
+Ran run EventsPage tests for RED failure · Exited with code 1
+Timed 5s
+
+Running `EventsPage` tests to confirm expected RED failure.
+
+Ran commit RED tests for EventsPage and EventFilters
+Created useEvents.ts
+Edited EventFilters.tsx
+Created EventGrid.tsx
+Edited EventsPage.tsx
+Ran run frontend tests for EventsPage GREEN
+Timed 5s
+Ran commit GREEN implementation for EventsPage dashboard
+Created NotFoundPage.tsx
+Created MyBookingsPage.tsx
+Created AdminPage.tsx
+Created routes.tsx
+Created App.tsx
+Created main.tsx
+Ran commit App router and NotFoundPage wiring
+Ran format, typecheck, lint, build, and report frontend tests · Exited with code 1
+Checked task Format, typecheck, lint, build, and report frontend tests
+Analyzed client.test.ts:L60-81
+Analyzed BookTicketsModal.tsx:L1-100
+Analyzed Badge.tsx:L1-33
+Analyzed AuthContext.tsx:L45-100
+Analyzed useEvents.ts:L1-61
+Analyzed BookTicketsModal.tsx:L95-131
+Analyzed EventCard.tsx:L1-60
+Created badgeTones.ts
+Edited Badge.tsx
+Edited EventCard.tsx
+Edited client.test.ts
+Edited BookTicketsModal.tsx
+Edited AuthContext.tsx
+Edited useEvents.ts
+Ran format, lint, build, and report frontend
+
+I fixed the ESLint issues in the frontend code and launched `npm run format`, `typecheck`, `lint`, `build`, and `test:report`; waiting for the build and test report to finish.
+
+Ran check git status
+Ran commit frontend lint fixes and formatting · Exited with code 128
+Ran commit frontend lint fixes and formatting
+Ran commit frontend test report · Exited with code 128
+Ran commit frontend test report
+Analyzed 03-bookings.md:L1-60
+Analyzed INTERVIEW-NOTES.md:L60-80
+Analyzed PROGRESS.md:L1-60
+Analyzed AI-USAGE-LOG.md:L1-37
+Created 04-frontend-core.md
+Edited INTERVIEW-NOTES.md
+Edited PROGRESS.md
+Edited AI-USAGE-LOG.md
+Ran commit frontend walkthrough and docs · Exited with code 128
+Ran commit frontend walkthrough and docs
+Ran verify backend tests, typecheck, and lint · Exited with code 1
+Ran verify frontend checks, build, and tests
+
+Committed the frontend lint/format fixes, test report, and walkthrough documentation, and launched full backend and frontend verification runs; waiting for both to finish.
+
+Checked task Verify frontend checks, build, and tests
+Ran verify backend tests, typecheck, and lint · Exited with code -1073740791
+Ran verify backend tests, typecheck, and lint · Exited with code -1073740791
+Analyzed package.json:L1-59
+Ran run backend unit tests, typecheck, and lint
+Ran run auth integration test standalone
+Analyzed cors.test.ts:L1-29
+Ran run backend integration tests
+
+Frontend verification checks passed (`24/24` tests, `typecheck`, `lint`, Prettier, and Vite build); running the backend integration test suite now.
+
+Ran run full backend test suite
+Ran inspect git history and working tree status
+
+Git history and working tree look clean (`prompts/` untouched); waiting for the full backend `npm test` run to complete.
+
+Analyzed docker-compose.yml:L1-22
+Analyzed package.json:L1-30
+Analyzed .env.example:L1
+
+Phases 5 and 6 are complete on branch `feature/frontend-core` (ready for your review before merging into `main`).
+
+### What was built
+1. **Backend CORS fix & demo seed:** Tightened CORS in [app.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/src/app.ts) using an explicit `origin` callback matching `FRONTEND_ORIGIN` and allowing `Authorization` headers, tested in [cors.test.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/tests/integration/cors.test.ts). Added idempotent [seed-demo.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/prisma/seed-demo.ts) (`npm run db:seed:demo`) with relative future dates across all four categories, low-seat/sold-out events, and one started event.
+2. **Frontend scaffold & UI primitives:** Configured Vite, React 19, TypeScript (strict), Tailwind CSS v4, React Router, Vitest + React Testing Library (`TZ=Asia/Kolkata`), ESLint, and Prettier, with accessible Tailwind primitives in [ui/](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/Badge.tsx).
+3. **API client, Auth & Route Guards (`F-01`, `F-02`):** Built [client.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/client.ts) (`Bearer` auth, `{ error }` parsing, `401` auto-logout), [AuthContext.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/context/AuthContext.tsx) (`localStorage`), [ProtectedRoute.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/ProtectedRoute.tsx), [AdminRoute.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/AdminRoute.tsx), [LoginPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/LoginPage.tsx), and [RegisterPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/RegisterPage.tsx).
+4. **Events Dashboard, Search & Booking Modal (`F-03`, `F-04`, `F-05`):** Implemented [EventsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/EventsPage.tsx), debounced [EventFilters.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/EventFilters.tsx) with local-day UTC ISO conversion and INR-to-paise conversion, [EventCard.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/EventCard.tsx) button states via [eventStatus.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventStatus.ts), and [BookTicketsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx).
+5. **Docs & Test Report:** Saved [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [04-frontend-core.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/04-frontend-core.md) (with a **Try it yourself** task), and updated [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/AI-USAGE-LOG.md).
+
+---
+
+### Verification & Real Command Output
+
+#### Frontend (`typecheck`, `lint`, `prettier --check`, `build`, `vitest run`)
+```text
+> event-ticket-booking-frontend@0.1.0 typecheck
+> tsc -b --noEmit
+
+> event-ticket-booking-frontend@0.1.0 lint
+> eslint .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> event-ticket-booking-frontend@0.1.0 build
+> tsc -b && vite build
+
+✓ 2255 modules transformed.
+dist/index.html                   0.46 kB │ gzip:  0.31 kB
+dist/assets/index-BsSH5el-.css   30.20 kB │ gzip:  6.16 kB
+dist/assets/index-od8ODEXg.js   294.51 kB │ gzip: 92.14 kB
+✓ built in 1.62s
+
+> event-ticket-booking-frontend@0.1.0 test
+> vitest run
+
+ ✓ src/api/client.test.ts (4 tests) 27ms
+ ✓ src/utils/filterParams.test.ts (2 tests) 11ms
+ ✓ src/utils/utils.test.ts (6 tests) 178ms
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 86ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 286ms
+ ✓ src/components/events/EventsComponents.test.tsx (3 tests) 411ms
+ ✓ src/pages/EventsPage.test.tsx (2 tests) 1318ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 1509ms
+
+ Test Files  8 passed (8)
+      Tests  24 passed (24)
+```
+`npm run test:report` also passed (`8 passed (8)`, `24 passed (24)`, `All files: 80.44% Stmts | 82.53% Lines`), saving output to [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt).
+
+#### Backend (`npm test`, `npm run typecheck`, `npm run lint`)
+```text
+> event-ticket-booking-backend@0.1.0 test
+> jest --runInBand
+
+PASS tests/integration/bookings.routes.test.ts
+PASS tests/unit/bookings.schemas.test.ts
+PASS tests/integration/events.routes.test.ts
+PASS tests/integration/auth.routes.test.ts
+...
+PASS tests/integration/cors.test.ts
+...
+Test Suites: 25 passed, 25 total
+Tests:       105 passed, 105 total
+Time:        12.733 s, estimated 15 s
+Ran all test suites.
+```
+`npm run test:unit` (`13 passed, 61 passed`), `npm run typecheck`, and `npm run lint` also exited with code `0`.
+
+#### Git status
+```text
+On branch feature/frontend-core
+Changes not staged for commit:
+  modified:   prompts/2026-12-12_antigravity_session-01-backend-skeleton.md
+```
+(`prompts/` was left completely untouched; working tree for everything else is clean.)
+
+---
+
+### Requirement IDs now complete
+- **`F-01`** (Login & Register pages, inline validation, API errors, redirect guards)
+- **`F-02`** (Auth state in `localStorage`, header/nav links, `401` logout handling)
+- **`F-03`** (Upcoming events card grid, INR formatting, category badges, loading/empty/error states, `"Book"` / `"Sold out"` / `"Started"` button rules)
+- **`F-04`** (Debounced multi-filter search bar converting local dates to UTC ISO bounds and rupees to paise, Reset)
+- **`F-05`** (Interactive `BookTicketsModal`, stepper bounds, live total, inline error handling, seat refresh + toast confirmation)
+- **Partial `F-08`** (Responsive Tailwind grid, indigo/violet header, accessible labels/focus rings, demo seed; Phase 7 will implement `/bookings` and `/admin` pages and Phase 8 will finish polish + screenshots)
+
+---
+
+### What to read first & how to run backend + frontend together
+
+Read these first to prepare for interview questions:
+- [04-frontend-core.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/04-frontend-core.md) (plus the **Try it yourself** exercise at the bottom)
+- [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md)
+- [BookTicketsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx), [useEvents.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/hooks/useEvents.ts), and [AuthContext.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/context/AuthContext.tsx)
+
+**To start everything together locally:**
+1. From the repo root, make sure PostgreSQL is running:
+   ```powershell
+   docker compose up -d
+   ```
+2. In terminal 1 (`backend/`), ensure the admin + demo events exist and start the Express API (`http://localhost:4000`):
+   ```powershell
+   Set-Location backend
+   npm run db:seed
+   npm run db:seed:demo
+   npm run dev
+   ```
+3. In terminal 2 (`frontend/`), confirm `frontend/.env` has `VITE_API_URL=http://localhost:4000` (from [frontend/.env.example](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/.env.example)) and start Vite (`http://localhost:5173`):
+   ```powershell
+   Set-Location frontend
+   npm run dev
+   ```
+
+---
+
+### Quick check (2 questions)
+1. Why do `dateFrom` and `dateTo` inputs in `EventFilters` get converted through `new Date(year, month - 1, day, ...).toISOString()` before calling `GET /api/events/search`?
+2. Why does `BookTicketsModal` use `<BookTicketsModalForm key={event.id} ... />` instead of resetting `tickets` and `error` inside a `useEffect`?
+
+> **Reminder:** Export/save this chat session into `prompts/` now.
+
+Wait for your confirmation (`merge` / Phase 7 go) before continuing.
