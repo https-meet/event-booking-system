@@ -6,6 +6,8 @@ export interface EventBookButtonState {
   reason: 'SOLD_OUT' | 'STARTED' | 'AVAILABLE';
 }
 
+export type SeatLevel = 'sold' | 'low' | 'ok';
+
 /**
  * Computes the Book button state for an event card against the current instant.
  */
@@ -22,4 +24,8 @@ export function getEventBookingStatus(
   }
 
   return { disabled: false, label: 'Book', reason: 'AVAILABLE' };
+}
+
+export function getSeatLevel(_seatsAvailable: number, _totalSeats: number): SeatLevel {
+  return 'ok';
 }
