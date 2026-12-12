@@ -3,7 +3,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../src/shared/
 import { FakeBookingRepository } from '../fakes/FakeBookingRepository';
 import { FakeClock } from '../fakes/FakeClock';
 import { FakeEventRepository } from '../fakes/FakeEventRepository';
-import { anEvent } from '../helpers/builders';
+import { anEvent, aBooking } from '../helpers/builders';
 
 describe('BookingService', () => {
   const fixedNow = new Date('2026-12-20T10:00:00.000Z');
@@ -103,6 +103,66 @@ describe('BookingService', () => {
 
       expect((await eventRepo.findById(upcoming.id))?.seatsAvailable).toBe(2);
       expect((await eventRepo.findById(started.id))?.seatsAvailable).toBe(5);
+    });
+  });
+
+  describe('listMyBookings', () => {
+    it('returns only caller bookings newest first with event summary and server-computed cancellable flag', async () => {
+      const futureEvent = anEvent({
+        code: 'FUT-1',
+        startsAt: new Date('2026-12-25T10:00:00.000Z'),
+      });
+      const startedEvent = anEvent({
+        code: 'NOW-1',
+        startsAt: fixedNow,
+      });
+      eventRepo.seedEvent(futureEvent);
+      eventRepo.seedEvent(startedEvent);
+
+      bookingRepo.seedBooking(
+        aBooking({
+          id: 'b-old-confirmed',
+          userId: 'user-1',
+          eventId: futureEvent.id,
+          bookedAt: new Date('2026-12-12T08:00:00.000Z'),
+          status: 'CONFIRMED',
+        }),
+      );
+      bookingRepo.seedBooking(
+        aBooking({
+          id: 'b-new-cancelled',
+          userId: 'user-1',
+          eventId: futureEvent.id,
+          bookedAt: new Date('2026-12-12T10:00:00.000Z'),
+          status: 'CANCELLED',
+          cancelledAt: new Date('2026-12-12T10:05:00.000Z'),
+        }),
+      );
+      bookingRepo.seedBooking(
+        aBooking({
+          id: 'b-started',
+          userId: 'user-1',
+          eventId: startedEvent.id,
+          bookedAt: new Date('2026-12-12T09:00:00.000Z'),
+          status: 'CONFIRMED',
+        }),
+      );
+      bookingRepo.seedBooking(
+        aBooking({
+          id: 'b-other-user',
+          userId: 'user-2',
+          eventId: futureEvent.id,
+          bookedAt: new Date('2026-12-12T11:00:00.000Z'),
+        }),
+      );
+
+      const result = await service.listMyBookings('user-1');
+
+      expect(result.map((b) => b.id)).toEqual(['b-new-cancelled', 'b-started', 'b-old-confirmed']);
+      expect(result[0].cancellable).toBe(false);
+      expect(result[1].cancellable).toBe(false);
+      expect(result[2].cancellable).toBe(true);
+      expect(result[2].event.code).toBe('FUT-1');
     });
   });
 });
