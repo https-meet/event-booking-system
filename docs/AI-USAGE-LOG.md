@@ -26,3 +26,12 @@
 - What went wrong / what I corrected: Caught Express 5's read-only `req.query` upfront and stored parsed query params in `res.locals.validatedQuery`; verified `schema.prisma` uses `TEXT` primary keys so unknown/malformed IDs cleanly return `404 NOT_FOUND`.
 - What I learned: Why `deleteMany` with a `bookings: { none: { status: 'CONFIRMED' } }` predicate eliminates check-then-delete race conditions, and why `GET /search` must be declared before `/:id` routes in Express.
 - Prompts file: *(to be exported at Phase 3 checkpoint into `prompts/`)*
+
+## 2026-12-12 — Phase 4: Bookings (E-08, E-10, E-11, BR-02..BR-05) & Backend Wrap-up
+- Tool & model: Google Antigravity (Gemini 4 Hydrogen)
+- What I asked the AI to do: Implement `BookingRepository` (`PrismaBookingRepository` + `FakeBookingRepository`), `bookTicketsSchema`, `BookingService`, `BookingsController`, booking routes, concurrency/E2E tests, backend coverage & test reports, `docs/walkthrough/03-bookings.md`, and `docs/api-smoke-test.md` via strict Red -> Green -> Refactor TDD.
+- What the AI produced: Transactional booking/cancel repository returning outcome unions, `BookingService` enforcing check order (`400 -> 404 -> 403 -> 409`), `BookingsController` + routes, unit & Supertest integration tests (parallel booking race, parallel cancel race, price-change snapshot, E2E journey), coverage/test reports (`103/103` passing, `96.53%` lines), walkthrough 03, and PowerShell smoke test guide.
+- What I changed or wrote myself: Directed outcome-returning repository design (keeping `INSUFFICIENT_SEATS`/`BOOKING_ALREADY_CANCELLED` errors in `BookingService`), check-order test (`400` invalid tickets before `404` missing event), malformed ID `404` tests, and committing text reports in `docs/test-report/`; reviewed every commit and test run.
+- What went wrong / what I corrected: Caught that `backend/scripts/run-test-report.js` looked for `----------|` (10 dashes) instead of Jest's 25-dash coverage header, which prevented `backend-coverage.txt` from being written until fixed to `/^-{5,}\|/`.
+- What I learned: How conditional `updateMany` inside `prisma.$transaction` prevents both overbooking and double-cancellation races without manual table locks, and how returning outcome types keeps business rules strictly in the service layer.
+- Prompts file: *(to be exported at Phase 4 checkpoint into `prompts/`)*

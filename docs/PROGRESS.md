@@ -22,11 +22,11 @@
 ## Phase 3 — Events — E-03…E-07, E-09, BR-01
 - [x] Create, list, search, update, delete, add-seats (checklist in doc 04)
 - [x] Walkthrough 02
-- [ ] Checkpoint
+- [x] Checkpoint approved
 
 ## Phase 4 — Bookings — E-08, E-10, E-11, BR-02…BR-05
-- [ ] Book, my bookings, cancel; concurrency tests
-- [ ] Walkthrough 03; backend coverage report generated
+- [x] Book, my bookings, cancel; concurrency tests
+- [x] Walkthrough 03; backend coverage report generated
 - [ ] Checkpoint — backend complete; merge to `main`
 
 ## Phase 5 — Frontend foundation and auth — F-01, F-02
