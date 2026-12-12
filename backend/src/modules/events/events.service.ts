@@ -1,5 +1,6 @@
 import { ConflictError, ValidationError } from '../../shared/errors/AppError';
 import { Clock } from '../../shared/services/Clock';
+import { hasEventStarted, normalizeEventCode, validateSearchFilters } from './event-search';
 import { EventRepository } from './event.repository';
 import {
   EventCategory,
@@ -53,10 +54,6 @@ function toPublicEvent(event: EventRecord): PublicEvent {
   };
 }
 
-function normalizeEventCode(code: string): string {
-  return code.trim().toUpperCase();
-}
-
 /**
  * Enforces business rules for creating, searching, updating, deleting, and adding seats to events.
  */
@@ -72,7 +69,7 @@ export class EventService {
    * @throws ConflictError if another event already uses the normalized code (BR-01).
    */
   async createEvent(input: CreateEventServiceInput): Promise<PublicEvent> {
-    if (input.startsAt.getTime() <= this.clock.now().getTime()) {
+    if (hasEventStarted(input.startsAt, this.clock.now())) {
       throw new ValidationError('Event start time must be in the future.', [
         { field: 'startsAt', message: 'Event start time must be in the future' },
       ]);
@@ -98,12 +95,22 @@ export class EventService {
     return toPublicEvent(created);
   }
 
+  /**
+   * Lists all upcoming events (startsAt > now), sorted by start time ascending (E-04).
+   */
   async listUpcoming(): Promise<PublicEvent[]> {
-    return [];
+    const events = await this.eventRepo.findUpcoming(this.clock.now());
+    return events.map(toPublicEvent);
   }
 
-  async searchUpcoming(_filters: EventSearchFilters): Promise<PublicEvent[]> {
-    return [];
+  /**
+   * Searches upcoming events using AND-combined filters (E-05).
+   * @throws ValidationError if date or price range bounds are inverted.
+   */
+  async searchUpcoming(filters: EventSearchFilters): Promise<PublicEvent[]> {
+    const validated = validateSearchFilters(filters);
+    const events = await this.eventRepo.findUpcoming(this.clock.now(), validated);
+    return events.map(toPublicEvent);
   }
 
   async updateEvent(_id: string, _input: UpdateEventServiceInput): Promise<PublicEvent> {
