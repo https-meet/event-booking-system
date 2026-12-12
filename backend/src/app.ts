@@ -1,6 +1,7 @@
 import cors from 'cors';
-import express, { Express, Request, Response } from 'express';
+import express, { Express, NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
+import { NotFoundError } from './shared/errors/AppError';
 import { errorHandler } from './shared/middleware/errorHandler';
 
 export interface AppOptions {
@@ -19,6 +20,10 @@ export function createApp(options: AppOptions = {}): Express {
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'ok' });
+  });
+
+  app.use((_req: Request, _res: Response, next: NextFunction) => {
+    next(new NotFoundError('Route not found.'));
   });
 
   app.use(errorHandler);
