@@ -6,6 +6,7 @@ import {
   updateEventSchema,
 } from '../../src/modules/events/events.schemas';
 import { ValidationError } from '../../src/shared/errors/AppError';
+import { MAX_PRICE_MINOR, MAX_SEATS } from '../../src/shared/limits';
 import { getValidatedQuery, validateQuery } from '../../src/shared/middleware/validate';
 
 describe('Events schemas and validateQuery middleware', () => {
@@ -136,5 +137,26 @@ describe('Events schemas and validateQuery middleware', () => {
 
     const err = (next as jest.Mock).mock.calls[0][0];
     expect(err).toBeInstanceOf(ValidationError);
+  });
+
+  it('rejects priceMinor > MAX_PRICE_MINOR, totalSeats > MAX_SEATS, and huge/non-finite numbers (1e21, Infinity, "1e400")', () => {
+    const base = {
+      code: 'LIM-1',
+      name: 'Limits',
+      venue: 'Hall',
+      category: 'CONCERT',
+      startsAt: '2026-12-25T10:00:00.000Z',
+      priceMinor: 1000,
+      totalSeats: 100,
+    };
+
+    expect(() => createEventSchema.parse({ ...base, priceMinor: MAX_PRICE_MINOR + 1 })).toThrow();
+    expect(() => createEventSchema.parse({ ...base, totalSeats: MAX_SEATS + 1 })).toThrow();
+    expect(() => createEventSchema.parse({ ...base, priceMinor: 1e21 })).toThrow();
+    expect(() => createEventSchema.parse({ ...base, priceMinor: Infinity })).toThrow();
+    expect(() => createEventSchema.parse({ ...base, priceMinor: '1e400' })).toThrow();
+    expect(() => updateEventSchema.parse({ priceMinor: MAX_PRICE_MINOR + 1 })).toThrow();
+    expect(() => updateEventSchema.parse({ priceMinor: 1e21 })).toThrow();
+    expect(() => searchEventsQuerySchema.parse({ maxPrice: '1e400' })).toThrow();
   });
 });

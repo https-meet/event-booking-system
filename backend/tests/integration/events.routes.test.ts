@@ -384,4 +384,58 @@ describe('Events routes (/api/events)', () => {
       );
     });
   });
+
+  describe('POST /api/events and PUT /api/events/:id — numeric limits', () => {
+    it('rejects priceMinor > MAX_PRICE_MINOR, totalSeats > MAX_SEATS, and 1e21/"1e400" with 400 VALIDATION_ERROR', async () => {
+      const base = {
+        code: 'LIM-HTTP-1',
+        name: 'Limit Show',
+        venue: 'Arena',
+        category: 'CONCERT',
+        startsAt: '2026-12-25T10:00:00.000Z',
+        priceMinor: 10000,
+        totalSeats: 100,
+      };
+
+      const overPrice = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ ...base, priceMinor: 100_000_001 });
+      expect(overPrice.status).toBe(400);
+      expect(overPrice.body.error.code).toBe('VALIDATION_ERROR');
+
+      const hugePrice = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ ...base, priceMinor: 1e21 });
+      expect(hugePrice.status).toBe(400);
+
+      const overSeats = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ ...base, totalSeats: 1_000_001 });
+      expect(overSeats.status).toBe(400);
+      expect(overSeats.body.error.code).toBe('VALIDATION_ERROR');
+
+      const created = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send(base);
+      expect(created.status).toBe(201);
+
+      const updateOverPrice = await request(app)
+        .put(`/api/events/${created.body.event.id}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ priceMinor: 100_000_001 });
+      expect(updateOverPrice.status).toBe(400);
+      expect(updateOverPrice.body.error.code).toBe('VALIDATION_ERROR');
+
+      const rawJsonOverflow = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .set('Content-Type', 'application/json')
+        .send('{"code":"RAW-1","name":"Raw","venue":"V","category":"CONCERT","startsAt":"2026-12-25T10:00:00.000Z","priceMinor":1e400,"totalSeats":10}');
+      expect(rawJsonOverflow.status).toBe(400);
+    });
+  });
 });
