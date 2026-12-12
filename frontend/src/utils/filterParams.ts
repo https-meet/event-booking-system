@@ -1,5 +1,6 @@
 import { EventCategory, EventSearchParams } from '../types/event';
 import { rupeesToPaise } from './eventForm';
+import { MAX_PRICE_MINOR } from './limits';
 
 export interface EventFilterDraft {
   name: string;
@@ -103,6 +104,8 @@ export function validateEventFilters(draft: EventFilterDraft): ValidatedEventFil
     const minPrice = rupeesToPaise(minPriceRaw);
     if (minPrice === null) {
       errors.minPriceRupees = 'Enter a valid non-negative price (max 2 decimals).';
+    } else if (minPrice > MAX_PRICE_MINOR) {
+      errors.minPriceRupees = 'Maximum price is INR 10,00,000.';
     } else {
       params.minPrice = minPrice;
     }
@@ -113,6 +116,8 @@ export function validateEventFilters(draft: EventFilterDraft): ValidatedEventFil
     const maxPrice = rupeesToPaise(maxPriceRaw);
     if (maxPrice === null) {
       errors.maxPriceRupees = 'Enter a valid non-negative price (max 2 decimals).';
+    } else if (maxPrice > MAX_PRICE_MINOR) {
+      errors.maxPriceRupees = 'Maximum price is INR 10,00,000.';
     } else {
       params.maxPrice = maxPrice;
     }
