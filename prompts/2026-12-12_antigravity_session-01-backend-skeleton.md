@@ -486,16 +486,7 @@ Run tests from backend/: npm test (npm run test:unit, npm run test:integration),
 
   
 
-  
-
-  
-
-  
-
 Quick self-check (optional mini-quiz):
-
-
-  
 
   
 Why do we pass EnvConfig into buildApplication(env) and keep createApp() decoupled from process.env?
@@ -503,19 +494,155 @@ Why do we pass EnvConfig into buildApplication(env) and keep createApp() decoupl
   
 Why does npm run test:integration pass --runInBand to Jest?
 
-  
+Reminder: Export/save this chat session into prompts/ now.
+Stopped at the Phase 1 checkpoint—let me know when you're ready to merge feature/backend-skeleton into main (via --no-ff) and start Phase 2 (Auth).
+
+
+
+Phase 2:
+
+go, with these amendments:
+
+1. Use BCRYPT_ROUNDS=4 in the test environment (production stays from .env).
+2. The expired-token test must use a genuinely expired token (signed with an
+   expiry in the past), not a mock of jsonwebtoken.
+3. Handle the duplicate-email race: map the Prisma unique-constraint error
+   (P2002) on email to 409 EMAIL_ALREADY_REGISTERED in PrismaUserRepository,
+   with one integration test (two parallel registrations -> one 201, one 409).
+4. JWT secret and expiry come from the validated env config, never
+   hard-coded. Tests inject their own test secret.
+5. seedAdmin must be idempotent (safe to run twice, never overwrites an
+   existing user) and must never print the admin password.
+
+Then run the whole phase without stopping and give me the Phase 2
+checkpoint summary with real command output.
+
+Running final Phase 2 verification (typecheck, lint, prettier --check, build, test) and checking git status.
+
+Phase 2 (Auth) is complete on branch feature/backend-auth and paused at the Phase 2 checkpoint.
+
+Phase 2 Checkpoint Summary (AGENTS.md §5)
+
+What was built:
+
+
+Added shared interfaces and fakes: Clock.ts, PasswordHasher.ts (bcrypt with injected BCRYPT_ROUNDS, 4 in tests), TokenService.ts (jsonwebtoken with env-injected secret/expiry), and test doubles in backend/tests/fakes/.
 
   
+Built user.repository.ts (PrismaUserRepository mapping P2002 unique email races to 409 EMAIL_ALREADY_REGISTERED + FakeUserRepository).
 
   
+Built strict Zod auth.schemas.ts (rejects role/unknown fields with 400 VALIDATION_ERROR), validate.ts, auth.service.ts, auth.controller.ts, and auth.routes.ts, wired in composition-root.ts and app.ts.
 
   
+Built authenticate.ts, requireRole.ts, and idempotent seed-admin.ts / seed.ts (npm run db:seed, tested twice without overwriting existing users or logging passwords).
+
+  
+Created docs/walkthrough/01-auth.md (including a "Try it yourself" task) and updated docs/INTERVIEW-NOTES.md, docs/PROGRESS.md, and docs/AI-USAGE-LOG.md.
+
+
+Tests added and real command output:
+
+
+Total test suites now passing: 16 suites, 53 tests (37 new Auth tests added in Phase 2 across clock.test.ts, passwordHasher.test.ts, tokenService.test.ts, user.repository.test.ts, auth.schemas.test.ts, auth.service.test.ts, auth.middleware.test.ts, auth.routes.test.ts, auth.middleware.routes.test.ts, and seed-admin.test.ts).
+
+  
+Verified npm run db:seed twice against ticketbooking_dev:
+  
+1st run: Seeded admin user: admin@example.com
+
+  
+2nd run: Admin user already exists (unchanged): admin@example.com
+
+  
+text
+> event-ticket-booking-backend@0.1.0 typecheck
+> tsc --noEmit
+> event-ticket-booking-backend@0.1.0 lint
+> eslint .
+Checking formatting...
+All matched files use Prettier code style!
+> event-ticket-booking-backend@0.1.0 build
+> tsc
+> event-ticket-booking-backend@0.1.0 test
+> jest --runInBand
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/errors.test.ts
+PASS tests/unit/clock.test.ts
+PASS tests/unit/errorHandler.test.ts
+Test Suites: 16 passed, 16 total
+Tests:       53 passed, 53 total
+Snapshots:   0 total
+Time:        8.166 s
+Ran all test suites.
+66f0bfe docs(auth): add walkthrough 01-auth and update Phase 2 docs
+289e309 style(auth): format auth.schemas.ts and set prettier endOfLine auto
+2782cc0 feat(auth): implement idempotent admin seed script
+2af76f1 test(auth): add failing tests for idempotent admin seed
+dfdbfec chore(auth): add seedAdmin stub and db:seed script
+58f3ce1 test(auth): add HTTP integration tests for authenticate and requireRole
+f87ecea feat(auth): wire /api/auth routes in app and composition root
+6b8e6d4 test(auth): add failing integration tests for /api/auth routes
+72763c9 chore(auth): add AuthController, auth router, and test-app helper
+58fe795 feat(auth): implement authenticate and requireRole middleware
+79c87d9 test(auth): add failing unit tests for authenticate and requireRole
+d01f5b5 chore(auth): add Express Request.user typing and auth middleware stubs
+005e922 feat(auth): implement AuthService.login
+c5c478c test(auth): add failing unit tests for AuthService.login
+49829e2 feat(auth): implement AuthService.register
+6fb135e test(auth): add failing unit tests for AuthService.register
+24af1be chore(auth): add AuthService skeleton
+16533a2 feat(auth): implement validateBody middleware and strict auth schemas
+d3dbb7c test(auth): add failing unit tests for validateBody and auth schemas
+12aecbf chore(auth): add validateBody middleware and auth schema stubs
+eb770be feat(auth): implement PrismaUserRepository with P2002 conflict mapping
+edae97a test(auth): add failing integration tests for PrismaUserRepository
+dafdafb chore(auth): add UserRepository interface, Prisma stub, and FakeUserRepository
+c7d1ecb feat(auth): implement JwtTokenService using jsonwebtoken
+b4f4fa2 test(auth): add failing unit tests for JwtTokenService
+On branch feature/backend-auth
+nothing to commit, working tree clean
+
+Requirement IDs now complete: E-01 (POST /api/auth/register), E-02 (POST /api/auth/login), B-03, B-04, B-05.
+
+Files to read first (in order) & commands to run:
+
+  
+docs/walkthrough/01-auth.md (plus try the small "Try it yourself" exercise inside!)
+
+  
+backend/src/modules/auth/auth.schemas.ts & backend/src/modules/auth/auth.service.ts
+
+  
+backend/src/modules/users/user.repository.ts
+
+  
+backend/src/shared/middleware/authenticate.ts & backend/src/shared/middleware/requireRole.ts
+
+  
+Run from backend/: npm test, npm run db:seed, npm run typecheck, npm run lint.
+
+Quick self-check (mini-quiz):
+
+  
+Why do we check findByEmail in AuthService.register and also catch Prisma P2002 in PrismaUserRepository.create?
+
+Why does AuthService.login return the exact same error message for an unknown email and a wrong password?
+
 
 Reminder: Export/save this chat session into prompts/ now.
 
 
-  
-
-  
-
-Stopped at the Phase 1 checkpoint—let me know when you're ready to merge feature/backend-skeleton into main (via --no-ff) and start Phase 2 (Auth).
+Stopped at the Phase 2 checkpoint—let me know when you're ready to merge feature/backend-auth into main (via --no-ff) and start Phase 3 (Events).
