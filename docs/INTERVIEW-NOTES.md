@@ -60,6 +60,12 @@ Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.jso
   `Booking` stores the event's ticket price at the exact moment of booking rather than joining `event.priceMinor` later. If an admin updates an event's price via `PUT /api/events/:id`, existing bookings keep their historical price.
 - **Why `403 FORBIDDEN` when cancelling someone else's booking:**
   After verifying the booking exists (`404` if missing), checking `booking.userId !== callerId` explicitly returns `403 FORBIDDEN` (`01-requirements.md` G#10) and leaves seats untouched. Note the trade-off: returning `403` reveals that a booking ID exists, whereas some public APIs hide existence with `404`; here `403` is explicitly specified for clarity.
+- **Why store the JWT in `localStorage` and what is the XSS trade-off?**
+  Storing `auth_token` in `localStorage` keeps authentication simple for a decoupled SPA (`VITE_API_URL` talking to Express via `Authorization: Bearer <token>`) and survives page reloads without extra CSRF token plumbing. The trade-off is that JavaScript running on the same origin can read `localStorage`, so an XSS vulnerability could steal the token. In production we would mitigate this by enforcing strict CSP headers, sanitizing all rendered data (React escapes text by default), or switching to `HttpOnly; SameSite=Lax` cookies with CSRF protection.
+- **Why build small Tailwind UI primitives instead of using MUI, Chakra, or shadcn?**
+  Writing tiny focused primitives (`Button`, `Input`, `Select`, `Badge`, `Modal`, `EmptyState`, `Toast`) directly with Tailwind utility classes keeps the dependency tree light, avoids opaque third-party styling overrides, and guarantees we can explain every focus ring, keyboard `Escape` handler, and ARIA attribute line by line.
+- **How do `Book` button states work on `EventCard`?**
+  `getEventBookingStatus(event, now)` checks `seatsAvailable <= 0` first (`"Sold out"`, disabled), then `new Date(event.startsAt).getTime() <= now.getTime()` (`"Started"`, disabled), and otherwise enables `"Book"`. Putting this logic in a pure utility (`src/utils/eventStatus.ts`) allows millisecond unit tests for exact boundaries while the backend enforces the authoritative check inside a PostgreSQL transaction.
 
 ## Known limitations & what I'd do next
 - No pagination on list/search endpoints yet (acceptable for small datasets; would add cursor pagination later).
