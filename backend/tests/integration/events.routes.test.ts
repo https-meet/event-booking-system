@@ -360,4 +360,28 @@ describe('Events routes (/api/events)', () => {
       expect(startedRes.body.error.code).toBe('EVENT_ALREADY_STARTED');
     });
   });
+
+  describe('GET /api/events/search — numeric limits', () => {
+    it('reproduces bug: rejects minPrice or maxPrice above MAX_PRICE_MINOR (e.g. 524444444400000) with 400 instead of 500', async () => {
+      const maxRes = await request(app)
+        .get('/api/events/search?minPrice=1000&maxPrice=524444444400000')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(maxRes.status).toBe(400);
+      expect(maxRes.body.error.code).toBe('VALIDATION_ERROR');
+      expect(maxRes.body.error.details).toEqual(
+        expect.arrayContaining([expect.objectContaining({ field: 'maxPrice' })]),
+      );
+
+      const minRes = await request(app)
+        .get('/api/events/search?minPrice=100000001')
+        .set('Authorization', `Bearer ${userToken}`);
+
+      expect(minRes.status).toBe(400);
+      expect(minRes.body.error.code).toBe('VALIDATION_ERROR');
+      expect(minRes.body.error.details).toEqual(
+        expect.arrayContaining([expect.objectContaining({ field: 'minPrice' })]),
+      );
+    });
+  });
 });
