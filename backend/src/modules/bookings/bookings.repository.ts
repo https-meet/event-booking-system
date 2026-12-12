@@ -21,6 +21,15 @@ export interface BookingRepository {
   ): Promise<CancelBookingOutcome>;
 }
 
+const EVENT_SUMMARY_SELECT = {
+  id: true,
+  code: true,
+  name: true,
+  venue: true,
+  category: true,
+  startsAt: true,
+} as const;
+
 /**
  * PostgreSQL booking repository backed by Prisma ORM transactions.
  */
@@ -28,26 +37,87 @@ export class PrismaBookingRepository implements BookingRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   async createBookingTransaction(
-    _input: CreateBookingTransactionInput,
+    input: CreateBookingTransactionInput,
   ): Promise<CreateBookingOutcome> {
-    void this.prisma;
-    return { status: 'INSUFFICIENT_SEATS' };
+    return this.prisma.$transaction(async (tx) => {
+      // Single atomic conditional update prevents overbooking under concurrent requests.
+      const updated = await tx.event.updateMany({
+        where: {
+          id: input.eventId,
+          seatsAvailable: { gte: input.tickets },
+        },
+        data: {
+          seatsAvailable: { decrement: input.tickets },
+        },
+      });
+
+      if (updated.count === 0) {
+        return { status: 'INSUFFICIENT_SEATS' };
+      }
+
+      const booking = await tx.booking.create({
+        data: {
+          userId: input.userId,
+          eventId: input.eventId,
+          tickets: input.tickets,
+          unitPriceMinor: input.unitPriceMinor,
+          totalPriceMinor: input.totalPriceMinor,
+          bookedAt: input.bookedAt,
+          status: 'CONFIRMED',
+        },
+      });
+
+      return { status: 'CREATED', booking };
+    });
   }
 
-  async findByUserIdWithEvent(_userId: string): Promise<BookingWithEventRecord[]> {
-    return [];
+  async findByUserIdWithEvent(userId: string): Promise<BookingWithEventRecord[]> {
+    return this.prisma.booking.findMany({
+      where: { userId },
+      include: { event: { select: EVENT_SUMMARY_SELECT } },
+      orderBy: { bookedAt: 'desc' },
+    });
   }
 
-  async findByIdWithEvent(_id: string): Promise<BookingWithEventRecord | null> {
-    return null;
+  async findByIdWithEvent(id: string): Promise<BookingWithEventRecord | null> {
+    return this.prisma.booking.findUnique({
+      where: { id },
+      include: { event: { select: EVENT_SUMMARY_SELECT } },
+    });
   }
 
   async cancelBookingTransaction(
-    _bookingId: string,
-    _eventId: string,
-    _tickets: number,
-    _cancelledAt: Date,
+    bookingId: string,
+    eventId: string,
+    tickets: number,
+    cancelledAt: Date,
   ): Promise<CancelBookingOutcome> {
-    return { status: 'ALREADY_CANCELLED' };
+    return this.prisma.$transaction(async (tx) => {
+      // Conditional update ensures concurrent cancels cannot restore seats twice.
+      const updated = await tx.booking.updateMany({
+        where: {
+          id: bookingId,
+          status: 'CONFIRMED',
+        },
+        data: {
+          status: 'CANCELLED',
+          cancelledAt,
+        },
+      });
+
+      if (updated.count === 0) {
+        return { status: 'ALREADY_CANCELLED' };
+      }
+
+      await tx.event.update({
+        where: { id: eventId },
+        data: {
+          seatsAvailable: { increment: tickets },
+        },
+      });
+
+      const booking = await tx.booking.findUniqueOrThrow({ where: { id: bookingId } });
+      return { status: 'CANCELLED', booking };
+    });
   }
 }
