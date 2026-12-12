@@ -1,20 +1,14 @@
-import { ConflictError, NotFoundError, ValidationError } from '../../shared/errors/AppError';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../shared/errors/AppError';
 import { Clock } from '../../shared/services/Clock';
 import { hasEventStarted } from '../events/event-search';
 import { EventRepository } from '../events/event.repository';
 import { BookingRepository } from './bookings.repository';
 import { BookingRecord, PublicBooking, PublicBookingWithEvent } from './booking.types';
-
-const EMPTY_BOOKING: PublicBooking = {
-  id: '',
-  eventId: '',
-  tickets: 0,
-  unitPriceMinor: 0,
-  totalPriceMinor: 0,
-  bookedAt: new Date(0),
-  cancelledAt: null,
-  status: 'CONFIRMED',
-};
 
 function toPublicBooking(booking: BookingRecord): PublicBooking {
   return {
@@ -105,7 +99,45 @@ export class BookingService {
     }));
   }
 
-  async cancelBooking(_userId: string, _bookingId: string): Promise<PublicBooking> {
-    return EMPTY_BOOKING;
+  /**
+   * Cancels an upcoming CONFIRMED booking owned by the caller and restores seats (E-11, BR-05).
+   * @throws NotFoundError if the booking does not exist.
+   * @throws ForbiddenError if the caller does not own the booking.
+   * @throws ConflictError if already cancelled or the event has already started.
+   */
+  async cancelBooking(userId: string, bookingId: string): Promise<PublicBooking> {
+    const booking = await this.bookingRepo.findByIdWithEvent(bookingId);
+    if (!booking) {
+      throw new NotFoundError('Booking not found.');
+    }
+
+    if (booking.userId !== userId) {
+      throw new ForbiddenError('You can only cancel your own bookings.');
+    }
+
+    if (booking.status === 'CANCELLED') {
+      throw new ConflictError('Booking is already cancelled.', 'BOOKING_ALREADY_CANCELLED');
+    }
+
+    const now = this.clock.now();
+    if (hasEventStarted(booking.event.startsAt, now)) {
+      throw new ConflictError(
+        'Cannot cancel a booking after the event has started.',
+        'EVENT_ALREADY_STARTED',
+      );
+    }
+
+    const outcome = await this.bookingRepo.cancelBookingTransaction(
+      booking.id,
+      booking.eventId,
+      booking.tickets,
+      now,
+    );
+
+    if (outcome.status === 'ALREADY_CANCELLED') {
+      throw new ConflictError('Booking is already cancelled.', 'BOOKING_ALREADY_CANCELLED');
+    }
+
+    return toPublicBooking(outcome.booking);
   }
 }
