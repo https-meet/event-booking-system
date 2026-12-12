@@ -76,4 +76,80 @@ describe('EventService', () => {
       });
     });
   });
+
+  describe('listUpcoming and searchUpcoming', () => {
+    it('excludes past events and events with startsAt equal to now, sorting ascending', async () => {
+      eventRepo.seedEvent(
+        anEvent({ code: 'PAST', startsAt: new Date('2026-12-20T09:59:59.000Z') }),
+      );
+      eventRepo.seedEvent(
+        anEvent({ code: 'EXACT-NOW', startsAt: new Date('2026-12-20T10:00:00.000Z') }),
+      );
+      eventRepo.seedEvent(
+        anEvent({ code: 'LATER', startsAt: new Date('2026-12-25T10:00:00.000Z') }),
+      );
+      eventRepo.seedEvent(
+        anEvent({ code: 'SOONER', startsAt: new Date('2026-12-21T10:00:00.000Z') }),
+      );
+
+      const listed = await service.listUpcoming();
+      const searched = await service.searchUpcoming({});
+
+      expect(listed.map((e) => e.code)).toEqual(['SOONER', 'LATER']);
+      expect(searched.map((e) => e.code)).toEqual(['SOONER', 'LATER']);
+    });
+
+    it('filters upcoming events with AND-combined search parameters and rejects invalid ranges', async () => {
+      eventRepo.seedEvent(
+        anEvent({
+          code: 'EXACT-NOW',
+          name: 'Rock Live',
+          venue: 'Mumbai Arena',
+          category: 'CONCERT',
+          startsAt: fixedNow,
+          priceMinor: 50000,
+        }),
+      );
+      eventRepo.seedEvent(
+        anEvent({
+          code: 'MATCH',
+          name: 'Rock Symphony',
+          venue: 'Mumbai Dome',
+          category: 'CONCERT',
+          startsAt: new Date('2026-12-22T18:00:00.000Z'),
+          priceMinor: 50000,
+        }),
+      );
+      eventRepo.seedEvent(
+        anEvent({
+          code: 'WRONG-PRICE',
+          name: 'Rock Festival',
+          venue: 'Mumbai Dome',
+          category: 'CONCERT',
+          startsAt: new Date('2026-12-22T18:00:00.000Z'),
+          priceMinor: 90000,
+        }),
+      );
+
+      const results = await service.searchUpcoming({
+        name: 'rock',
+        venue: 'mumbai',
+        category: 'CONCERT',
+        minPrice: 40000,
+        maxPrice: 60000,
+      });
+
+      expect(results.map((e) => e.code)).toEqual(['MATCH']);
+      await expect(service.searchUpcoming({ name: 'nonexistent' })).resolves.toEqual([]);
+      await expect(
+        service.searchUpcoming({
+          dateFrom: new Date('2026-12-25T00:00:00.000Z'),
+          dateTo: new Date('2026-12-20T00:00:00.000Z'),
+        }),
+      ).rejects.toThrow(ValidationError);
+      await expect(
+        service.searchUpcoming({ minPrice: 2000, maxPrice: 1000 }),
+      ).rejects.toThrow(ValidationError);
+    });
+  });
 });
