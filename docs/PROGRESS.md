@@ -31,14 +31,14 @@
 
 ## Phase 5 — Frontend foundation and auth — F-01, F-02
 - [x] Vite + React + TS + Tailwind, Vitest + RTL, routing, layout/navbar, API client, AuthContext, guards, login/register pages
-- [ ] Checkpoint
+- [x] Checkpoint
 
 ## Phase 6 — Events dashboard and booking — F-03, F-04, F-05
 - [x] Event card + status util (TDD), filters + debounce, BookTicketsModal, toasts, loading/empty/error states
-- [ ] Checkpoint
+- [x] Checkpoint
 
 ## Phase 7 — My Bookings and Admin — F-06, F-07
-- [ ] My Bookings with Cancel, Admin table + forms + add seats + delete confirm
+- [x] My Bookings with Cancel, Admin table + forms + add seats + delete confirm
 - [ ] Checkpoint
 
 ## Phase 8 — Polish, README, report — F-08, D-02
