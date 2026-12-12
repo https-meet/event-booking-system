@@ -1,0 +1,1 @@
+{"root":["./src/test/setup.ts","./src/types/api.ts","./src/types/booking.ts","./src/types/event.ts","./src/types/user.ts","./vite.config.ts","./vitest.config.ts"],"version":"6.0.3"}
