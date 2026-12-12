@@ -29,8 +29,15 @@ export function validateBody<T extends z.ZodTypeAny>(schema: T) {
  * Express middleware that validates req.query without mutating read-only req.query (Express 5).
  * Stores the parsed result on res.locals.validatedQuery.
  */
-export function validateQuery<T extends z.ZodTypeAny>(_schema: T) {
-  return (_req: Request, _res: Response, next: NextFunction): void => {
+export function validateQuery<T extends z.ZodTypeAny>(schema: T) {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const result = schema.safeParse(req.query);
+    if (!result.success) {
+      next(new ValidationError('Validation failed.', toErrorDetails(result.error)));
+      return;
+    }
+
+    res.locals.validatedQuery = result.data;
     next();
   };
 }
