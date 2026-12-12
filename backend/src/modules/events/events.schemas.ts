@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_PRICE_MINOR } from '../../shared/limits';
+import { MAX_PRICE_MINOR, MAX_SEATS } from '../../shared/limits';
 import { EventCategory } from './event.types';
 
 const VALID_CATEGORIES: readonly EventCategory[] = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE'];
@@ -82,6 +82,12 @@ const queryPriceSchema = z
     message: `Price filter must be at most ${MAX_PRICE_MINOR} minor units`,
   });
 
+const priceMinorSchema = z
+  .number()
+  .int('priceMinor must be an integer')
+  .min(0)
+  .max(MAX_PRICE_MINOR, `priceMinor must be at most ${MAX_PRICE_MINOR}`);
+
 export const createEventSchema = z
   .object({
     code: eventCodeSchema,
@@ -89,8 +95,12 @@ export const createEventSchema = z
     venue: z.string().trim().min(1, 'Venue is required').max(160),
     category: categorySchema,
     startsAt: strictIsoDateTimeSchema,
-    priceMinor: z.number().int('priceMinor must be an integer').min(0),
-    totalSeats: z.number().int('totalSeats must be an integer').min(1),
+    priceMinor: priceMinorSchema,
+    totalSeats: z
+      .number()
+      .int('totalSeats must be an integer')
+      .min(1)
+      .max(MAX_SEATS, `totalSeats must be at most ${MAX_SEATS}`),
   })
   .strict();
 
@@ -101,7 +111,7 @@ export const updateEventSchema = z
     venue: z.string().trim().min(1).max(160).optional(),
     category: categorySchema.optional(),
     startsAt: strictIsoDateTimeSchema.optional(),
-    priceMinor: z.number().int('priceMinor must be an integer').min(0).optional(),
+    priceMinor: priceMinorSchema.optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
