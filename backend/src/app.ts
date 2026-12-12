@@ -8,6 +8,7 @@ export interface AppOptions {
   corsOrigin?: string;
   authRouter?: Router;
   eventsRouter?: Router;
+  bookingsRouter?: Router;
 }
 
 /**
@@ -30,6 +31,10 @@ export function createApp(options: AppOptions = {}): Express {
 
   if (options.eventsRouter) {
     app.use('/api/events', options.eventsRouter);
+  }
+
+  if (options.bookingsRouter) {
+    app.use('/api/bookings', options.bookingsRouter);
   }
 
   app.use((_req: Request, _res: Response, next: NextFunction) => {
