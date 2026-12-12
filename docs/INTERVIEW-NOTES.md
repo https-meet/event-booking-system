@@ -8,6 +8,9 @@
 - **Fail-fast config (`parseEnv`):** Validating environment variables at startup with `zod` so missing secrets or invalid ports crash immediately with a clear message rather than failing later at runtime.
 - **Middleware:** Functions in Express that process an incoming request before or after route handlers (e.g., `helmet` security headers, `cors`, `express.json()`, and `errorHandler`).
 - **Integration test vs. unit test:** Unit tests verify small functions/classes in isolation (fast, no database); integration tests send real HTTP requests via Supertest or run queries against the real `ticketbooking_test` PostgreSQL database.
+- **JWT (JSON Web Token):** A signed compact token (`header.payload.signature`) that proves who the caller is (`sub`) and their role (`role`) without looking up a session store on every request.
+- **bcrypt cost rounds (`BCRYPT_ROUNDS`):** Controls how slow the password hash is ($2^{rounds}$ iterations). Production uses `10` to resist brute-force attacks; tests use `4` so test suites stay fast.
+- **Account enumeration:** A security leak where returning "user not found" vs "wrong password" reveals which emails are registered. Returning a single `INVALID_CREDENTIALS` message prevents it.
 
 ## Architecture in 60 seconds
 Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.json()`, reach route handlers, and fall through to a 404 middleware and centralized `errorHandler`. Business rules will live in constructor-injected services (not controllers) and persist through repository interfaces backed by Prisma 7 and PostgreSQL. Startup wiring is isolated in `src/composition-root.ts` and `src/server.ts`.
@@ -25,6 +28,11 @@ Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.jso
    - Every expected failure throws a typed subclass (`ValidationError`, `UnauthorizedError`, `ForbiddenError`, `NotFoundError`, `ConflictError`), malformed JSON payloads (`SyntaxError`) map to `400 VALIDATION_ERROR`, unknown routes map to `404 NOT_FOUND`, and unexpected errors return `500 INTERNAL_SERVER_ERROR` without leaking internal details.
 5. **Exact pinned versions & no Redis/pagination:**
    - Dependencies are pinned with `--save-exact` for reproducible builds across local dev and CI. Data scale is small, so pagination and external caching (Redis) are intentionally omitted.
+6. **Auth race-condition handling & strict Zod schemas:**
+   - `PrismaUserRepository.create` catches Prisma `P2002` unique violations and translates them to `409 EMAIL_ALREADY_REGISTERED` so concurrent duplicate registrations never leak a `500`.
+   - `registerSchema` and `loginSchema` use `.strict()` so unexpected fields (like `role: "ADMIN"` during registration) fail with `400 VALIDATION_ERROR` instead of being silently ignored.
+7. **Idempotent admin seed:**
+   - `prisma/seed.ts` uses `seedAdmin`, which checks `findByEmail` first and inserts `ADMIN` only if absent—never overwriting an existing account and never printing `ADMIN_PASSWORD`.
 
 ## Concurrency explained simply
 *(To be expanded in Phase 4 when booking and cancellation transactions are implemented.)*
@@ -40,3 +48,5 @@ Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.jso
   A liveness check verifies that the Express process is up and accepting HTTP traffic; database connectivity is verified separately by the `resetDatabase` integration test and repository tests.
 - **Why run integration tests with `--runInBand`?**
   All integration test files share one `ticketbooking_test` database and truncate tables between tests. Running them serially prevents one file from wiping rows while another file is asserting against them.
+- **How do you prevent someone from registering themselves as an ADMIN?**
+  `registerSchema` uses Zod `.strict()` to reject `role` with `400 VALIDATION_ERROR`, and `AuthService.register` hard-codes `role: 'USER'`. Admin accounts can only be created by `prisma/seed.ts` using `ADMIN_*` environment variables.
