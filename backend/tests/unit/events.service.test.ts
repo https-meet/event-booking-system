@@ -1,5 +1,5 @@
 import { EventService } from '../../src/modules/events/events.service';
-import { ConflictError, ValidationError } from '../../src/shared/errors/AppError';
+import { ConflictError, NotFoundError, ValidationError } from '../../src/shared/errors/AppError';
 import { FakeClock } from '../fakes/FakeClock';
 import { FakeEventRepository } from '../fakes/FakeEventRepository';
 import { anEvent } from '../helpers/builders';
@@ -150,6 +150,55 @@ describe('EventService', () => {
       await expect(
         service.searchUpcoming({ minPrice: 2000, maxPrice: 1000 }),
       ).rejects.toThrow(ValidationError);
+    });
+  });
+
+  describe('updateEvent', () => {
+    it('updates a subset of fields and allows keeping own normalized code', async () => {
+      const existing = anEvent({
+        code: 'EV-1',
+        name: 'Original Name',
+        venue: 'Original Venue',
+        priceMinor: 10000,
+        startsAt: new Date('2026-12-25T10:00:00.000Z'),
+      });
+      eventRepo.seedEvent(existing);
+
+      const updated = await service.updateEvent(existing.id, {
+        code: ' ev-1 ',
+        name: 'Updated Name',
+        priceMinor: 25000,
+      });
+
+      expect(updated.code).toBe('EV-1');
+      expect(updated.name).toBe('Updated Name');
+      expect(updated.venue).toBe('Original Venue');
+      expect(updated.priceMinor).toBe(25000);
+    });
+
+    it('throws NotFoundError for unknown id and ConflictError for started event or duplicate code', async () => {
+      await expect(service.updateEvent('missing-id', { name: 'X' })).rejects.toThrow(NotFoundError);
+
+      const started = anEvent({ code: 'OLD-1', startsAt: fixedNow });
+      eventRepo.seedEvent(started);
+      await expect(service.updateEvent(started.id, { name: 'X' })).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'EVENT_ALREADY_STARTED',
+      });
+
+      const first = anEvent({ code: 'EV-1', startsAt: new Date('2026-12-25T10:00:00.000Z') });
+      const second = anEvent({ code: 'EV-2', startsAt: new Date('2026-12-26T10:00:00.000Z') });
+      eventRepo.seedEvent(first);
+      eventRepo.seedEvent(second);
+
+      await expect(service.updateEvent(first.id, { code: ' ev-2 ' })).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'EVENT_CODE_ALREADY_EXISTS',
+      });
+
+      await expect(service.updateEvent(first.id, { startsAt: fixedNow })).rejects.toThrow(
+        ValidationError,
+      );
     });
   });
 });
