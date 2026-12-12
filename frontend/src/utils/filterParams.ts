@@ -20,6 +20,14 @@ export const EMPTY_EVENT_FILTER_DRAFT: EventFilterDraft = {
   maxPriceRupees: '',
 };
 
+export type EventFilterErrors = Partial<Record<keyof EventFilterDraft, string>>;
+
+export interface ValidatedEventFilters {
+  params: EventSearchParams;
+  errors: EventFilterErrors;
+  isValid: boolean;
+}
+
 function toLocalDayBoundaryIso(dateInput: string, boundary: 'start' | 'end'): string | undefined {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateInput.trim());
   if (!match) return undefined;
@@ -70,4 +78,12 @@ export function buildEventSearchParams(draft: EventFilterDraft): EventSearchPara
   if (maxPrice !== undefined) params.maxPrice = maxPrice;
 
   return params;
+}
+
+export function validateEventFilters(draft: EventFilterDraft): ValidatedEventFilters {
+  return {
+    params: buildEventSearchParams(draft),
+    errors: {},
+    isValid: true,
+  };
 }
