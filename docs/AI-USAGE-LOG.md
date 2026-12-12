@@ -17,3 +17,12 @@
 - What went wrong / what I corrected: TypeScript 6 `noUnusedLocals` flagged an unread private field in the `FakeClock` stub, which was resolved cleanly so RED assertions ran; verified `zod` v4 email normalization uses `.trim().pipe(z.email()).transform(...)`.
 - What I learned: Why checking `findByEmail` plus catching Postgres `P2002` handles concurrent duplicate registrations, and how separating interfaces from Prisma/bcrypt/JWT implementations enables fast unit tests alongside real DB integration tests.
 - Prompts file: *(to be exported at Phase 2 checkpoint into `prompts/`)*
+
+## 2026-12-12 — Phase 3: Events (E-03, E-04, E-05, E-06, E-07, E-09, BR-01)
+- Tool & model: Google Antigravity (Gemini 4 Hydrogen)
+- What I asked the AI to do: Implement `EventRepository` (`PrismaEventRepository` + `FakeEventRepository`), strict Zod event/search schemas, `validateQuery` via `res.locals` (for Express 5), `EventService`, `EventsController`, `/api/events` routes, and unit + Postgres integration tests strictly via Red -> Green -> Refactor TDD.
+- What the AI produced: Event domain types, Prisma & fake repositories (atomic `deleteMany`, atomic `addSeats`, `P2002` code conflict mapping), `event-search.ts` rules, `events.schemas.ts`, `EventService`, `EventsController`, `events.routes.ts`, `anEvent()` builder, unit & Supertest integration suites, and `docs/walkthrough/02-events.md`.
+- What I changed or wrote myself: Added amendments for read-only `req.query` in Express 5 (`res.locals.validatedQuery` + end-of-day UTC date-only test), `startsAt === now` boundary test via `FakeClock`, and atomic `deleteMany` vs check-then-delete race protection; reviewed every commit and test run.
+- What went wrong / what I corrected: Caught Express 5's read-only `req.query` upfront and stored parsed query params in `res.locals.validatedQuery`; verified `schema.prisma` uses `TEXT` primary keys so unknown/malformed IDs cleanly return `404 NOT_FOUND`.
+- What I learned: Why `deleteMany` with a `bookings: { none: { status: 'CONFIRMED' } }` predicate eliminates check-then-delete race conditions, and why `GET /search` must be declared before `/:id` routes in Express.
+- Prompts file: *(to be exported at Phase 3 checkpoint into `prompts/`)*

@@ -7,6 +7,7 @@ import { errorHandler } from './shared/middleware/errorHandler';
 export interface AppOptions {
   corsOrigin?: string;
   authRouter?: Router;
+  eventsRouter?: Router;
 }
 
 /**
@@ -25,6 +26,10 @@ export function createApp(options: AppOptions = {}): Express {
 
   if (options.authRouter) {
     app.use('/api/auth', options.authRouter);
+  }
+
+  if (options.eventsRouter) {
+    app.use('/api/events', options.eventsRouter);
   }
 
   app.use((_req: Request, _res: Response, next: NextFunction) => {

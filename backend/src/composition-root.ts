@@ -6,7 +6,12 @@ import { PrismaClient } from './generated/prisma/client';
 import { AuthController } from './modules/auth/auth.controller';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { AuthService } from './modules/auth/auth.service';
+import { PrismaEventRepository } from './modules/events/event.repository';
+import { EventsController } from './modules/events/events.controller';
+import { createEventsRouter } from './modules/events/events.routes';
+import { EventService } from './modules/events/events.service';
 import { PrismaUserRepository } from './modules/users/user.repository';
+import { Clock, SystemClock } from './shared/services/Clock';
 import { BcryptPasswordHasher } from './shared/services/PasswordHasher';
 import { JwtTokenService } from './shared/services/TokenService';
 
@@ -15,12 +20,20 @@ export interface ApplicationContainer {
   prisma: PrismaClient;
 }
 
+export interface ApplicationOverrides {
+  clock?: Clock;
+}
+
 /**
  * Composition root: instantiates real infrastructure adapters and wires the Express app.
  */
-export function buildApplication(env: EnvConfig): ApplicationContainer {
+export function buildApplication(
+  env: EnvConfig,
+  overrides: ApplicationOverrides = {},
+): ApplicationContainer {
   const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
   const prisma = new PrismaClient({ adapter });
+  const clock = overrides.clock ?? new SystemClock();
 
   const userRepo = new PrismaUserRepository(prisma);
   const passwordHasher = new BcryptPasswordHasher(env.BCRYPT_ROUNDS);
@@ -29,9 +42,15 @@ export function buildApplication(env: EnvConfig): ApplicationContainer {
   const authController = new AuthController(authService);
   const authRouter = createAuthRouter(authController);
 
+  const eventRepo = new PrismaEventRepository(prisma);
+  const eventService = new EventService(eventRepo, clock);
+  const eventsController = new EventsController(eventService);
+  const eventsRouter = createEventsRouter(eventsController, tokenService);
+
   const app = createApp({
     corsOrigin: env.FRONTEND_ORIGIN,
     authRouter,
+    eventsRouter,
   });
 
   return { app, prisma };

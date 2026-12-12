@@ -5,5 +5,9 @@ declare global {
     interface Request {
       user?: TokenPayload;
     }
+
+    interface Locals {
+      validatedQuery?: unknown;
+    }
   }
 }

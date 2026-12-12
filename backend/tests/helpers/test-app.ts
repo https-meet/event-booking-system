@@ -2,6 +2,7 @@ import { Express } from 'express';
 import { buildApplication } from '../../src/composition-root';
 import { EnvConfig } from '../../src/config/env';
 import { PrismaClient } from '../../src/generated/prisma/client';
+import { Clock } from '../../src/shared/services/Clock';
 import { JwtTokenService } from '../../src/shared/services/TokenService';
 
 export interface TestAppContext {
@@ -10,11 +11,15 @@ export interface TestAppContext {
   tokenService: JwtTokenService;
 }
 
+export interface CreateTestAppOptions {
+  clock?: Clock;
+}
+
 /**
  * Builds an Express app wired to TEST_DATABASE_URL with fast test bcrypt rounds (4)
  * and an explicit test JWT configuration.
  */
-export function createTestApp(): TestAppContext {
+export function createTestApp(options: CreateTestAppOptions = {}): TestAppContext {
   const testDbUrl = process.env.TEST_DATABASE_URL;
   if (!testDbUrl) {
     throw new Error('TEST_DATABASE_URL must be set for integration tests.');
@@ -30,7 +35,7 @@ export function createTestApp(): TestAppContext {
     FRONTEND_ORIGIN: 'http://localhost:5173',
   };
 
-  const { app, prisma } = buildApplication(testConfig);
+  const { app, prisma } = buildApplication(testConfig, { clock: options.clock });
   const tokenService = new JwtTokenService(testConfig.JWT_SECRET, testConfig.JWT_EXPIRES_IN);
   return { app, prisma, tokenService };
 }
