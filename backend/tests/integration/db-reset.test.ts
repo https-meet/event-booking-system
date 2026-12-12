@@ -3,6 +3,10 @@ import { createTestPrismaClient, resetDatabase } from '../helpers/db';
 describe('resetDatabase helper', () => {
   const prisma = createTestPrismaClient();
 
+  beforeEach(async () => {
+    await resetDatabase(prisma);
+  });
+
   afterAll(async () => {
     await prisma.$disconnect();
   });
