@@ -244,4 +244,52 @@ describe('AdminPage and admin modals', () => {
     });
     expect(await screen.findByRole('status')).toHaveTextContent(/deleted/i);
   });
+
+  it('enforces MAX_PRICE_MINOR and MAX_SEATS in EventForm and AddSeatsModal and surfaces 409 SEAT_CAPACITY_EXCEEDED', async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.fetchUpcomingEventsApi).mockResolvedValue({ events: [sampleEvent] });
+    vi.mocked(eventsApi.addSeatsApi).mockRejectedValueOnce(
+      new ApiError(
+        'Adding these seats would exceed maximum capacity of 1000000 seats.',
+        409,
+        'SEAT_CAPACITY_EXCEEDED',
+      ),
+    );
+
+    renderAdminPage();
+    await screen.findByRole('table');
+
+    await user.click(screen.getByRole('button', { name: /add event/i }));
+    const createDialog = screen.getByRole('dialog', { name: 'Add event' });
+
+    await user.type(within(createDialog).getByLabelText('Event code'), 'LIM-1');
+    await user.type(within(createDialog).getByLabelText('Event name'), 'Mega Event');
+    await user.type(within(createDialog).getByLabelText('Venue'), 'Stadium');
+    await user.type(within(createDialog).getByLabelText('Starts at'), '2026-12-25T19:00');
+    await user.type(within(createDialog).getByLabelText('Price (INR)'), '1000001');
+    await user.type(within(createDialog).getByLabelText('Total seats'), '1000001');
+    await user.click(within(createDialog).getByRole('button', { name: 'Create event' }));
+
+    expect(eventsApi.createEventApi).not.toHaveBeenCalled();
+    expect(within(createDialog).getByText(/10,00,000/)).toBeInTheDocument();
+    expect(within(createDialog).getByText(/1,000,000/)).toBeInTheDocument();
+
+    await user.click(within(createDialog).getByRole('button', { name: 'Cancel' }));
+
+    await user.click(screen.getByRole('button', { name: 'Add seats' }));
+    const seatsDialog = screen.getByRole('dialog', { name: /add seats/i });
+    const seatsInput = within(seatsDialog).getByLabelText('Seats to add');
+
+    await user.type(seatsInput, '1000001');
+    await user.click(within(seatsDialog).getByRole('button', { name: 'Confirm seats' }));
+    expect(eventsApi.addSeatsApi).not.toHaveBeenCalled();
+    expect(within(seatsDialog).getByText(/1,000,000/)).toBeInTheDocument();
+
+    await user.clear(seatsInput);
+    await user.type(seatsInput, '500');
+    await user.click(within(seatsDialog).getByRole('button', { name: 'Confirm seats' }));
+    expect(await within(seatsDialog).findByRole('alert')).toHaveTextContent(
+      /exceed maximum capacity/i,
+    );
+  });
 });

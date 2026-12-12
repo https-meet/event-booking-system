@@ -120,5 +120,39 @@ describe('eventForm helpers', () => {
       expect(result.payload).not.toHaveProperty('totalSeats');
       expect(result.payload).not.toHaveProperty('seatsAvailable');
     });
+
+    it('rejects price above MAX_PRICE_MINOR on create/edit and totalSeats above MAX_SEATS on create', () => {
+      const invalidCreate = buildCreateEventPayload(
+        {
+          code: 'LIM-1',
+          name: 'Big Event',
+          venue: 'Arena',
+          category: 'CONCERT',
+          startsAtLocal: '2026-12-25T19:00',
+          priceRupees: '1000000.01',
+          totalSeats: '1000001',
+        },
+        fixedNow,
+      );
+
+      expect(invalidCreate.payload).toBeUndefined();
+      expect(invalidCreate.errors.priceRupees).toMatch(/10,00,000/);
+      expect(invalidCreate.errors.totalSeats).toMatch(/1,000,000/);
+
+      const invalidEdit = buildUpdateEventPayload(
+        {
+          code: 'LIM-1',
+          name: 'Big Event',
+          venue: 'Arena',
+          category: 'CONCERT',
+          startsAtLocal: '2026-12-25T19:00',
+          priceRupees: '1000001',
+          totalSeats: '100',
+        },
+        fixedNow,
+      );
+      expect(invalidEdit.payload).toBeUndefined();
+      expect(invalidEdit.errors.priceRupees).toMatch(/10,00,000/);
+    });
   });
 });

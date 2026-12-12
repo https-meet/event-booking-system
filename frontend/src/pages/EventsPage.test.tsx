@@ -233,4 +233,37 @@ describe('EventsPage dashboard, filters, and booking flow', () => {
     expect(screen.queryByText(/please check your filters/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/start date format rejected by server/i)).not.toBeInTheDocument();
   });
+
+  it('rejects filter price above MAX_PRICE_MINOR inline without API call and displays API 400 limit errors inline', async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.fetchUpcomingEventsApi).mockResolvedValue({ events: [sampleEvent] });
+    vi.mocked(eventsApi.searchEventsApi).mockRejectedValueOnce(
+      new ApiError('Validation failed', 400, 'VALIDATION_ERROR', [
+        { field: 'maxPrice', message: 'Price filter must be at most 100000000 minor units' },
+      ]),
+    );
+
+    renderEventsPage();
+    expect(await screen.findByText('Arijit Live')).toBeInTheDocument();
+
+    const maxInput = screen.getByLabelText(/max price/i);
+    await user.type(maxInput, '1000001');
+
+    await waitFor(
+      () => {
+        expect(maxInput).toHaveAttribute('aria-invalid', 'true');
+      },
+      { timeout: 1500 },
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent(/10,00,000/);
+    expect(eventsApi.searchEventsApi).not.toHaveBeenCalled();
+
+    // Even if a valid client value somehow hits an API 400 limit response, inline banner handles it
+    await user.clear(maxInput);
+    await user.type(maxInput, '5000');
+
+    expect(await screen.findByText(/please check your filters/i)).toBeInTheDocument();
+    expect(screen.getByText(/at most 100000000 minor units/i)).toBeInTheDocument();
+    expect(screen.getByText('Arijit Live')).toBeInTheDocument();
+  });
 });
