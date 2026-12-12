@@ -1,7 +1,9 @@
+import { ConflictError, ValidationError } from '../../shared/errors/AppError';
 import { Clock } from '../../shared/services/Clock';
 import { EventRepository } from './event.repository';
 import {
   EventCategory,
+  EventRecord,
   EventSearchFilters,
   PublicEvent,
 } from './event.types';
@@ -37,6 +39,24 @@ const EMPTY_PUBLIC_EVENT: PublicEvent = {
   seatsAvailable: 0,
 };
 
+function toPublicEvent(event: EventRecord): PublicEvent {
+  return {
+    id: event.id,
+    code: event.code,
+    name: event.name,
+    venue: event.venue,
+    category: event.category,
+    startsAt: event.startsAt,
+    priceMinor: event.priceMinor,
+    totalSeats: event.totalSeats,
+    seatsAvailable: event.seatsAvailable,
+  };
+}
+
+function normalizeEventCode(code: string): string {
+  return code.trim().toUpperCase();
+}
+
 /**
  * Enforces business rules for creating, searching, updating, deleting, and adding seats to events.
  */
@@ -46,10 +66,36 @@ export class EventService {
     private readonly clock: Clock,
   ) {}
 
-  async createEvent(_input: CreateEventServiceInput): Promise<PublicEvent> {
-    void this.eventRepo;
-    void this.clock;
-    return EMPTY_PUBLIC_EVENT;
+  /**
+   * Creates a new upcoming event after normalizing its code and checking uniqueness.
+   * @throws ValidationError if startsAt is not in the future.
+   * @throws ConflictError if another event already uses the normalized code (BR-01).
+   */
+  async createEvent(input: CreateEventServiceInput): Promise<PublicEvent> {
+    if (input.startsAt.getTime() <= this.clock.now().getTime()) {
+      throw new ValidationError('Event start time must be in the future.', [
+        { field: 'startsAt', message: 'Event start time must be in the future' },
+      ]);
+    }
+
+    const code = normalizeEventCode(input.code);
+    const existing = await this.eventRepo.findByCode(code);
+    if (existing) {
+      throw new ConflictError('Event code already exists.', 'EVENT_CODE_ALREADY_EXISTS');
+    }
+
+    const created = await this.eventRepo.create({
+      code,
+      name: input.name.trim(),
+      venue: input.venue.trim(),
+      category: input.category,
+      startsAt: input.startsAt,
+      priceMinor: input.priceMinor,
+      totalSeats: input.totalSeats,
+      seatsAvailable: input.totalSeats,
+    });
+
+    return toPublicEvent(created);
   }
 
   async listUpcoming(): Promise<PublicEvent[]> {
