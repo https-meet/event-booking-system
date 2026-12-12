@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_PRICE_MINOR } from '../../shared/limits';
 import { EventCategory } from './event.types';
 
 const VALID_CATEGORIES: readonly EventCategory[] = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE'];
@@ -76,7 +77,10 @@ const queryPriceSchema = z
   .refine((value) => NON_NEGATIVE_INT_REGEX.test(value), {
     message: 'Price filter must be a non-negative integer in minor units',
   })
-  .transform((value) => Number(value));
+  .transform((value) => Number(value))
+  .refine((value) => Number.isSafeInteger(value) && value <= MAX_PRICE_MINOR, {
+    message: `Price filter must be at most ${MAX_PRICE_MINOR} minor units`,
+  });
 
 export const createEventSchema = z
   .object({
