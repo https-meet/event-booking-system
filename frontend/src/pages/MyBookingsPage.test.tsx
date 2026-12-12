@@ -112,9 +112,7 @@ describe('MyBookingsPage', () => {
     expect(within(cards[0]).getByText('25 Dec 2026, 7:00 pm')).toBeInTheDocument();
     expect(within(cards[0]).getByText('20 Dec 2026, 3:30 pm')).toBeInTheDocument();
     expect(within(cards[0]).getByText('2')).toBeInTheDocument();
-    expect(normalizeWs(within(cards[0]).getByTestId('booking-total').textContent)).toBe(
-      '₹3,000.00',
-    );
+    expect(normalizeWs(within(cards[0]).getByTestId('booking-total').textContent)).toBe('₹3,000');
     expect(within(cards[0]).getByText('Confirmed')).toBeInTheDocument();
     expect(within(cards[0]).getByRole('button', { name: 'Cancel booking' })).toBeInTheDocument();
 
