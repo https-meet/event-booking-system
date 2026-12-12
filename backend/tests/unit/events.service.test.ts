@@ -225,4 +225,32 @@ describe('EventService', () => {
       await expect(service.deleteEvent('missing-id')).rejects.toThrow(NotFoundError);
     });
   });
+
+  describe('addSeats', () => {
+    it('increases totalSeats and seatsAvailable together on an upcoming event', async () => {
+      const event = anEvent({ totalSeats: 100, seatsAvailable: 40 });
+      eventRepo.seedEvent(event);
+
+      const updated = await service.addSeats(event.id, 30);
+
+      expect(updated.totalSeats).toBe(130);
+      expect(updated.seatsAvailable).toBe(70);
+    });
+
+    it('rejects non-positive/non-integer seats (400), unknown id (404), and started events (409)', async () => {
+      const upcoming = anEvent({ startsAt: new Date('2026-12-25T10:00:00.000Z') });
+      const started = anEvent({ code: 'OLD-2', startsAt: fixedNow });
+      eventRepo.seedEvent(upcoming);
+      eventRepo.seedEvent(started);
+
+      await expect(service.addSeats(upcoming.id, 0)).rejects.toThrow(ValidationError);
+      await expect(service.addSeats(upcoming.id, -5)).rejects.toThrow(ValidationError);
+      await expect(service.addSeats(upcoming.id, 1.5)).rejects.toThrow(ValidationError);
+      await expect(service.addSeats('missing-id', 10)).rejects.toThrow(NotFoundError);
+      await expect(service.addSeats(started.id, 10)).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'EVENT_ALREADY_STARTED',
+      });
+    });
+  });
 });
