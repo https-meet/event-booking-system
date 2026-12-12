@@ -1,11 +1,12 @@
 import cors from 'cors';
-import express, { Express, NextFunction, Request, Response } from 'express';
+import express, { Express, NextFunction, Request, Response, Router } from 'express';
 import helmet from 'helmet';
 import { NotFoundError } from './shared/errors/AppError';
 import { errorHandler } from './shared/middleware/errorHandler';
 
 export interface AppOptions {
   corsOrigin?: string;
+  authRouter?: Router;
 }
 
 /**
@@ -21,6 +22,10 @@ export function createApp(options: AppOptions = {}): Express {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.status(200).json({ status: 'ok' });
   });
+
+  if (options.authRouter) {
+    app.use('/api/auth', options.authRouter);
+  }
 
   app.use((_req: Request, _res: Response, next: NextFunction) => {
     next(new NotFoundError('Route not found.'));

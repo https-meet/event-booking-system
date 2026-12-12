@@ -18,6 +18,7 @@
     "test:report": "node scripts/run-test-report.js",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
     "db:test:migrate": "node scripts/migrate-test-db.js",
     "postinstall": "prisma generate"
   },

@@ -12,11 +12,11 @@
 - [x] Prisma schema + first migration; test DB migrate + truncate helper
 - [x] TDD: `GET /api/health`; error classes + error handler (incl. malformed JSON 400 + unknown route 404); env validation
 - [x] `chore`/`build` commits for tooling; tests via TDD
-- [ ] Checkpoint
+- [x] Checkpoint approved
 
 ## Phase 2 — Auth — E-01, E-02, B-03/04/05
-- [ ] Register, login, hasher, token service, `authenticate`, `requireRole`, admin seed script
-- [ ] Walkthrough 01, interview notes
+- [x] Register, login, hasher, token service, `authenticate`, `requireRole`, admin seed script
+- [x] Walkthrough 01, interview notes
 - [ ] Checkpoint
 
 ## Phase 3 — Events — E-03…E-07, E-09, BR-01
