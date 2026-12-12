@@ -18,13 +18,15 @@ describe('Bookings routes (/api/events/:id/book, /api/bookings)', () => {
     return { user, token };
   }
 
-  async function seedEvent(overrides: Partial<{
-    code: string;
-    startsAt: Date;
-    priceMinor: number;
-    totalSeats: number;
-    seatsAvailable: number;
-  }> = {}) {
+  async function seedEvent(
+    overrides: Partial<{
+      code: string;
+      startsAt: Date;
+      priceMinor: number;
+      totalSeats: number;
+      seatsAvailable: number;
+    }> = {},
+  ) {
     return prisma.event.create({
       data: {
         code: overrides.code ?? 'BOOK-001',

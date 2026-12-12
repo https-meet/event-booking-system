@@ -53,9 +53,7 @@ export interface CreateBookingTransactionInput {
 }
 
 export type CreateBookingOutcome =
-  | { status: 'CREATED'; booking: BookingRecord }
-  | { status: 'INSUFFICIENT_SEATS' };
+  { status: 'CREATED'; booking: BookingRecord } | { status: 'INSUFFICIENT_SEATS' };
 
 export type CancelBookingOutcome =
-  | { status: 'CANCELLED'; booking: BookingRecord }
-  | { status: 'ALREADY_CANCELLED' };
+  { status: 'CANCELLED'; booking: BookingRecord } | { status: 'ALREADY_CANCELLED' };
