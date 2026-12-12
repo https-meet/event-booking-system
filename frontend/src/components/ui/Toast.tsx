@@ -6,13 +6,7 @@ export interface ToastMessage {
   message: string;
 }
 
-export function Toast({
-  toast,
-  onDismiss,
-}: {
-  toast: ToastMessage | null;
-  onDismiss: () => void;
-}) {
+export function Toast({ toast, onDismiss }: { toast: ToastMessage | null; onDismiss: () => void }) {
   if (!toast) return null;
 
   const isSuccess = toast.type === 'success';

@@ -55,7 +55,11 @@ async function parseErrorResponse(response: Response): Promise<ApiError> {
     // Non-JSON error bodies fall through to the generic message below.
   }
 
-  return new ApiError(`Request failed with status ${response.status}.`, response.status, 'API_ERROR');
+  return new ApiError(
+    `Request failed with status ${response.status}.`,
+    response.status,
+    'API_ERROR',
+  );
 }
 
 /**

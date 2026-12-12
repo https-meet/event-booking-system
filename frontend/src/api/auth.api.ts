@@ -1,4 +1,9 @@
-import { AuthLoginResponse, AuthRegisterResponse, LoginRequest, RegisterRequest } from '../types/user';
+import {
+  AuthLoginResponse,
+  AuthRegisterResponse,
+  LoginRequest,
+  RegisterRequest,
+} from '../types/user';
 import { apiRequest } from './client';
 
 export function loginApi(payload: LoginRequest): Promise<AuthLoginResponse> {

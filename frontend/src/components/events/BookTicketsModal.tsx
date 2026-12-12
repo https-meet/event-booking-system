@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { bookTicketsApi } from '../../api/bookings.api';
 import { ApiError } from '../../api/client';
@@ -9,6 +9,10 @@ import { formatPrice } from '../../utils/formatPrice';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 
+/**
+ * Keying the inner form by event.id resets ticket quantity cleanly whenever a
+ * different event is selected without resetting state inside a useEffect.
+ */
 export function BookTicketsModal({
   event,
   onClose,
@@ -18,16 +22,25 @@ export function BookTicketsModal({
   onClose: () => void;
   onBooked: (booking: Booking) => void;
 }) {
+  if (!event) return null;
+
+  return (
+    <BookTicketsModalForm key={event.id} event={event} onClose={onClose} onBooked={onBooked} />
+  );
+}
+
+function BookTicketsModalForm({
+  event,
+  onClose,
+  onBooked,
+}: {
+  event: EventItem;
+  onClose: () => void;
+  onBooked: (booking: Booking) => void;
+}) {
   const [tickets, setTickets] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  useEffect(() => {
-    setTickets(1);
-    setError(null);
-  }, [event?.id]);
-
-  if (!event) return null;
 
   const maxSeats = Math.max(1, event.seatsAvailable);
 
@@ -38,7 +51,6 @@ export function BookTicketsModal({
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!event) return;
     setError(null);
     setSubmitting(true);
 
@@ -53,7 +65,7 @@ export function BookTicketsModal({
   }
 
   return (
-    <Modal open={Boolean(event)} title={`Book tickets — ${event.name}`} onClose={onClose}>
+    <Modal open title={`Book tickets — ${event.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-5">
         <div className="rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700">
           <p className="font-semibold text-slate-900">{event.venue}</p>
@@ -64,7 +76,10 @@ export function BookTicketsModal({
         </div>
 
         <div>
-          <label htmlFor="ticket-quantity" className="mb-2 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="ticket-quantity"
+            className="mb-2 block text-sm font-medium text-slate-700"
+          >
             Number of tickets
           </label>
           <div className="flex items-center gap-3">

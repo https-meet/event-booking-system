@@ -58,7 +58,10 @@ function readStoredAuthState(): StoredAuthState {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [authState, setAuthState] = useState<StoredAuthState>(readStoredAuthState);
   const tokenRef = useRef<string | null>(authState.token);
-  tokenRef.current = authState.token;
+
+  useEffect(() => {
+    tokenRef.current = authState.token;
+  }, [authState.token]);
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_STORAGE_KEY);

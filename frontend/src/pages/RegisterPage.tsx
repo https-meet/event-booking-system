@@ -61,7 +61,9 @@ export function RegisterPage() {
             <Ticket className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Create your account</h1>
-          <p className="mt-1 text-sm text-slate-600">Join EventPass to reserve tickets in seconds.</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Join EventPass to reserve tickets in seconds.
+          </p>
         </div>
 
         {apiError && (

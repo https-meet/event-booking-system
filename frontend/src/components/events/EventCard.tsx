@@ -3,7 +3,8 @@ import { EventItem } from '../../types/event';
 import { getEventBookingStatus } from '../../utils/eventStatus';
 import { formatDateTime } from '../../utils/formatDateTime';
 import { formatPrice } from '../../utils/formatPrice';
-import { Badge, getCategoryTone } from '../ui/Badge';
+import { Badge } from '../ui/Badge';
+import { getCategoryTone } from '../ui/badgeTones';
 import { Button } from '../ui/Button';
 
 export function EventCard({
@@ -14,7 +15,8 @@ export function EventCard({
   onBook: (event: EventItem) => void;
 }) {
   const status = getEventBookingStatus(event);
-  const ratio = event.totalSeats > 0 ? Math.min(100, (event.seatsAvailable / event.totalSeats) * 100) : 0;
+  const ratio =
+    event.totalSeats > 0 ? Math.min(100, (event.seatsAvailable / event.totalSeats) * 100) : 0;
 
   return (
     <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md">

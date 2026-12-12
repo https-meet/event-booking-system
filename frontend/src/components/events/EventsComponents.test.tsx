@@ -48,7 +48,9 @@ describe('EventCard', () => {
 
   it('disables Book button with Sold out or Started label when unavailable', () => {
     const onBook = vi.fn();
-    const { rerender } = render(<EventCard event={makeEvent({ seatsAvailable: 0 })} onBook={onBook} />);
+    const { rerender } = render(
+      <EventCard event={makeEvent({ seatsAvailable: 0 })} onBook={onBook} />,
+    );
 
     expect(screen.getByRole('button', { name: 'Sold out' })).toBeDisabled();
 

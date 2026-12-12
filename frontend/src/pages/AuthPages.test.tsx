@@ -27,7 +27,9 @@ describe('LoginPage and RegisterPage', () => {
 
     render(
       <AuthProvider>
-        <MemoryRouter initialEntries={[{ pathname: '/login', state: { from: { pathname: '/bookings' } } }]}>
+        <MemoryRouter
+          initialEntries={[{ pathname: '/login', state: { from: { pathname: '/bookings' } } }]}
+        >
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/bookings" element={<div>Bookings Destination</div>} />
@@ -57,7 +59,9 @@ describe('LoginPage and RegisterPage', () => {
   it('RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success', async () => {
     const user = userEvent.setup();
     vi.mocked(authApi.registerApi)
-      .mockRejectedValueOnce(new ApiError('Email is already registered.', 409, 'EMAIL_ALREADY_REGISTERED'))
+      .mockRejectedValueOnce(
+        new ApiError('Email is already registered.', 409, 'EMAIL_ALREADY_REGISTERED'),
+      )
       .mockResolvedValueOnce({
         user: { id: 'u2', name: 'Meet', email: 'new@example.com', role: 'USER' },
       });

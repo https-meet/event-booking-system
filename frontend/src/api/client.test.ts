@@ -75,7 +75,7 @@ describe('apiRequest client', () => {
   it('returns undefined for 204 No Content responses', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
 
-    const result = await apiRequest<void>('/api/events/1', { method: 'DELETE' });
+    const result = await apiRequest('/api/events/1', { method: 'DELETE' });
     expect(result).toBeUndefined();
   });
 });

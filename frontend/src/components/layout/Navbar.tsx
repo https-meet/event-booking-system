@@ -51,7 +51,11 @@ export function Navbar() {
               <span className="ml-3 border-l border-indigo-800 pl-3 text-xs text-indigo-200">
                 {user?.name} ({user?.role})
               </span>
-              <Button variant="secondary" className="ml-2 px-3 py-1.5 text-xs" onClick={handleLogout}>
+              <Button
+                variant="secondary"
+                className="ml-2 px-3 py-1.5 text-xs"
+                onClick={handleLogout}
+              >
                 Logout
               </Button>
             </>
@@ -86,11 +90,7 @@ export function Navbar() {
                 <NavLink to="/" end className={navLinkClass} onClick={() => setMenuOpen(false)}>
                   Events
                 </NavLink>
-                <NavLink
-                  to="/bookings"
-                  className={navLinkClass}
-                  onClick={() => setMenuOpen(false)}
-                >
+                <NavLink to="/bookings" className={navLinkClass} onClick={() => setMenuOpen(false)}>
                   My Bookings
                 </NavLink>
                 {isAdmin && (
@@ -110,11 +110,7 @@ export function Navbar() {
                 <NavLink to="/login" className={navLinkClass} onClick={() => setMenuOpen(false)}>
                   Login
                 </NavLink>
-                <NavLink
-                  to="/register"
-                  className={navLinkClass}
-                  onClick={() => setMenuOpen(false)}
-                >
+                <NavLink to="/register" className={navLinkClass} onClick={() => setMenuOpen(false)}>
                   Register
                 </NavLink>
               </>

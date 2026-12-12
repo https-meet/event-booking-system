@@ -34,35 +34,23 @@ describe('getEventBookingStatus', () => {
 
   it('returns Sold out disabled when seatsAvailable is 0', () => {
     expect(
-      getEventBookingStatus(
-        { seatsAvailable: 0, startsAt: '2026-12-25T10:00:00.000Z' },
-        now,
-      ),
+      getEventBookingStatus({ seatsAvailable: 0, startsAt: '2026-12-25T10:00:00.000Z' }, now),
     ).toEqual({ disabled: true, label: 'Sold out', reason: 'SOLD_OUT' });
   });
 
   it('returns Started disabled when startsAt is in the past or equal to now', () => {
     expect(
-      getEventBookingStatus(
-        { seatsAvailable: 10, startsAt: '2026-12-20T09:59:59.000Z' },
-        now,
-      ),
+      getEventBookingStatus({ seatsAvailable: 10, startsAt: '2026-12-20T09:59:59.000Z' }, now),
     ).toEqual({ disabled: true, label: 'Started', reason: 'STARTED' });
 
     expect(
-      getEventBookingStatus(
-        { seatsAvailable: 10, startsAt: '2026-12-20T10:00:00.000Z' },
-        now,
-      ),
+      getEventBookingStatus({ seatsAvailable: 10, startsAt: '2026-12-20T10:00:00.000Z' }, now),
     ).toEqual({ disabled: true, label: 'Started', reason: 'STARTED' });
   });
 
   it('returns Book enabled when seats remain and startsAt is in the future', () => {
     expect(
-      getEventBookingStatus(
-        { seatsAvailable: 5, startsAt: '2026-12-20T10:00:01.000Z' },
-        now,
-      ),
+      getEventBookingStatus({ seatsAvailable: 5, startsAt: '2026-12-20T10:00:01.000Z' }, now),
     ).toEqual({ disabled: false, label: 'Book', reason: 'AVAILABLE' });
   });
 });
