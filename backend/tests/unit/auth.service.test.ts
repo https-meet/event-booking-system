@@ -1,5 +1,5 @@
 import { AuthService } from '../../src/modules/auth/auth.service';
-import { ConflictError } from '../../src/shared/errors/AppError';
+import { ConflictError, UnauthorizedError } from '../../src/shared/errors/AppError';
 import { FakePasswordHasher } from '../fakes/FakePasswordHasher';
 import { FakeTokenService } from '../fakes/FakeTokenService';
 import { FakeUserRepository } from '../fakes/FakeUserRepository';
@@ -56,6 +56,63 @@ describe('AuthService', () => {
       await expect(promise).rejects.toMatchObject({
         statusCode: 409,
         code: 'EMAIL_ALREADY_REGISTERED',
+      });
+    });
+  });
+
+  describe('login', () => {
+    it('returns a signed token and PublicUser for valid credentials', async () => {
+      const registered = await authService.register({
+        name: 'Meet',
+        email: 'meet@example.com',
+        password: 'Password123',
+      });
+
+      const result = await authService.login({
+        email: ' MEET@example.com ',
+        password: 'Password123',
+      });
+
+      expect(result.user).toEqual(registered);
+      expect((result.user as unknown as Record<string, unknown>).passwordHash).toBeUndefined();
+      expect(tokenService.verify(result.token)).toEqual({
+        sub: registered.id,
+        role: 'USER',
+      });
+    });
+
+    it('rejects unknown email and wrong password with the same 401 INVALID_CREDENTIALS message', async () => {
+      await authService.register({
+        name: 'Meet',
+        email: 'meet@example.com',
+        password: 'Password123',
+      });
+
+      let unknownError: unknown;
+      let wrongPwError: unknown;
+
+      try {
+        await authService.login({ email: 'nobody@example.com', password: 'Password123' });
+      } catch (err) {
+        unknownError = err;
+      }
+
+      try {
+        await authService.login({ email: 'meet@example.com', password: 'WrongPassword' });
+      } catch (err) {
+        wrongPwError = err;
+      }
+
+      expect(unknownError).toBeInstanceOf(UnauthorizedError);
+      expect(wrongPwError).toBeInstanceOf(UnauthorizedError);
+      expect(unknownError).toMatchObject({
+        statusCode: 401,
+        code: 'INVALID_CREDENTIALS',
+      });
+      expect(wrongPwError).toMatchObject({
+        statusCode: 401,
+        code: 'INVALID_CREDENTIALS',
+        message: (unknownError as UnauthorizedError).message,
       });
     });
   });
