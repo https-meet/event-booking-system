@@ -1707,3 +1707,521 @@ Read these first to prepare for interview questions:
 > **Reminder:** Export/save this chat session into `prompts/` now.
 
 Wait for your confirmation (`merge` / Phase 7 go) before continuing.
+
+Frontend core is merged into main. Start Phase 7 on a new branch
+feature/frontend-bookings-admin. Requirements: F-06, F-07 and the remaining
+F-08 states for these pages.
+
+Same rules as before (TDD stub / RED / GREEN / REFACTOR for logic-bearing
+code, Conventional Commits, Antigravity trailer with two blank lines via
+--cleanup=verbatim, small commits, mock the api/ modules in component
+tests, TZ=Asia/Kolkata, no new libraries without asking). Print command
+output in full, with no "..." elisions, and run the backend and frontend
+test suites one after the other, not in parallel.
+
+Scope:
+1. ConfirmDialog primitive (accessible, in-page, keyboard closable).
+2. My Bookings page (/bookings): newest first (API order), event name,
+   venue, event date/time (local), tickets, total (INR from paise),
+   booked-at, status badge (Confirmed / Cancelled). The Cancel button
+   appears ONLY when the API says cancellable === true. Click ->
+   ConfirmDialog -> cancel API -> toast -> refresh list. Show API errors in
+   the dialog (e.g. the event started meanwhile). Loading skeleton, empty
+   state with a link to the events page, error state with retry.
+3. Admin page (/admin, AdminRoute): table of upcoming events (code, name,
+   date, price, seats available/total) that scrolls horizontally on small
+   screens, with Add event, Edit, Delete (ConfirmDialog; show the 409
+   EVENT_HAS_ACTIVE_BOOKINGS message), and Add seats (modal with a positive
+   integer). EventForm: client validation (required, price >= 0 entered in
+   rupees and converted to paise, seats >= 1, future date from a
+   datetime-local input converted to ISO, category select) and server
+   errors shown on the form (e.g. duplicate event code 409, 400 field
+   errors). On success: close, toast, refresh.
+4. Navbar: My Bookings link for logged-in users; Admin link only for
+   admins.
+5. Tests first for: cancel button visibility rule, cancel flow incl. error,
+   admin form validation and server-error display, delete 409 message,
+   add-seats validation, navbar admin link visibility, AdminRoute for a
+   non-admin.
+
+Note in INTERVIEW-NOTES.md the known limitation that the admin table only
+lists upcoming events (the API has no "all events" endpoint) and what I
+would add next.
+
+Run frontend test, typecheck, lint, build and the test report command
+(update docs/test-report/frontend-test-report.txt). Write
+docs/walkthrough/05-bookings-admin.md with a "Try it yourself" task and
+update INTERVIEW-NOTES.md, PROGRESS.md and AI-USAGE-LOG.md.
+
+Show a SHORT plan (max 12 lines) and wait for my "go". Then run without
+stopping and give me the checkpoint summary with real output.
+
+Ran check current git branch and status
+Analyzed bookings.api.ts:L1-9
+Analyzed events.api.ts:L1-20
+Analyzed Navbar.tsx:L1-120
+Analyzed booking.ts:L1-36
+Analyzed event.ts:L1-31
+
+Phase 7 Plan (`feature/frontend-bookings-admin` — `F-06`, `F-07`, `F-08`):
+1. Branch `feature/frontend-bookings-admin` from `main` and extend `types/` + `bookings.api.ts` (`getMyBookings`, `cancelBooking`) and `events.api.ts` (`create`, `update`, `delete`, `addSeats`).
+2. Add `Navbar.test.tsx` (My Bookings & Admin link visibility) and verify `AdminRoute` non-admin handling in `RouteGuards.test.tsx`.
+3. TDD `ConfirmDialog` (`src/components/ui/ConfirmDialog.tsx`): accessible in-page modal, `Escape` close, loading lock, inline API error banner.
+4. TDD `useMyBookings` + `MyBookingsPage` (`/bookings`): newest-first bookings, local dates, INR total, `Confirmed`/`Cancelled` badge, `Cancel` button strictly when `cancellable === true`, cancel confirm + error flow, skeleton/empty-link/retry states.
+5. TDD `eventForm` helper + `EventFormModal`: create/edit validation (`price >= 0` rupees -> paise, `seats >= 1`, future `datetime-local` -> ISO, category) and server `409`/`400` errors.
+6. TDD `AddSeatsModal` (integer `>= 1` validation) + `AdminPage` (`/admin`): horizontal-scroll upcoming-events table, Add/Edit/Delete (`ConfirmDialog` with `409 EVENT_HAS_ACTIVE_BOOKINGS` message)/Add seats, toasts, loading/empty/error states.
+7. Run frontend `typecheck`, `lint`, `prettier --check .`, `build`, `test`, `test:report` (`docs/test-report/frontend-test-report.txt`), and sequential backend `npm test` (full unelided output).
+8. Write `docs/walkthrough/05-bookings-admin.md` (with "Try it yourself") and update `INTERVIEW-NOTES.md` (upcoming-only admin table limitation), `PROGRESS.md`, and `AI-USAGE-LOG.md`.
+
+Say **go** (with any changes) and I will execute Phase 7 up to the checkpoint.
+
+go, with these amendments:
+
+1. EventForm in edit mode must NOT send totalSeats/seatsAvailable (backend
+   rejects them with 400). Show seats read-only in edit mode. Only the
+   create form sends totalSeats. Test that the update request body has no
+   seat fields.
+2. Convert rupees to paise without floating-point errors: tests for
+   19.99 -> 1999, 0 -> 0, negative rejected, more than 2 decimals rejected.
+3. Prefill datetime-local from the event's startsAt in LOCAL time
+   (YYYY-MM-DDTHH:mm) and convert back to a UTC ISO string on submit. Add a
+   round-trip test with TZ=Asia/Kolkata.
+4. Extra error-path tests: add-seats on a started event shows the 409
+   message in the modal; edit with a duplicate code shows the 409 on the
+   form; cancel with 409 EVENT_ALREADY_STARTED shows inside the dialog.
+
+Print command output in full with no "..." elisions, run backend and
+frontend suites one after the other, and give me the checkpoint summary.
+
+Ran create feature/frontend-bookings-admin branch · Exited with code 1
+Analyzed RouteGuards.test.tsx:L1-73
+Analyzed Modal.tsx:L1-56
+Analyzed Toast.tsx:L1-39
+Analyzed vitest.config.ts:L1-21
+Ran create feature/frontend-bookings-admin branch
+Analyzed Button.tsx:L1-42
+Analyzed EmptyState.tsx:L1-23
+Analyzed client.ts:L1-60
+Analyzed Input.tsx:L1-34
+Analyzed Select.tsx:L1-35
+Analyzed events.schemas.ts:L1-60
+Analyzed events.schemas.ts:L61-120
+Edited event.ts
+Edited bookings.api.ts
+Edited events.api.ts
+Ran commit API helper extensions · Exited with code 128
+Ran commit API helper extensions
+Created Navbar.test.tsx
+Ran run Navbar and RouteGuards tests
+
+Created `Navbar.test.tsx` to verify navigation link visibility and running it with `RouteGuards.test.tsx`.
+
+Ran commit Navbar characterization tests · Exited with code 128
+Ran commit Navbar characterization tests
+Created ConfirmDialog.tsx
+Ran commit ConfirmDialog stub · Exited with code 128
+Created ConfirmDialog.test.tsx
+Ran commit ConfirmDialog stub
+Ran run ConfirmDialog RED tests · Exited with code 1
+Ran commit ConfirmDialog RED tests · Exited with code 128
+Ran commit ConfirmDialog RED tests
+Edited Button.tsx
+Edited ConfirmDialog.tsx
+Ran run frontend suite for ConfirmDialog GREEN
+
+Implemented `ConfirmDialog` and the `'danger'` variant on `Button`; running the full frontend test suite to verify GREEN.
+
+Ran commit ConfirmDialog GREEN implementation · Exited with code 128
+Analyzed MyBookingsPage.tsx:L1-14
+Analyzed EventsPage.tsx:L1-99
+Ran commit ConfirmDialog GREEN implementation
+Analyzed EventGrid.tsx:L1-60
+Created useMyBookings.ts
+Created MyBookingsPage.test.tsx
+Ran commit useMyBookings hook stub · Exited with code 128
+Ran run MyBookingsPage RED tests · Exited with code 1
+Ran commit useMyBookings hook stub
+Ran commit MyBookingsPage RED tests · Exited with code 128
+Ran commit MyBookingsPage RED tests
+Edited useMyBookings.ts
+Edited MyBookingsPage.tsx
+Ran run frontend suite for MyBookingsPage GREEN · Exited with code 1
+
+Implemented `useMyBookings` and `MyBookingsPage` (`/bookings`); waiting for the frontend test suite to finish.
+
+Analyzed formatPrice.ts:L1-12
+Edited MyBookingsPage.test.tsx
+Ran re-run frontend tests for MyBookingsPage GREEN
+
+Fixed the `formatPrice` INR assertion in `MyBookingsPage.test.tsx` (`₹3,000` for whole rupees without `.00` paise) and re-running the frontend test suite.
+
+Ran commit MyBookingsPage GREEN implementation · Exited with code 128
+Ran commit MyBookingsPage GREEN implementation
+Created eventForm.ts
+Created eventForm.test.ts
+Ran commit eventForm helper stub · Exited with code 128
+Ran commit eventForm helper stub
+Ran run eventForm RED tests · Exited with code 1
+
+Committed the `eventForm` stub and running `eventForm.test.ts` to verify the failing RED assertions.
+
+Ran commit eventForm RED tests · Exited with code 128
+Ran commit eventForm RED tests
+Edited eventForm.ts
+Ran run frontend suite for eventForm GREEN
+
+Implemented `eventForm` money, local datetime-local, and validation helpers; running the frontend test suite to verify GREEN.
+
+Ran commit eventForm GREEN implementation · Exited with code 128
+Created EventFormModal.tsx
+Created AddSeatsModal.tsx
+Ran commit eventForm GREEN implementation
+Ran commit admin modal stubs · Exited with code 128
+Ran commit admin modal stubs
+Created AdminPage.test.tsx
+Ran run AdminPage RED tests · Exited with code 1
+
+Created `AdminPage.test.tsx` covering table rendering, Add/Edit validation, edit seat omission, Add Seats 409, and Delete 409 flows; running Vitest to confirm RED failures.
+
+Ran commit AdminPage RED tests · Exited with code 128
+Ran commit AdminPage RED tests
+Edited EventFormModal.tsx
+Edited AddSeatsModal.tsx
+Edited AdminPage.tsx
+Ran run frontend suite for AdminPage GREEN · Exited with code 1
+
+Implemented `EventFormModal`, `AddSeatsModal`, and `AdminPage`; running the frontend test suite to verify GREEN.
+
+Edited AdminPage.test.tsx
+Ran re-run frontend suite for AdminPage GREEN
+
+Updated `AdminPage.test.tsx` to check both the field-level alert and form-level `Validation failed.` alert via `getAllByRole('alert')`; re-running the frontend suite.
+
+Ran commit AdminPage GREEN implementation · Exited with code 128
+Analyzed EventGrid.tsx:L55-80
+Ran commit AdminPage GREEN implementation
+Created ErrorState.tsx
+Edited EventGrid.tsx
+Edited EventGrid.tsx
+Edited MyBookingsPage.tsx
+Edited MyBookingsPage.tsx
+Edited AdminPage.tsx
+Edited AdminPage.tsx
+Ran format, typecheck, lint, and test refactor · Exited with code 1
+
+Extracted a shared `ErrorState` panel across `EventGrid`, `MyBookingsPage`, and `AdminPage`; running Prettier, typecheck, ESLint, and Vitest to verify the refactor.
+
+
+Edited events.api.ts
+Ran verify typecheck, lint, format, build, and tests
+
+Fixed the `deleteEventApi` void generic lint error in `events.api.ts` and running typecheck, ESLint, Prettier check, Vite build, and Vitest.
+
+Ran commit ErrorState refactor · Exited with code 128
+Ran commit ErrorState refactor
+Analyzed INTERVIEW-NOTES.md:L60-86
+Analyzed PROGRESS.md:L30-60
+Analyzed AI-USAGE-LOG.md:L35-46
+Ran generate updated frontend test report
+Created 05-bookings-admin.md
+Edited INTERVIEW-NOTES.md
+Edited PROGRESS.md
+Edited AI-USAGE-LOG.md
+Ran check working tree status before doc commit
+Ran commit Phase 7 test report and docs · Exited with code 128
+Ran commit Phase 7 test report and docs
+Ran run backend test suite · Exited with code 1
+
+Committed `docs/test-report/frontend-test-report.txt`, `docs/walkthrough/05-bookings-admin.md`, and updated project docs; running backend tests first (sequentially before frontend verification).
+
+Ran run backend test suite
+
+Retrying the backend test suite outside the sandbox (required for local Postgres access); waiting for it to finish before running frontend verification.
+
+Ran run final frontend typecheck, lint, format, build, and tests
+
+Backend tests passed (`25/25` suites, `105/105` tests). Now running final frontend `typecheck`, `lint`, `prettier --check`, `build`, and `vitest run`.
+
+Ran check git log and clean working tree
+
+Phase 7 (`F-06`, `F-07`, and `F-08` states for `/bookings` and `/admin`) is complete on branch `feature/frontend-bookings-admin` (stop at Phase 7 checkpoint for your review).
+
+### What was built
+1. **API & Navigation checks:** Extended [bookings.api.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/bookings.api.ts) and [events.api.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/events.api.ts) with booking history, cancellation, and admin CRUD/seat endpoints, and added characterization tests in [Navbar.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/Navbar.test.tsx).
+2. **Accessible UI primitives:** Built [ConfirmDialog.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx) (`Escape` close, loading lock, inline `role="alert"` error banner, plus `danger` variant on [Button.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/Button.tsx)) and refactored a shared [ErrorState.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ErrorState.tsx) across `EventGrid`, `MyBookingsPage`, and `AdminPage`.
+3. **My Bookings (`/bookings`):** Implemented [useMyBookings.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/hooks/useMyBookings.ts) and [MyBookingsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx) rendering API-ordered bookings, local timestamps, INR totals, `Confirmed`/`Cancelled` badges, `Cancel booking` strictly when `cancellable === true`, `ConfirmDialog` cancel flow with `409 EVENT_ALREADY_STARTED` error display, skeleton, empty state link to `/`, and error retry.
+4. **Admin helpers & panel (`/admin`):** Built string-based exact integer paise parsing and `Asia/Kolkata` local `datetime-local` round-tripping in [eventForm.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx) (read-only seats and no seat fields sent on `PUT`), [AddSeatsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/AddSeatsModal.tsx), and [AdminPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/AdminPage.tsx) (`overflow-x-auto` table, `409` delete dialog handling, and toast refreshes).
+5. **Reports & Docs:** Updated [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [05-bookings-admin.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (with a **Try it yourself** exercise), and updated [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/AI-USAGE-LOG.md).
+
+**Test assertions adjusted after initial GREEN runs:**
+- [MyBookingsPage.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.test.tsx): updated expected total from `'₹3,000.00'` to `'₹3,000'` because [formatPrice.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/formatPrice.ts) omits `.00` for whole rupees.
+- [AdminPage.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/AdminPage.test.tsx): updated `within(dialog).getByRole('alert')` to `getByText('Validation failed.')` + `getAllByRole('alert').toHaveLength(2)` because both the `Input` field error and the form server banner have `role="alert"`.
+
+---
+
+### Full Command Outputs (run sequentially)
+
+#### 1. Backend (`Set-Location backend; npm test`)
+```text
+> event-ticket-booking-backend@0.1.0 test
+> jest --runInBand
+
+PASS tests/integration/bookings.routes.test.ts
+PASS tests/integration/events.routes.test.ts
+PASS tests/integration/event.repository.test.ts
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/booking.repository.test.ts
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/integration/cors.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/unit/bookings.schemas.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/bookings.service.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/clock.test.ts
+PASS tests/unit/errors.test.ts
+
+Test Suites: 25 passed, 25 total
+Tests:       105 passed, 105 total
+Snapshots:   0 total
+Time:        13.371 s, estimated 35 s
+Ran all test suites.
+```
+
+#### 2. Frontend (`typecheck`, `lint`, `prettier --check .`, `build`, `npm test`)
+```text
+> event-ticket-booking-frontend@0.1.0 typecheck
+> tsc -b --noEmit
+
+
+> event-ticket-booking-frontend@0.1.0 lint
+> eslint .
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> event-ticket-booking-frontend@0.1.0 build
+> tsc -b && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2261 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.47 kB │ gzip:  0.32 kB
+dist/assets/index-BOwxPn3j.css   32.69 kB │ gzip:  6.57 kB
+dist/assets/index-Bf-09jEq.js   311.53 kB │ gzip: 95.74 kB
+
+✓ built in 2.76s
+
+> event-ticket-booking-frontend@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+
+ ✓ src/utils/utils.test.ts (6 tests) 191ms
+ ✓ src/api/client.test.ts (4 tests) 35ms
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 105ms
+ ✓ src/components/layout/Navbar.test.tsx (3 tests) 709ms
+   ✓ Navbar link visibility (3)
+     ✓ shows Login and Register for anonymous visitors and hides My Bookings and Admin 334ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 661ms
+   ✓ AuthContext (2)
+     ✓ persists token and user on login and clears them on logout 543ms
+ ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 627ms
+   ✓ ConfirmDialog (2)
+     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 550ms
+ ✓ src/components/events/EventsComponents.test.tsx (3 tests) 718ms
+   ✓ EventCard (2)
+     ✓ renders details, enabled Book button, and triggers onBook for available future events 392ms
+ ✓ src/pages/MyBookingsPage.test.tsx (5 tests) 884ms
+   ✓ MyBookingsPage (5)
+     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 434ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 1656ms
+   ✓ LoginPage and RegisterPage (2)
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 1040ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 610ms
+ ✓ src/pages/EventsPage.test.tsx (2 tests) 1646ms
+   ✓ EventsPage dashboard, filters, and booking flow (2)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1384ms
+ ✓ src/pages/AdminPage.test.tsx (5 tests) 2403ms
+   ✓ AdminPage and admin modals (5)
+     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 421ms
+     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1126ms
+     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 443ms
+ ✓ src/utils/eventForm.test.ts (6 tests) 17ms
+ ✓ src/utils/filterParams.test.ts (2 tests) 11ms
+
+ Test Files  13 passed (13)
+      Tests  45 passed (45)
+   Start at  17:57:07
+   Duration  22.71s (environment 69%, setup 17%, import 7%, tests 5%, transform 1%, worker 1%)
+
+Environment  jsdom was created 13 times · 130.57s total, 69% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+```
+
+#### 3. Frontend Coverage (`npm run test:report`, saved to `docs/test-report/frontend-test-report.txt`)
+```text
+> event-ticket-booking-frontend@0.1.0 test:report
+> node scripts/run-test-report.js
+
+RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+      Coverage enabled with v8
+
+ ✓ src/api/client.test.ts (4 tests) 146ms
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 84ms
+ ✓ src/utils/utils.test.ts (6 tests) 867ms
+   ✓ formatPrice (2)
+     ✓ formats whole rupee minor units in INR without trailing decimals 767ms
+ ✓ src/components/layout/Navbar.test.tsx (3 tests) 361ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 450ms
+   ✓ AuthContext (2)
+     ✓ persists token and user on login and clears them on logout 388ms
+ ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 629ms
+   ✓ ConfirmDialog (2)
+     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 540ms
+ ✓ src/components/events/EventsComponents.test.tsx (3 tests) 777ms
+   ✓ EventCard (2)
+     ✓ renders details, enabled Book button, and triggers onBook for available future events 475ms
+ ✓ src/pages/MyBookingsPage.test.tsx (5 tests) 924ms
+   ✓ MyBookingsPage (5)
+     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 436ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 1983ms
+   ✓ LoginPage and RegisterPage (2)
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 1204ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 770ms
+ ✓ src/pages/EventsPage.test.tsx (2 tests) 1792ms
+   ✓ EventsPage dashboard, filters, and booking flow (2)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1472ms
+     ✓ shows error state with retry and refreshes events with toast after booking tickets 313ms
+ ✓ src/pages/AdminPage.test.tsx (5 tests) 2750ms
+   ✓ AdminPage and admin modals (5)
+     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 469ms
+     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1294ms
+     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 421ms
+     ✓ validates Add Seats positive integer and shows 409 started-event error inside modal 379ms
+ ✓ src/utils/eventForm.test.ts (6 tests) 11ms
+ ✓ src/utils/filterParams.test.ts (2 tests) 8ms
+
+ Test Files  13 passed (13)
+      Tests  45 passed (45)
+   Start at  17:54:12
+   Duration  17.97s (environment 60%, setup 18%, import 9%, tests 7%, transform 4%, worker 1%)
+
+Environment  jsdom was created 13 times · 90.17s total, 60% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   86.22 |    81.32 |   76.96 |   87.82 |                   
+ src               |       0 |      100 |       0 |       0 |                   
+  App.tsx          |       0 |      100 |       0 |       0 | 5                 
+  routes.tsx       |       0 |      100 |       0 |       0 | 13                
+ src/api           |   47.45 |    48.71 |   27.77 |   53.84 |                   
+  auth.api.ts      |       0 |      100 |       0 |       0 | 10-18             
+  bookings.api.ts  |       0 |      100 |       0 |       0 | 5-16              
+  client.ts        |    87.5 |     82.6 |   71.42 |    87.5 | 27-28,58,72       
+  events.api.ts    |       0 |        0 |       0 |       0 | 12-53             
+ ...mponents/admin |   96.59 |    86.36 |     100 |   96.34 |                   
+  ...eatsModal.tsx |     100 |    83.33 |     100 |     100 | 42,55             
+  ...FormModal.tsx |   95.23 |     87.5 |     100 |   94.82 | 110-111,161       
+ ...ponents/events |   81.25 |    81.25 |   66.66 |   84.09 |                   
+  ...ketsModal.tsx |   83.33 |    83.33 |   66.66 |      90 | 90-101            
+  EventCard.tsx    |     100 |     87.5 |     100 |     100 | 19                
+  EventFilters.tsx |      50 |      100 |   44.44 |      50 | 56-62,79-92       
+  EventGrid.tsx    |     100 |       75 |     100 |     100 | 63-70             
+ ...ponents/layout |   62.06 |       65 |   38.46 |   64.28 |                   
+  AdminRoute.tsx   |   85.71 |       75 |     100 |   85.71 | 9                 
+  Navbar.tsx       |    37.5 |    57.14 |      20 |      40 | 13-15,77-113      
+  ...Container.tsx |     100 |      100 |     100 |     100 |                   
+  ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
+ src/components/ui |   97.22 |    93.33 |   94.11 |   96.87 |                   
+  Badge.tsx        |     100 |      100 |     100 |     100 |                   
+  Button.tsx       |     100 |      100 |     100 |     100 |                   
+  ...irmDialog.tsx |     100 |      100 |     100 |     100 |                   
+  EmptyState.tsx   |     100 |      100 |     100 |     100 |                   
+  ErrorState.tsx   |     100 |      100 |     100 |     100 |                   
+  Input.tsx        |     100 |      100 |     100 |     100 |                   
+  Modal.tsx        |     100 |      100 |     100 |     100 |                   
+  Select.tsx       |     100 |      100 |     100 |     100 |                   
+  Spinner.tsx      |       0 |        0 |       0 |       0 | 4                 
+  Toast.tsx        |     100 |    66.66 |     100 |     100 | 18-23             
+  badgeTones.ts    |     100 |      100 |     100 |     100 |                   
+ src/context       |   88.09 |    84.61 |   88.88 |   88.09 |                   
+  AuthContext.tsx  |   88.09 |    84.61 |   88.88 |   88.09 | 50-52,75,111      
+ src/hooks         |     100 |    68.42 |     100 |     100 |                   
+  ...uncedValue.ts |     100 |      100 |     100 |     100 |                   
+  useEvents.ts     |     100 |       70 |     100 |     100 | 43-52             
+  useMyBookings.ts |     100 |     62.5 |     100 |     100 | 38-47             
+ src/pages         |   88.53 |    82.07 |   80.95 |   90.66 |                   
+  AdminPage.tsx    |   85.41 |    77.77 |   82.35 |   89.13 | 93-95,232-252     
+  EventsPage.tsx   |   88.23 |    77.77 |   66.66 |    87.5 | 93-96             
+  LoginPage.tsx    |     100 |       85 |     100 |     100 | 18,45-48          
+  ...kingsPage.tsx |   79.31 |    85.29 |   77.77 |   85.18 | 49-51,198         
+  NotFoundPage.tsx |       0 |      100 |       0 |       0 | 6                 
+  RegisterPage.tsx |   93.75 |    81.25 |     100 |   93.54 | 33,36             
+ src/utils         |   95.45 |    92.13 |     100 |      96 |                   
+  eventForm.ts     |   93.75 |    90.74 |     100 |   93.75 | 43,56,86,104      
+  eventStatus.ts   |     100 |      100 |     100 |     100 |                   
+  filterParams.ts  |   97.36 |     92.3 |     100 |     100 | 35,42             
+  ...atDateTime.ts |     100 |      100 |     100 |     100 |                   
+  formatPrice.ts   |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
+```
+
+#### 4. Git Log & Status
+```text
+57bddcb docs(frontend): add walkthrough 05, test report, and Phase 7 docs
+617c3d1 refactor(frontend): extract shared ErrorState and fix deleteEventApi lint
+476eb12 feat(frontend): implement EventFormModal, AddSeatsModal, and AdminPage
+ae2bb6a test(frontend): add failing tests for AdminPage and admin modals
+268412d chore(frontend): add EventFormModal and AddSeatsModal stubs
+c70403b feat(frontend): implement eventForm money, date, and validation helpers
+28b5287 test(frontend): add failing tests for eventForm money and date helpers
+be903af chore(frontend): add eventForm helper stub
+60961df feat(frontend): implement MyBookingsPage and cancellation flow
+148ed5a test(frontend): add failing tests for MyBookingsPage and cancellation flow
+63a184f chore(frontend): add useMyBookings hook stub
+526a3fb feat(frontend): implement accessible ConfirmDialog component
+e8fa161 test(frontend): add failing tests for ConfirmDialog
+1a2205c chore(frontend): add ConfirmDialog stub
+018af3a test(frontend): add characterization tests for Navbar link visibility
+On branch feature/frontend-bookings-admin
+nothing to commit, working tree clean
+```
+
+---
+
+### Requirement IDs now complete
+- **`F-06`** (`MyBookingsPage`: newest-first list, local timestamps, INR total, `Confirmed`/`Cancelled` badges, strict `cancellable === true` button visibility, `ConfirmDialog` cancel + inline `409` handling, toast & refresh)
+- **`F-07`** (`AdminPage`: horizontal-scroll upcoming-events table, Add/Edit modal with client + server validation, exact paise & `datetime-local` round-tripping, edit-mode seat omission & read-only seat count, `AddSeatsModal`, and Delete `ConfirmDialog` showing `409 EVENT_HAS_ACTIVE_BOOKINGS`)
+- **`F-08` (for `/bookings` & `/admin`)** (loading skeletons, empty states with actions, shared `ErrorState` retry, and role-based `Navbar` links)
+
+---
+
+### What to read first
+- [05-bookings-admin.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (includes a **Try it yourself** exercise)
+- [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md)
+- [eventForm.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx), [MyBookingsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx), and [ConfirmDialog.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx)
+
+> **Reminder:** Export/save this chat session into `prompts/` now.
+
+Paused at the Phase 7 checkpoint — ready when you confirm merging `feature/frontend-bookings-admin` into `main` or moving to Phase 8.
+
