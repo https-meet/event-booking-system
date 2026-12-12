@@ -27,14 +27,14 @@
 ## Phase 4 — Bookings — E-08, E-10, E-11, BR-02…BR-05
 - [x] Book, my bookings, cancel; concurrency tests
 - [x] Walkthrough 03; backend coverage report generated
-- [ ] Checkpoint — backend complete; merge to `main`
+- [x] Checkpoint — backend complete; merge to `main`
 
 ## Phase 5 — Frontend foundation and auth — F-01, F-02
-- [ ] Vite + React + TS + Tailwind, Vitest + RTL, routing, layout/navbar, API client, AuthContext, guards, login/register pages
+- [x] Vite + React + TS + Tailwind, Vitest + RTL, routing, layout/navbar, API client, AuthContext, guards, login/register pages
 - [ ] Checkpoint
 
 ## Phase 6 — Events dashboard and booking — F-03, F-04, F-05
-- [ ] Event card + status util (TDD), filters + debounce, BookTicketsModal, toasts, loading/empty/error states
+- [x] Event card + status util (TDD), filters + debounce, BookTicketsModal, toasts, loading/empty/error states
 - [ ] Checkpoint
 
 ## Phase 7 — My Bookings and Admin — F-06, F-07

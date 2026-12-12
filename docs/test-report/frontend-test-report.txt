@@ -1,0 +1,73 @@
+RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+      Coverage enabled with v8
+
+ ✓ src/utils/filterParams.test.ts (2 tests) 16ms
+ ✓ src/api/client.test.ts (4 tests) 38ms
+ ✓ src/utils/utils.test.ts (6 tests) 211ms
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 107ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 310ms
+ ✓ src/components/events/EventsComponents.test.tsx (3 tests) 445ms
+ ✓ src/pages/EventsPage.test.tsx (2 tests) 1411ms
+   ✓ EventsPage dashboard, filters, and booking flow (2)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1165ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 1568ms
+   ✓ LoginPage and RegisterPage (2)
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 904ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 659ms
+
+ Test Files  8 passed (8)
+      Tests  24 passed (24)
+   Start at  16:48:48
+   Duration  11.03s (environment 63%, setup 21%, tests 6%, import 6%, transform 2%, worker 2%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   80.44 |    72.48 |   67.88 |   82.53 |                   
+ src               |       0 |      100 |       0 |       0 |                   
+  App.tsx          |       0 |      100 |       0 |       0 | 5                 
+  routes.tsx       |       0 |      100 |       0 |       0 | 13                
+ src/api           |   52.83 |    48.71 |   41.66 |   60.86 |                   
+  auth.api.ts      |       0 |      100 |       0 |       0 | 10-18             
+  bookings.api.ts  |       0 |      100 |       0 |       0 | 5                 
+  client.ts        |    87.5 |     82.6 |   71.42 |    87.5 | 27-28,58,72       
+  events.api.ts    |       0 |        0 |       0 |       0 | 5-19              
+ ...ponents/events |   81.25 |    81.25 |   66.66 |   84.09 |                   
+  ...ketsModal.tsx |   83.33 |    83.33 |   66.66 |      90 | 90-101            
+  EventCard.tsx    |     100 |     87.5 |     100 |     100 | 19                
+  EventFilters.tsx |      50 |      100 |   44.44 |      50 | 56-62,79-92       
+  EventGrid.tsx    |     100 |       75 |     100 |     100 | 74-81             
+ ...ponents/layout |   41.37 |       25 |   23.07 |   42.85 |                   
+  AdminRoute.tsx   |   85.71 |       75 |     100 |   85.71 | 9                 
+  Navbar.tsx       |       0 |        0 |       0 |       0 | 8-113             
+  ...Container.tsx |     100 |      100 |     100 |     100 |                   
+  ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
+ src/components/ui |   84.37 |    79.41 |   85.71 |   89.28 |                   
+  Badge.tsx        |     100 |      100 |     100 |     100 |                   
+  Button.tsx       |     100 |      100 |     100 |     100 |                   
+  EmptyState.tsx   |     100 |      100 |     100 |     100 |                   
+  Input.tsx        |     100 |      100 |     100 |     100 |                   
+  Modal.tsx        |   66.66 |    33.33 |      80 |   77.77 | 16-17             
+  Select.tsx       |     100 |      100 |     100 |     100 |                   
+  Spinner.tsx      |       0 |        0 |       0 |       0 | 4                 
+  Toast.tsx        |     100 |    66.66 |     100 |     100 | 18-23             
+  badgeTones.ts    |     100 |      100 |     100 |     100 |                   
+ src/context       |   88.09 |    84.61 |   88.88 |   88.09 |                   
+  AuthContext.tsx  |   88.09 |    84.61 |   88.88 |   88.09 | 50-52,75,111      
+ src/hooks         |     100 |    72.72 |     100 |     100 |                   
+  ...uncedValue.ts |     100 |      100 |     100 |     100 |                   
+  useEvents.ts     |     100 |       70 |     100 |     100 | 43-52             
+ src/pages         |   91.46 |    82.22 |   72.22 |   91.13 |                   
+  AdminPage.tsx    |       0 |      100 |       0 |       0 | 4                 
+  EventsPage.tsx   |   88.23 |    77.77 |   66.66 |    87.5 | 93-96             
+  LoginPage.tsx    |     100 |       85 |     100 |     100 | 18,45-48          
+  ...kingsPage.tsx |       0 |      100 |       0 |       0 | 4                 
+  NotFoundPage.tsx |       0 |      100 |       0 |       0 | 6                 
+  RegisterPage.tsx |   93.75 |    81.25 |     100 |   93.54 | 33,36             
+ src/utils         |   97.82 |    94.28 |     100 |     100 |                   
+  eventStatus.ts   |     100 |      100 |     100 |     100 |                   
+  filterParams.ts  |   97.36 |     92.3 |     100 |     100 | 35,42             
+  ...atDateTime.ts |     100 |      100 |     100 |     100 |                   
+  formatPrice.ts   |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
