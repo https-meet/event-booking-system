@@ -173,10 +173,16 @@ describe('AdminPage and admin modals', () => {
     const user = userEvent.setup();
     vi.mocked(eventsApi.fetchUpcomingEventsApi)
       .mockResolvedValueOnce({ events: [sampleEvent] })
-      .mockResolvedValueOnce({ events: [{ ...sampleEvent, totalSeats: 225, seatsAvailable: 145 }] });
+      .mockResolvedValueOnce({
+        events: [{ ...sampleEvent, totalSeats: 225, seatsAvailable: 145 }],
+      });
     vi.mocked(eventsApi.addSeatsApi)
       .mockRejectedValueOnce(
-        new ApiError('Cannot add seats to an event that has started.', 409, 'EVENT_ALREADY_STARTED'),
+        new ApiError(
+          'Cannot add seats to an event that has started.',
+          409,
+          'EVENT_ALREADY_STARTED',
+        ),
       )
       .mockResolvedValueOnce({ event: { ...sampleEvent, totalSeats: 225, seatsAvailable: 145 } });
 

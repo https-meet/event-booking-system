@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, MapPin, RefreshCw, Ticket } from 'lucide-react';
+import { Calendar, MapPin, Ticket } from 'lucide-react';
 import { cancelBookingApi } from '../api/bookings.api';
 import { ApiError } from '../api/client';
 import { PageContainer } from '../components/layout/PageContainer';
@@ -9,6 +9,7 @@ import { getCategoryTone } from '../components/ui/badgeTones';
 import { Button } from '../components/ui/Button';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
+import { ErrorState } from '../components/ui/ErrorState';
 import { Toast, ToastMessage } from '../components/ui/Toast';
 import { useMyBookings } from '../hooks/useMyBookings';
 import { BookingWithEvent } from '../types/booking';
@@ -95,18 +96,7 @@ export function MyBookingsPage() {
         </div>
       )}
 
-      {!loading && error && (
-        <div
-          role="alert"
-          className="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 px-6 py-10 text-center"
-        >
-          <p className="text-sm font-semibold text-rose-800">{error}</p>
-          <Button variant="secondary" className="mt-4" onClick={reload}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Retry
-          </Button>
-        </div>
-      )}
+      {!loading && error && <ErrorState message={error} onRetry={reload} />}
 
       {!loading && !error && bookings.length === 0 && (
         <EmptyState

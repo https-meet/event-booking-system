@@ -43,8 +43,8 @@ export function updateEventApi(
   });
 }
 
-export function deleteEventApi(eventId: string): Promise<void> {
-  return apiRequest<void>(`/api/events/${eventId}`, {
+export async function deleteEventApi(eventId: string): Promise<void> {
+  await apiRequest(`/api/events/${eventId}`, {
     method: 'DELETE',
   });
 }

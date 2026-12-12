@@ -187,7 +187,11 @@ describe('MyBookingsPage', () => {
       bookings: [sampleBookings[0]],
     });
     vi.mocked(bookingsApi.cancelBookingApi).mockRejectedValueOnce(
-      new ApiError('Cannot cancel bookings for an event that has started.', 409, 'EVENT_ALREADY_STARTED'),
+      new ApiError(
+        'Cannot cancel bookings for an event that has started.',
+        409,
+        'EVENT_ALREADY_STARTED',
+      ),
     );
 
     renderPage();

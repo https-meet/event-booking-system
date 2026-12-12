@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, RefreshCw } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { deleteEventApi } from '../api/events.api';
 import { AddSeatsModal } from '../components/admin/AddSeatsModal';
@@ -10,6 +10,7 @@ import { getCategoryTone } from '../components/ui/badgeTones';
 import { Button } from '../components/ui/Button';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { EmptyState } from '../components/ui/EmptyState';
+import { ErrorState } from '../components/ui/ErrorState';
 import { Toast, ToastMessage } from '../components/ui/Toast';
 import { useEvents } from '../hooks/useEvents';
 import { EventItem } from '../types/event';
@@ -134,18 +135,7 @@ export function AdminPage() {
 
       {loading && <AdminTableSkeleton />}
 
-      {!loading && error && (
-        <div
-          role="alert"
-          className="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50 px-6 py-10 text-center"
-        >
-          <p className="text-sm font-semibold text-rose-800">{error}</p>
-          <Button variant="secondary" className="mt-4" onClick={reload}>
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            Retry
-          </Button>
-        </div>
-      )}
+      {!loading && error && <ErrorState message={error} onRetry={reload} />}
 
       {!loading && !error && events.length === 0 && (
         <EmptyState
