@@ -1,8 +1,8 @@
 -------------------------|---------|----------|---------|---------|-------------------
 File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------------|---------|----------|---------|---------|-------------------
-All files                |   96.54 |    88.18 |     100 |   96.53 |                   
- src                     |     100 |    91.66 |     100 |     100 |                   
+All files                |   96.85 |    89.17 |     100 |   96.83 |                   
+ src                     |     100 |    92.85 |     100 |     100 |                   
   app.ts                 |     100 |      100 |     100 |     100 |                   
   composition-root.ts    |     100 |    66.66 |     100 |     100 | 36                
  src/config              |     100 |       75 |     100 |     100 |                   
@@ -12,21 +12,23 @@ All files                |   96.54 |    88.18 |     100 |   96.53 |
   auth.routes.ts         |     100 |      100 |     100 |     100 |                   
   auth.schemas.ts        |     100 |      100 |     100 |     100 |                   
   auth.service.ts        |     100 |      100 |     100 |     100 |                   
- src/modules/bookings    |   97.75 |    93.33 |     100 |   97.72 |                   
+ src/modules/bookings    |   97.77 |    93.33 |     100 |   97.75 |                   
   bookings.controller.ts |   94.73 |       50 |     100 |   94.73 | 8                 
   bookings.repository.ts |     100 |      100 |     100 |     100 |                   
   bookings.routes.ts     |     100 |      100 |     100 |     100 |                   
   bookings.schemas.ts    |     100 |      100 |     100 |     100 |                   
   bookings.service.ts    |   97.61 |    95.83 |     100 |   97.56 | 82                
- src/modules/events      |   95.58 |     87.4 |     100 |   95.58 |                   
+ src/modules/events      |   96.35 |    88.97 |     100 |   96.35 |                   
   event-search.ts        |     100 |      100 |     100 |     100 |                   
-  event.repository.ts    |   90.62 |    85.71 |     100 |   90.62 | 76,93,129         
+  event.repository.ts    |   94.59 |    89.74 |     100 |   94.59 | 79,96             
   events.controller.ts   |     100 |      100 |     100 |     100 |                   
   events.routes.ts       |     100 |       50 |     100 |     100 | 37                
-  events.schemas.ts      |   93.02 |    88.46 |     100 |   93.02 | 28,47-51          
-  events.service.ts      |   96.07 |     82.5 |     100 |   96.07 | 156,200           
+  events.schemas.ts      |   93.47 |    89.28 |     100 |   93.47 | 29,48-52          
+  events.service.ts      |   96.29 |    83.72 |     100 |   96.29 | 157,201           
  src/modules/users       |    90.9 |       75 |     100 |    90.9 |                   
   user.repository.ts     |    90.9 |       75 |     100 |    90.9 | 50                
+ src/shared              |     100 |      100 |     100 |     100 |                   
+  limits.ts              |     100 |      100 |     100 |     100 |                   
  src/shared/errors       |     100 |       75 |     100 |     100 |                   
   AppError.ts            |     100 |       75 |     100 |     100 | 53                
  src/shared/middleware   |   92.98 |    91.66 |     100 |   92.85 |                   
