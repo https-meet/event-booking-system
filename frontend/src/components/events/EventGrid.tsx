@@ -4,20 +4,22 @@ import { EmptyState } from '../ui/EmptyState';
 import { ErrorState } from '../ui/ErrorState';
 import { EventCard } from './EventCard';
 
-function EventCardSkeleton() {
+function EventTicketSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
+      className="flex animate-pulse overflow-hidden rounded-xs border border-line bg-surface"
     >
-      <div className="h-5 w-24 rounded-full bg-slate-200" />
-      <div className="mt-4 h-6 w-3/4 rounded bg-slate-200" />
-      <div className="mt-3 h-4 w-1/2 rounded bg-slate-100" />
-      <div className="mt-2 h-4 w-2/3 rounded bg-slate-100" />
-      <div className="mt-6 h-2 w-full rounded-full bg-slate-100" />
-      <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-        <div className="h-6 w-20 rounded bg-slate-200" />
-        <div className="h-9 w-20 rounded-lg bg-slate-200" />
+      <div className="w-[72px] shrink-0 bg-line/70 sm:w-[88px]" />
+      <div className="w-0 shrink-0 border-l border-dashed border-line-strong" />
+      <div className="flex-1 space-y-3 p-5">
+        <div className="h-4 w-24 bg-line/80" />
+        <div className="h-6 w-3/4 bg-line" />
+        <div className="h-4 w-1/2 bg-line/60" />
+        <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+          <div className="h-6 w-20 bg-line" />
+          <div className="h-9 w-20 bg-line" />
+        </div>
       </div>
     </div>
   );
@@ -42,12 +44,9 @@ export function EventGrid({
 }) {
   if (loading) {
     return (
-      <div
-        aria-label="Loading events"
-        className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
-      >
-        {Array.from({ length: 6 }, (_, index) => (
-          <EventCardSkeleton key={index} />
+      <div aria-label="Loading events" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {Array.from({ length: 4 }, (_, index) => (
+          <EventTicketSkeleton key={index} />
         ))}
       </div>
     );
@@ -60,11 +59,11 @@ export function EventGrid({
   if (events.length === 0) {
     return (
       <EmptyState
-        title={hasActiveFilters ? 'No events match your filters' : 'No upcoming events yet'}
+        title={hasActiveFilters ? 'No events match your filters' : 'Nothing scheduled yet'}
         message={
           hasActiveFilters
             ? 'Try widening your date range, price cap, or search keywords.'
-            : 'Check back soon for new concerts, conferences, sports, and theatre shows.'
+            : 'New events show up here as soon as they are added.'
         }
         action={
           hasActiveFilters ? (
@@ -78,7 +77,7 @@ export function EventGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {events.map((event) => (
         <EventCard key={event.id} event={event} onBook={onBook} />
       ))}
