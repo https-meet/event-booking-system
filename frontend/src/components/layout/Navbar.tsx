@@ -139,11 +139,7 @@ export function Navbar() {
                 My Bookings
               </NavLink>
               {isAdmin && (
-                <NavLink
-                  to="/admin"
-                  className={mobileLinkClass}
-                  onClick={() => setMenuOpen(false)}
-                >
+                <NavLink to="/admin" className={mobileLinkClass} onClick={() => setMenuOpen(false)}>
                   Admin
                 </NavLink>
               )}
@@ -164,11 +160,7 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <NavLink
-                to="/login"
-                className={mobileLinkClass}
-                onClick={() => setMenuOpen(false)}
-              >
+              <NavLink to="/login" className={mobileLinkClass} onClick={() => setMenuOpen(false)}>
                 Login
               </NavLink>
               <NavLink

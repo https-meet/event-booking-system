@@ -58,10 +58,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthShell
-      title="Create account"
-      subtitle="It takes a minute. You can book right after."
-    >
+    <AuthShell title="Create account" subtitle="It takes a minute. You can book right after.">
       {apiError && (
         <div
           role="alert"

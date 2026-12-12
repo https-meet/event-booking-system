@@ -23,10 +23,7 @@ export function EventsPage() {
   const debouncedDraft = useDebouncedValue(draft, 300);
 
   const liveValidation = useMemo(() => validateEventFilters(draft), [draft]);
-  const debouncedValidation = useMemo(
-    () => validateEventFilters(debouncedDraft),
-    [debouncedDraft],
-  );
+  const debouncedValidation = useMemo(() => validateEventFilters(debouncedDraft), [debouncedDraft]);
   const hasActiveFilters = Object.keys(debouncedValidation.params).length > 0;
 
   const { events, loading, error, filterError, reload, clearFilterError } = useEvents(

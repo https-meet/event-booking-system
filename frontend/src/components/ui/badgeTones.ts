@@ -1,14 +1,7 @@
 import { EventCategory } from '../../types/event';
 
 export type BadgeTone =
-  | 'concert'
-  | 'conference'
-  | 'sports'
-  | 'theatre'
-  | 'success'
-  | 'muted'
-  | 'danger'
-  | 'neutral';
+  'concert' | 'conference' | 'sports' | 'theatre' | 'success' | 'muted' | 'danger' | 'neutral';
 
 export const TONE_CLASSES: Record<BadgeTone, string> = {
   concert: 'border border-line bg-surface text-ink',
