@@ -23,7 +23,10 @@ describe('AppError hierarchy', () => {
 
   it('sets 401 and allows custom code on UnauthorizedError', () => {
     const defaultError = new UnauthorizedError('Authentication required');
-    const credentialsError = new UnauthorizedError('Invalid email or password', 'INVALID_CREDENTIALS');
+    const credentialsError = new UnauthorizedError(
+      'Invalid email or password',
+      'INVALID_CREDENTIALS',
+    );
 
     expect(defaultError).toBeInstanceOf(AppError);
     expect(defaultError.statusCode).toBe(401);
