@@ -2,12 +2,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../shared/erro
 import { Clock } from '../../shared/services/Clock';
 import { hasEventStarted, normalizeEventCode, validateSearchFilters } from './event-search';
 import { EventRepository } from './event.repository';
-import {
-  EventCategory,
-  EventRecord,
-  EventSearchFilters,
-  PublicEvent,
-} from './event.types';
+import { EventCategory, EventRecord, EventSearchFilters, PublicEvent } from './event.types';
 
 export interface CreateEventServiceInput {
   code: string;
@@ -42,6 +37,14 @@ function toPublicEvent(event: EventRecord): PublicEvent {
   };
 }
 
+function assertFutureStartTime(startsAt: Date, now: Date): void {
+  if (hasEventStarted(startsAt, now)) {
+    throw new ValidationError('Event start time must be in the future.', [
+      { field: 'startsAt', message: 'Event start time must be in the future' },
+    ]);
+  }
+}
+
 /**
  * Enforces business rules for creating, searching, updating, deleting, and adding seats to events.
  */
@@ -51,17 +54,29 @@ export class EventService {
     private readonly clock: Clock,
   ) {}
 
+  private async loadUpcomingEventForMutation(
+    id: string,
+    startedMessage: string,
+  ): Promise<EventRecord> {
+    const existing = await this.eventRepo.findById(id);
+    if (!existing) {
+      throw new NotFoundError('Event not found.');
+    }
+
+    if (hasEventStarted(existing.startsAt, this.clock.now())) {
+      throw new ConflictError(startedMessage, 'EVENT_ALREADY_STARTED');
+    }
+
+    return existing;
+  }
+
   /**
    * Creates a new upcoming event after normalizing its code and checking uniqueness.
    * @throws ValidationError if startsAt is not in the future.
    * @throws ConflictError if another event already uses the normalized code (BR-01).
    */
   async createEvent(input: CreateEventServiceInput): Promise<PublicEvent> {
-    if (hasEventStarted(input.startsAt, this.clock.now())) {
-      throw new ValidationError('Event start time must be in the future.', [
-        { field: 'startsAt', message: 'Event start time must be in the future' },
-      ]);
-    }
+    assertFutureStartTime(input.startsAt, this.clock.now());
 
     const code = normalizeEventCode(input.code);
     const existing = await this.eventRepo.findByCode(code);
@@ -108,23 +123,13 @@ export class EventService {
    * @throws ValidationError if a provided startsAt is not in the future.
    */
   async updateEvent(id: string, input: UpdateEventServiceInput): Promise<PublicEvent> {
-    const existing = await this.eventRepo.findById(id);
-    if (!existing) {
-      throw new NotFoundError('Event not found.');
-    }
+    const existing = await this.loadUpcomingEventForMutation(
+      id,
+      'Cannot update an event that has already started.',
+    );
 
-    const now = this.clock.now();
-    if (hasEventStarted(existing.startsAt, now)) {
-      throw new ConflictError(
-        'Cannot update an event that has already started.',
-        'EVENT_ALREADY_STARTED',
-      );
-    }
-
-    if (input.startsAt && hasEventStarted(input.startsAt, now)) {
-      throw new ValidationError('Event start time must be in the future.', [
-        { field: 'startsAt', message: 'Event start time must be in the future' },
-      ]);
+    if (input.startsAt) {
+      assertFutureStartTime(input.startsAt, this.clock.now());
     }
 
     let normalizedCode: string | undefined;
@@ -185,17 +190,10 @@ export class EventService {
       ]);
     }
 
-    const existing = await this.eventRepo.findById(id);
-    if (!existing) {
-      throw new NotFoundError('Event not found.');
-    }
-
-    if (hasEventStarted(existing.startsAt, this.clock.now())) {
-      throw new ConflictError(
-        'Cannot add seats to an event that has already started.',
-        'EVENT_ALREADY_STARTED',
-      );
-    }
+    await this.loadUpcomingEventForMutation(
+      id,
+      'Cannot add seats to an event that has already started.',
+    );
 
     const updated = await this.eventRepo.addSeats(id, seats);
     if (!updated) {
