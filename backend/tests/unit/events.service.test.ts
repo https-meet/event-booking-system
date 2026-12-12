@@ -201,4 +201,28 @@ describe('EventService', () => {
       );
     });
   });
+
+  describe('deleteEvent', () => {
+    it('deletes an event when it has no bookings or only CANCELLED bookings', async () => {
+      const event = anEvent({ code: 'DEL-OK' });
+      eventRepo.seedEvent(event);
+      eventRepo.seedBookingStatus(event.id, 'CANCELLED');
+
+      await service.deleteEvent(event.id);
+
+      await expect(eventRepo.findById(event.id)).resolves.toBeNull();
+    });
+
+    it('throws 409 EVENT_HAS_ACTIVE_BOOKINGS when a CONFIRMED booking exists and 404 when missing', async () => {
+      const event = anEvent({ code: 'DEL-ACTIVE' });
+      eventRepo.seedEvent(event);
+      eventRepo.seedBookingStatus(event.id, 'CONFIRMED');
+
+      await expect(service.deleteEvent(event.id)).rejects.toMatchObject({
+        statusCode: 409,
+        code: 'EVENT_HAS_ACTIVE_BOOKINGS',
+      });
+      await expect(service.deleteEvent('missing-id')).rejects.toThrow(NotFoundError);
+    });
+  });
 });
