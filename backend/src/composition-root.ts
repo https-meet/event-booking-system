@@ -6,6 +6,10 @@ import { PrismaClient } from './generated/prisma/client';
 import { AuthController } from './modules/auth/auth.controller';
 import { createAuthRouter } from './modules/auth/auth.routes';
 import { AuthService } from './modules/auth/auth.service';
+import { BookingsController } from './modules/bookings/bookings.controller';
+import { PrismaBookingRepository } from './modules/bookings/bookings.repository';
+import { createBookingsRouter } from './modules/bookings/bookings.routes';
+import { BookingService } from './modules/bookings/bookings.service';
 import { PrismaEventRepository } from './modules/events/event.repository';
 import { EventsController } from './modules/events/events.controller';
 import { createEventsRouter } from './modules/events/events.routes';
@@ -45,12 +49,19 @@ export function buildApplication(
   const eventRepo = new PrismaEventRepository(prisma);
   const eventService = new EventService(eventRepo, clock);
   const eventsController = new EventsController(eventService);
-  const eventsRouter = createEventsRouter(eventsController, tokenService);
+
+  const bookingRepo = new PrismaBookingRepository(prisma);
+  const bookingService = new BookingService(bookingRepo, eventRepo, clock);
+  const bookingsController = new BookingsController(bookingService);
+  const bookingsRouter = createBookingsRouter(bookingsController, tokenService);
+
+  const eventsRouter = createEventsRouter(eventsController, tokenService, bookingsController);
 
   const app = createApp({
     corsOrigin: env.FRONTEND_ORIGIN,
     authRouter,
     eventsRouter,
+    bookingsRouter,
   });
 
   return { app, prisma };

@@ -29,6 +29,22 @@ export class FakeEventRepository implements EventRepository {
     this.bookings.push({ eventId, status });
   }
 
+  decrementSeatsIfAvailable(eventId: string, tickets: number): boolean {
+    const event = this.events.find((e) => e.id === eventId);
+    if (!event || event.seatsAvailable < tickets) {
+      return false;
+    }
+    event.seatsAvailable -= tickets;
+    return true;
+  }
+
+  incrementSeats(eventId: string, tickets: number): void {
+    const event = this.events.find((e) => e.id === eventId);
+    if (event) {
+      event.seatsAvailable += tickets;
+    }
+  }
+
   async findById(id: string): Promise<EventRecord | null> {
     const found = this.events.find((e) => e.id === id);
     return found ? { ...found } : null;

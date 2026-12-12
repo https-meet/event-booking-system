@@ -16,7 +16,7 @@ const combinedOutput = [result.stdout || '', result.stderr || ''].join('\n').tri
 fs.writeFileSync(path.join(reportDir, 'backend-test-report.txt'), combinedOutput, 'utf8');
 
 const lines = combinedOutput.split(/\r?\n/);
-const covStart = lines.findIndex((line) => line.startsWith('----------|'));
+const covStart = lines.findIndex((line) => /^-{5,}\|/.test(line));
 if (covStart !== -1) {
   const covLines = [];
   for (let i = covStart; i < lines.length; i += 1) {

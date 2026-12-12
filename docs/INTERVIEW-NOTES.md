@@ -41,7 +41,25 @@ Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.jso
    - Why: a check-then-delete has a race window where a concurrent booking could be confirmed between the `SELECT` and the `DELETE` (and get cascade-deleted). When `deleteMany` returns `count === 0`, a follow-up `findUnique` distinguishes `404 NOT_FOUND` from `409 EVENT_HAS_ACTIVE_BOOKINGS`.
 
 ## Concurrency explained simply
-*(To be expanded in Phase 4 when booking and cancellation transactions are implemented.)*
+- **Preventing overbooking (`POST /api/events/:id/book`):**
+  If two people try to book the last seat at the same instant, a naive `SELECT seatsAvailable` followed by `UPDATE seatsAvailable` fails because both requests can read `1` before either writes `0`. Instead, `PrismaBookingRepository.createBookingTransaction` runs **one atomic conditional update** inside `prisma.$transaction`:
+  ```ts
+  tx.event.updateMany({
+    where: { id: eventId, seatsAvailable: { gte: tickets } },
+    data: { seatsAvailable: { decrement: tickets } },
+  })
+  ```
+  PostgreSQL locks the event row while evaluating the `WHERE` clause and updating the row, so only one request matches (`count === 1`) and creates the `Booking` row; the second sees `count === 0` and rolls back with `409 INSUFFICIENT_SEATS`.
+- **Preventing double-cancellation (`POST /api/bookings/:id/cancel`):**
+  Similarly, two simultaneous cancel requests could both read `status === 'CONFIRMED'` and restore tickets twice. Using `tx.booking.updateMany({ where: { id: bookingId, status: 'CONFIRMED' }, data: { status: 'CANCELLED', cancelledAt } })` inside `prisma.$transaction` guarantees only one request transitions `count === 1` and increments `seatsAvailable`; the second gets `count === 0` (`409 BOOKING_ALREADY_CANCELLED`).
+- **Keeping business rules in `BookingService`:**
+  Repositories return typed outcomes (`{ status: 'INSUFFICIENT_SEATS' }` / `{ status: 'ALREADY_CANCELLED' }`) instead of throwing HTTP/business errors, so all domain error decisions stay in `BookingService`.
+
+## Price snapshot & ownership rules
+- **Price snapshot (`unitPriceMinor`, `totalPriceMinor`):**
+  `Booking` stores the event's ticket price at the exact moment of booking rather than joining `event.priceMinor` later. If an admin updates an event's price via `PUT /api/events/:id`, existing bookings keep their historical price.
+- **Why `403 FORBIDDEN` when cancelling someone else's booking:**
+  After verifying the booking exists (`404` if missing), checking `booking.userId !== callerId` explicitly returns `403 FORBIDDEN` (`01-requirements.md` G#10) and leaves seats untouched. Note the trade-off: returning `403` reveals that a booking ID exists, whereas some public APIs hide existence with `404`; here `403` is explicitly specified for clarity.
 
 ## Known limitations & what I'd do next
 - No pagination on list/search endpoints yet (acceptable for small datasets; would add cursor pagination later).
@@ -58,3 +76,5 @@ Requests enter Express (`src/app.ts`) through `helmet`, `cors`, and `express.jso
   `registerSchema` uses Zod `.strict()` to reject `role` with `400 VALIDATION_ERROR`, and `AuthService.register` hard-codes `role: 'USER'`. Admin accounts can only be created by `prisma/seed.ts` using `ADMIN_*` environment variables.
 - **Why does `DELETE /api/events/:id` use `deleteMany` with a `bookings: { none: ... }` filter instead of checking bookings first?**
   Checking bookings in one query and deleting in a second query creates a race condition if a user confirms a booking in between (`onDelete: Cascade` would erase their confirmed booking). A single conditional `deleteMany` enforces the rule atomically inside PostgreSQL.
+- **How do you know two concurrent requests can't oversell the last ticket or restore seats twice?**
+  Both `createBookingTransaction` and `cancelBookingTransaction` perform a conditional `updateMany` inside a single `prisma.$transaction` (`seatsAvailable: { gte: tickets }` or `status: 'CONFIRMED'`). PostgreSQL serializes row updates on the same row, so only one concurrent transaction sees `count === 1`, verified by real parallel `Promise.all` integration tests.
