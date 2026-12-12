@@ -96,7 +96,8 @@ describe('AdminPage and admin modals', () => {
     // First submit gets 400 validation details from server
     await user.click(within(dialog).getByRole('button', { name: 'Create event' }));
     expect(await within(dialog).findByText('Venue is not approved')).toBeInTheDocument();
-    expect(within(dialog).getByRole('alert')).toBeInTheDocument();
+    expect(within(dialog).getByText('Validation failed.')).toBeInTheDocument();
+    expect(within(dialog).getAllByRole('alert')).toHaveLength(2);
 
     // Retry submit succeeds
     await user.click(within(dialog).getByRole('button', { name: 'Create event' }));
