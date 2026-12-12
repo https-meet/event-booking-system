@@ -26,6 +26,13 @@ export function getEventBookingStatus(
   return { disabled: false, label: 'Book', reason: 'AVAILABLE' };
 }
 
-export function getSeatLevel(_seatsAvailable: number, _totalSeats: number): SeatLevel {
-  return 'ok';
+/**
+ * Categorizes remaining seat ratio for visual meter and "Few left" tag thresholds.
+ */
+export function getSeatLevel(seatsAvailable: number, totalSeats: number): SeatLevel {
+  if (seatsAvailable <= 0) {
+    return 'sold';
+  }
+  const ratio = totalSeats > 0 ? (seatsAvailable / totalSeats) * 100 : 0;
+  return ratio <= 20 ? 'low' : 'ok';
 }

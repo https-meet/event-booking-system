@@ -15,6 +15,16 @@ export function formatDateTime(isoString: string): string {
   }).format(new Date(isoString));
 }
 
-export function formatDateParts(_isoString: string): FormattedDateParts {
-  return { weekday: '', day: '', month: '', time: '' };
+/**
+ * Breaks a UTC ISO-8601 timestamp into uppercase local weekday/day/month and short local time
+ * for display inside Box Office ticket stubs.
+ */
+export function formatDateParts(isoString: string): FormattedDateParts {
+  const date = new Date(isoString);
+  return {
+    weekday: new Intl.DateTimeFormat('en-IN', { weekday: 'short' }).format(date).toUpperCase(),
+    day: new Intl.DateTimeFormat('en-IN', { day: '2-digit' }).format(date),
+    month: new Intl.DateTimeFormat('en-IN', { month: 'short' }).format(date).toUpperCase(),
+    time: new Intl.DateTimeFormat('en-IN', { timeStyle: 'short' }).format(date),
+  };
 }
