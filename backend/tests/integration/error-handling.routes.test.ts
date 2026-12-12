@@ -18,4 +18,18 @@ describe('Express error handling integration', () => {
       },
     });
   });
+
+  it('returns 404 NOT_FOUND in the standard error format for unknown routes', async () => {
+    const app = createApp();
+
+    const response = await request(app).get('/api/unknown-route');
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({
+      error: {
+        code: 'NOT_FOUND',
+        message: 'Route not found.',
+      },
+    });
+  });
 });
