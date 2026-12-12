@@ -10,9 +10,9 @@ import { useEvents } from '../hooks/useEvents';
 import { Booking } from '../types/booking';
 import { EventItem } from '../types/event';
 import {
-  buildEventSearchParams,
   EMPTY_EVENT_FILTER_DRAFT,
   EventFilterDraft,
+  validateEventFilters,
 } from '../utils/filterParams';
 
 export function EventsPage() {
@@ -21,15 +21,21 @@ export function EventsPage() {
 
   const [draft, setDraft] = useState<EventFilterDraft>(EMPTY_EVENT_FILTER_DRAFT);
   const debouncedDraft = useDebouncedValue(draft, 300);
-  const searchParams = useMemo(() => buildEventSearchParams(debouncedDraft), [debouncedDraft]);
-  const hasActiveFilters = Object.keys(searchParams).length > 0;
 
-  const { events, loading, error, reload } = useEvents(searchParams);
+  const liveValidation = useMemo(() => validateEventFilters(draft), [draft]);
+  const debouncedValidation = useMemo(() => validateEventFilters(debouncedDraft), [debouncedDraft]);
+  const hasActiveFilters = Object.keys(debouncedValidation.params).length > 0;
+
+  const { events, loading, error, filterError, reload, clearFilterError } = useEvents(
+    debouncedValidation.params,
+    debouncedValidation.isValid,
+  );
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   function handleResetFilters() {
     setDraft(EMPTY_EVENT_FILTER_DRAFT);
+    clearFilterError();
   }
 
   function handleBooked(booking: Booking) {
@@ -54,7 +60,13 @@ export function EventsPage() {
               Discover concerts, tech conferences, sports finals, and theatre nights near you.
             </p>
           </div>
-          <EventFilters draft={draft} onChange={setDraft} onReset={handleResetFilters} />
+          <EventFilters
+            draft={draft}
+            errors={liveValidation.errors}
+            serverError={liveValidation.isValid ? filterError : null}
+            onChange={setDraft}
+            onReset={handleResetFilters}
+          />
         </div>
       </section>
 

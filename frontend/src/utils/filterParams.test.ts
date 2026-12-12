@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildEventSearchParams, EMPTY_EVENT_FILTER_DRAFT } from './filterParams';
+import {
+  buildEventSearchParams,
+  EMPTY_EVENT_FILTER_DRAFT,
+  validateEventFilters,
+} from './filterParams';
 
 describe('buildEventSearchParams', () => {
   it('omits empty fields so an empty draft produces {}', () => {
@@ -29,5 +33,62 @@ describe('buildEventSearchParams', () => {
       minPrice: 50000,
       maxPrice: 150050,
     });
+  });
+});
+
+describe('validateEventFilters', () => {
+  it('rejects malformed and non-calendar dates without calling toISOString on an invalid Date', () => {
+    const result = validateEventFilters({
+      ...EMPTY_EVENT_FILTER_DRAFT,
+      dateFrom: '2026-13-45',
+      dateTo: '2026-02-30',
+    });
+
+    expect(result.isValid).toBe(false);
+    expect(result.errors.dateFrom).toMatch(/valid date/i);
+    expect(result.errors.dateTo).toMatch(/valid date/i);
+    expect(result.params.dateFrom).toBeUndefined();
+    expect(result.params.dateTo).toBeUndefined();
+
+    const incomplete = validateEventFilters({
+      ...EMPTY_EVENT_FILTER_DRAFT,
+      dateFrom: 'abc',
+      dateTo: '2026-12',
+    });
+    expect(incomplete.isValid).toBe(false);
+    expect(incomplete.errors.dateFrom).toMatch(/valid date/i);
+    expect(incomplete.errors.dateTo).toMatch(/valid date/i);
+  });
+
+  it('rejects dateFrom later than dateTo with an error on dateTo', () => {
+    const result = validateEventFilters({
+      ...EMPTY_EVENT_FILTER_DRAFT,
+      dateFrom: '2026-12-30',
+      dateTo: '2026-12-20',
+    });
+
+    expect(result.isValid).toBe(false);
+    expect(result.errors.dateTo).toMatch(/after/i);
+  });
+
+  it('rejects negative, non-numeric, >2 decimal prices and minPrice greater than maxPrice', () => {
+    const badPrices = validateEventFilters({
+      ...EMPTY_EVENT_FILTER_DRAFT,
+      minPriceRupees: '-50',
+      maxPriceRupees: 'abc',
+    });
+
+    expect(badPrices.isValid).toBe(false);
+    expect(badPrices.errors.minPriceRupees).toBeTruthy();
+    expect(badPrices.errors.maxPriceRupees).toBeTruthy();
+
+    const rangeBad = validateEventFilters({
+      ...EMPTY_EVENT_FILTER_DRAFT,
+      minPriceRupees: '1000',
+      maxPriceRupees: '500',
+    });
+
+    expect(rangeBad.isValid).toBe(false);
+    expect(rangeBad.errors.maxPriceRupees).toMatch(/less than|greater/i);
   });
 });
