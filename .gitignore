@@ -2,6 +2,7 @@ node_modules/
 dist/
 build/
 coverage/
+docs/test-report/*-coverage-html/
 backend/src/generated/
 .env
 .env.*
