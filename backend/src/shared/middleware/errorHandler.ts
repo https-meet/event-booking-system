@@ -9,8 +9,17 @@ interface ErrorEnvelope {
   };
 }
 
+function isMalformedJsonError(err: unknown): boolean {
+  return (
+    err instanceof SyntaxError &&
+    'status' in err &&
+    (err as { status?: unknown }).status === 400 &&
+    'body' in err
+  );
+}
+
 /**
- * Formats AppError subclasses and unexpected runtime errors into the API error envelope.
+ * Formats AppError subclasses, malformed JSON errors, and unexpected errors into the API envelope.
  */
 export function errorHandler(
   err: unknown,
@@ -27,6 +36,16 @@ export function errorHandler(
       },
     };
     res.status(err.statusCode).json(payload);
+    return;
+  }
+
+  if (isMalformedJsonError(err)) {
+    res.status(400).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Malformed JSON request body.',
+      },
+    });
     return;
   }
 
