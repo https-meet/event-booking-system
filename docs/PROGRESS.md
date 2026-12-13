@@ -54,7 +54,7 @@
 - [ ] Deploy Postgres, backend, frontend
 
 ## Phase 10 — Final QA and submit
-- [ ] Fresh clone test (pending run on `release/prep`)
+- [x] Fresh clone test (verified on `release/prep` in `$env:TEMP\fresh-check`)
 - [x] No `.env` committed; `.env.example` files present
 - [ ] `prompts/` contains every session, unedited (student exports remaining sessions before submit)
 - [x] Commit history shows Red/Green/Refactor and co-author trailers
