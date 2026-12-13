@@ -106,14 +106,18 @@ export function Ticket({
  * Horizontal perforated tear line with side semicircle paper notches, keeping
  * rounded-full notch styling isolated inside ticket.tsx per design rules.
  */
-export function TicketPerforation() {
+export function TicketPerforation({ notchBgClass = 'bg-paper' }: { notchBgClass?: string }) {
   return (
     <div
       aria-hidden="true"
       className="relative h-0 w-full border-t border-dashed border-line-strong"
     >
-      <span className="absolute -top-2 -left-2 h-4 w-4 rounded-full border border-line bg-paper" />
-      <span className="absolute -top-2 -right-2 h-4 w-4 rounded-full border border-line bg-paper" />
+      <span
+        className={`absolute -top-2 -left-2 h-4 w-4 rounded-full border border-line ${notchBgClass}`}
+      />
+      <span
+        className={`absolute -top-2 -right-2 h-4 w-4 rounded-full border border-line ${notchBgClass}`}
+      />
     </div>
   );
 }
