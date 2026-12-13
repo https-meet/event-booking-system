@@ -1587,11 +1587,11 @@ Analyzed .env.example:L1
 Phases 5 and 6 are complete on branch `feature/frontend-core` (ready for your review before merging into `main`).
 
 ### What was built
-1. **Backend CORS fix & demo seed:** Tightened CORS in [app.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/src/app.ts) using an explicit `origin` callback matching `FRONTEND_ORIGIN` and allowing `Authorization` headers, tested in [cors.test.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/tests/integration/cors.test.ts). Added idempotent [seed-demo.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/prisma/seed-demo.ts) (`npm run db:seed:demo`) with relative future dates across all four categories, low-seat/sold-out events, and one started event.
-2. **Frontend scaffold & UI primitives:** Configured Vite, React 19, TypeScript (strict), Tailwind CSS v4, React Router, Vitest + React Testing Library (`TZ=Asia/Kolkata`), ESLint, and Prettier, with accessible Tailwind primitives in [ui/](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/Badge.tsx).
-3. **API client, Auth & Route Guards (`F-01`, `F-02`):** Built [client.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/client.ts) (`Bearer` auth, `{ error }` parsing, `401` auto-logout), [AuthContext.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/context/AuthContext.tsx) (`localStorage`), [ProtectedRoute.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/ProtectedRoute.tsx), [AdminRoute.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/AdminRoute.tsx), [LoginPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/LoginPage.tsx), and [RegisterPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/RegisterPage.tsx).
-4. **Events Dashboard, Search & Booking Modal (`F-03`, `F-04`, `F-05`):** Implemented [EventsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/EventsPage.tsx), debounced [EventFilters.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/EventFilters.tsx) with local-day UTC ISO conversion and INR-to-paise conversion, [EventCard.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/EventCard.tsx) button states via [eventStatus.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventStatus.ts), and [BookTicketsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx).
-5. **Docs & Test Report:** Saved [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [04-frontend-core.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/04-frontend-core.md) (with a **Try it yourself** task), and updated [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/AI-USAGE-LOG.md).
+1. **Backend CORS fix & demo seed:** Tightened CORS in [app.ts](event-ticket-booking/backend/src/app.ts) using an explicit `origin` callback matching `FRONTEND_ORIGIN` and allowing `Authorization` headers, tested in [cors.test.ts](event-ticket-booking/backend/tests/integration/cors.test.ts). Added idempotent [seed-demo.ts](event-ticket-booking/backend/prisma/seed-demo.ts) (`npm run db:seed:demo`) with relative future dates across all four categories, low-seat/sold-out events, and one started event.
+2. **Frontend scaffold & UI primitives:** Configured Vite, React 19, TypeScript (strict), Tailwind CSS v4, React Router, Vitest + React Testing Library (`TZ=Asia/Kolkata`), ESLint, and Prettier, with accessible Tailwind primitives in [ui/](event-ticket-booking/frontend/src/components/ui/Badge.tsx).
+3. **API client, Auth & Route Guards (`F-01`, `F-02`):** Built [client.ts](event-ticket-booking/frontend/src/api/client.ts) (`Bearer` auth, `{ error }` parsing, `401` auto-logout), [AuthContext.tsx](event-ticket-booking/frontend/src/context/AuthContext.tsx) (`localStorage`), [ProtectedRoute.tsx](event-ticket-booking/frontend/src/components/layout/ProtectedRoute.tsx), [AdminRoute.tsx](event-ticket-booking/frontend/src/components/layout/AdminRoute.tsx), [LoginPage.tsx](event-ticket-booking/frontend/src/pages/LoginPage.tsx), and [RegisterPage.tsx](event-ticket-booking/frontend/src/pages/RegisterPage.tsx).
+4. **Events Dashboard, Search & Booking Modal (`F-03`, `F-04`, `F-05`):** Implemented [EventsPage.tsx](event-ticket-booking/frontend/src/pages/EventsPage.tsx), debounced [EventFilters.tsx](event-ticket-booking/frontend/src/components/events/EventFilters.tsx) with local-day UTC ISO conversion and INR-to-paise conversion, [EventCard.tsx](event-ticket-booking/frontend/src/components/events/EventCard.tsx) button states via [eventStatus.ts](event-ticket-booking/frontend/src/utils/eventStatus.ts), and [BookTicketsModal.tsx](event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx).
+5. **Docs & Test Report:** Saved [frontend-test-report.txt](event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [04-frontend-core.md](event-ticket-booking/docs/walkthrough/04-frontend-core.md) (with a **Try it yourself** task), and updated [INTERVIEW-NOTES.md](event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](event-ticket-booking/docs/AI-USAGE-LOG.md).
 
 ---
 
@@ -1632,7 +1632,7 @@ dist/assets/index-od8ODEXg.js   294.51 kB │ gzip: 92.14 kB
  Test Files  8 passed (8)
       Tests  24 passed (24)
 ```
-`npm run test:report` also passed (`8 passed (8)`, `24 passed (24)`, `All files: 80.44% Stmts | 82.53% Lines`), saving output to [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt).
+`npm run test:report` also passed (`8 passed (8)`, `24 passed (24)`, `All files: 80.44% Stmts | 82.53% Lines`), saving output to [frontend-test-report.txt](event-ticket-booking/docs/test-report/frontend-test-report.txt).
 
 #### Backend (`npm test`, `npm run typecheck`, `npm run lint`)
 ```text
@@ -1676,9 +1676,9 @@ Changes not staged for commit:
 ### What to read first & how to run backend + frontend together
 
 Read these first to prepare for interview questions:
-- [04-frontend-core.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/04-frontend-core.md) (plus the **Try it yourself** exercise at the bottom)
-- [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md)
-- [BookTicketsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx), [useEvents.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/hooks/useEvents.ts), and [AuthContext.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/context/AuthContext.tsx)
+- [04-frontend-core.md](event-ticket-booking/docs/walkthrough/04-frontend-core.md) (plus the **Try it yourself** exercise at the bottom)
+- [INTERVIEW-NOTES.md](event-ticket-booking/docs/INTERVIEW-NOTES.md)
+- [BookTicketsModal.tsx](event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx), [useEvents.ts](event-ticket-booking/frontend/src/hooks/useEvents.ts), and [AuthContext.tsx](event-ticket-booking/frontend/src/context/AuthContext.tsx)
 
 **To start everything together locally:**
 1. From the repo root, make sure PostgreSQL is running:
@@ -1692,7 +1692,7 @@ Read these first to prepare for interview questions:
    npm run db:seed:demo
    npm run dev
    ```
-3. In terminal 2 (`frontend/`), confirm `frontend/.env` has `VITE_API_URL=http://localhost:4000` (from [frontend/.env.example](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/.env.example)) and start Vite (`http://localhost:5173`):
+3. In terminal 2 (`frontend/`), confirm `frontend/.env` has `VITE_API_URL=http://localhost:4000` (from [frontend/.env.example](event-ticket-booking/frontend/.env.example)) and start Vite (`http://localhost:5173`):
    ```powershell
    Set-Location frontend
    npm run dev
@@ -1947,15 +1947,15 @@ Ran check git log and clean working tree
 Phase 7 (`F-06`, `F-07`, and `F-08` states for `/bookings` and `/admin`) is complete on branch `feature/frontend-bookings-admin` (stop at Phase 7 checkpoint for your review).
 
 ### What was built
-1. **API & Navigation checks:** Extended [bookings.api.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/bookings.api.ts) and [events.api.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/events.api.ts) with booking history, cancellation, and admin CRUD/seat endpoints, and added characterization tests in [Navbar.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/Navbar.test.tsx).
-2. **Accessible UI primitives:** Built [ConfirmDialog.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx) (`Escape` close, loading lock, inline `role="alert"` error banner, plus `danger` variant on [Button.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/Button.tsx)) and refactored a shared [ErrorState.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ErrorState.tsx) across `EventGrid`, `MyBookingsPage`, and `AdminPage`.
-3. **My Bookings (`/bookings`):** Implemented [useMyBookings.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/hooks/useMyBookings.ts) and [MyBookingsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx) rendering API-ordered bookings, local timestamps, INR totals, `Confirmed`/`Cancelled` badges, `Cancel booking` strictly when `cancellable === true`, `ConfirmDialog` cancel flow with `409 EVENT_ALREADY_STARTED` error display, skeleton, empty state link to `/`, and error retry.
-4. **Admin helpers & panel (`/admin`):** Built string-based exact integer paise parsing and `Asia/Kolkata` local `datetime-local` round-tripping in [eventForm.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx) (read-only seats and no seat fields sent on `PUT`), [AddSeatsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/AddSeatsModal.tsx), and [AdminPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/AdminPage.tsx) (`overflow-x-auto` table, `409` delete dialog handling, and toast refreshes).
-5. **Reports & Docs:** Updated [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [05-bookings-admin.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (with a **Try it yourself** exercise), and updated [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/AI-USAGE-LOG.md).
+1. **API & Navigation checks:** Extended [bookings.api.ts](event-ticket-booking/frontend/src/api/bookings.api.ts) and [events.api.ts](event-ticket-booking/frontend/src/api/events.api.ts) with booking history, cancellation, and admin CRUD/seat endpoints, and added characterization tests in [Navbar.test.tsx](event-ticket-booking/frontend/src/components/layout/Navbar.test.tsx).
+2. **Accessible UI primitives:** Built [ConfirmDialog.tsx](event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx) (`Escape` close, loading lock, inline `role="alert"` error banner, plus `danger` variant on [Button.tsx](event-ticket-booking/frontend/src/components/ui/Button.tsx)) and refactored a shared [ErrorState.tsx](event-ticket-booking/frontend/src/components/ui/ErrorState.tsx) across `EventGrid`, `MyBookingsPage`, and `AdminPage`.
+3. **My Bookings (`/bookings`):** Implemented [useMyBookings.ts](event-ticket-booking/frontend/src/hooks/useMyBookings.ts) and [MyBookingsPage.tsx](event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx) rendering API-ordered bookings, local timestamps, INR totals, `Confirmed`/`Cancelled` badges, `Cancel booking` strictly when `cancellable === true`, `ConfirmDialog` cancel flow with `409 EVENT_ALREADY_STARTED` error display, skeleton, empty state link to `/`, and error retry.
+4. **Admin helpers & panel (`/admin`):** Built string-based exact integer paise parsing and `Asia/Kolkata` local `datetime-local` round-tripping in [eventForm.ts](event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx) (read-only seats and no seat fields sent on `PUT`), [AddSeatsModal.tsx](event-ticket-booking/frontend/src/components/admin/AddSeatsModal.tsx), and [AdminPage.tsx](event-ticket-booking/frontend/src/pages/AdminPage.tsx) (`overflow-x-auto` table, `409` delete dialog handling, and toast refreshes).
+5. **Reports & Docs:** Updated [frontend-test-report.txt](event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [05-bookings-admin.md](event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (with a **Try it yourself** exercise), and updated [INTERVIEW-NOTES.md](event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](event-ticket-booking/docs/AI-USAGE-LOG.md).
 
 **Test assertions adjusted after initial GREEN runs:**
-- [MyBookingsPage.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.test.tsx): updated expected total from `'₹3,000.00'` to `'₹3,000'` because [formatPrice.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/formatPrice.ts) omits `.00` for whole rupees.
-- [AdminPage.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/AdminPage.test.tsx): updated `within(dialog).getByRole('alert')` to `getByText('Validation failed.')` + `getAllByRole('alert').toHaveLength(2)` because both the `Input` field error and the form server banner have `role="alert"`.
+- [MyBookingsPage.test.tsx](event-ticket-booking/frontend/src/pages/MyBookingsPage.test.tsx): updated expected total from `'₹3,000.00'` to `'₹3,000'` because [formatPrice.ts](event-ticket-booking/frontend/src/utils/formatPrice.ts) omits `.00` for whole rupees.
+- [AdminPage.test.tsx](event-ticket-booking/frontend/src/pages/AdminPage.test.tsx): updated `within(dialog).getByRole('alert')` to `getByText('Validation failed.')` + `getAllByRole('alert').toHaveLength(2)` because both the `Input` field error and the form server banner have `role="alert"`.
 
 ---
 
@@ -2029,7 +2029,7 @@ dist/assets/index-Bf-09jEq.js   311.53 kB │ gzip: 95.74 kB
 > vitest run
 
 
- RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+ RUN  v5.1.2 /event-ticket-booking/frontend
 
  ✓ src/utils/utils.test.ts (6 tests) 191ms
  ✓ src/api/client.test.ts (4 tests) 35ms
@@ -2079,7 +2079,7 @@ Environment  jsdom was created 13 times · 130.57s total, 69% of tracked time
 > event-ticket-booking-frontend@0.1.0 test:report
 > node scripts/run-test-report.js
 
-RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+RUN  v5.1.2 /event-ticket-booking/frontend
       Coverage enabled with v8
 
  ✓ src/api/client.test.ts (4 tests) 146ms
@@ -2217,9 +2217,9 @@ nothing to commit, working tree clean
 ---
 
 ### What to read first
-- [05-bookings-admin.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (includes a **Try it yourself** exercise)
-- [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md)
-- [eventForm.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx), [MyBookingsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx), and [ConfirmDialog.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx)
+- [05-bookings-admin.md](event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (includes a **Try it yourself** exercise)
+- [INTERVIEW-NOTES.md](event-ticket-booking/docs/INTERVIEW-NOTES.md)
+- [eventForm.ts](event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx), [MyBookingsPage.tsx](event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx), and [ConfirmDialog.tsx](event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx)
 
 > **Reminder:** Export/save this chat session into `prompts/` now.
 
@@ -2403,7 +2403,7 @@ Ran all test suites.
 text
 > event-ticket-booking-frontend@0.1.0 test
 > vitest run
- RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+ RUN  v5.1.2 /event-ticket-booking/frontend
  ✓ src/utils/eventForm.test.ts (7 tests) 24ms
  ✓ src/context/AuthContext.test.tsx (2 tests) 514ms
    ✓ AuthContext (2)
@@ -2471,7 +2471,7 @@ dist/assets/index-PSVw96k8.js   313.64 kB │ gzip: 96.42 kB
 text
 > event-ticket-booking-frontend@0.1.0 test:report
 > node scripts/run-test-report.js
-RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+RUN  v5.1.2 /event-ticket-booking/frontend
       Coverage enabled with v8
  ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 93ms
  ✓ src/utils/utils.test.ts (6 tests) 162ms
@@ -2758,7 +2758,7 @@ C. Frontend Test Report (Set-Location frontend; npm run test:report)
 text
 > event-ticket-booking-frontend@0.1.0 test:report
 > node scripts/run-test-report.js
-RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+RUN  v5.1.2 /event-ticket-booking/frontend
       Coverage enabled with v8
  ✓ src/components/layout/AuthShowcase.test.tsx (1 test) 144ms
  ✓ src/components/layout/Footer.test.tsx (3 tests) 319ms
@@ -2979,7 +2979,7 @@ dist/assets/index-CvM_NXZj.js                                      334.79 kB │
 ✓ built in 2.42s
 > event-ticket-booking-frontend@0.1.0 test
 > vitest run
- RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+ RUN  v5.1.2 /event-ticket-booking/frontend
  ✓ src/components/layout/AuthShowcase.test.tsx (1 test) 196ms
  ✓ src/components/layout/Footer.test.tsx (3 tests) 255ms
  ✓ src/context/AuthContext.test.tsx (2 tests) 318ms
@@ -3256,7 +3256,7 @@ Snapshots:   0 total
 Time:        20.692 s, estimated 21 s
 Ran all test suites.
 
-Log: file:///C:/Users/chauh/.gemini/antigravity/brain/846eb4a2-e524-4a54-86db-13ef086ec927/.system_generated/tasks/task-4030.log
+Log: tasks/task-4030.log
 </SYSTEM_MESSAGE>
 
 Running the final backend test suite on release/prep before running the frontend test suite.
@@ -3268,7 +3268,7 @@ Branch release/prep (9ed01e9, 282 total commits) is ready and verified—kept un
 Part 0 — Brand Rename (CrowdLine)
 
   
-Updated brand.ts to BRAND_NAME = 'CrowdLine', index.html (<title>CrowdLine — Box Office</title>), main.tsx (document.title = \${BRAND_NAME} — Box Office`), JSDoc comments in [BookActionButton.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/BookActionButton.tsx), [HolographicTicket.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/HolographicTicket.tsx), [LogoutButton.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/LogoutButton.tsx), plus [FRONTEND-DESIGN-SPEC.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/FRONTEND-DESIGN-SPEC.md) and [AI-USAGE-LOG.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/AI-USAGE-LOG.md) (committed ated3b55b`).
+Updated brand.ts to BRAND_NAME = 'CrowdLine', index.html (<title>CrowdLine — Box Office</title>), main.tsx (document.title = \${BRAND_NAME} — Box Office`), JSDoc comments in [BookActionButton.tsx](event-ticket-booking/frontend/src/components/events/BookActionButton.tsx), [HolographicTicket.tsx](event-ticket-booking/frontend/src/components/layout/HolographicTicket.tsx), [LogoutButton.tsx](event-ticket-booking/frontend/src/components/layout/LogoutButton.tsx), plus [FRONTEND-DESIGN-SPEC.md](event-ticket-booking/docs/FRONTEND-DESIGN-SPEC.md) and [AI-USAGE-LOG.md](event-ticket-booking/docs/AI-USAGE-LOG.md) (committed ated3b55b`).
 
   
 Verified navbar, footer, holographic ticket, "New to CrowdLine?", page <title>, and runtime document.title all read BRAND_NAME. No seeded emails, localStorage keys, database names, or env variable names contained eventpass.
@@ -3376,7 +3376,7 @@ Unstaged workspace modification left untouched: 2026-12-12_antigravity_session-0
 Gitignored local artifacts: backend/.env, frontend/.env, backend/coverage/, backend/dist/, backend/node_modules/, backend/src/generated/, docs/test-report/backend-coverage-html/, frontend/coverage/, frontend/dist/, frontend/node_modules/, frontend/tsconfig.app.tsbuildinfo
 
   
-External temp clone folder: C:\Users\chauh\AppData\Local\Temp\fresh-check (its Docker container, network, and volume were removed via docker compose down -v).
+External temp clone folder: Temp\fresh-check (its Docker container, network, and volume were removed via docker compose down -v).
 
   
 
@@ -3387,7 +3387,7 @@ Part 5 — Fresh-Clone Test & Final Environment State
 Stopped original repo container with docker compose down (without -v, preserving event-ticket-booking_postgres_data while freeing port 5432).
 
   
-Cloned release/prep into C:\Users\chauh\AppData\Local\Temp\fresh-check, ran docker compose up -d --wait, copied .env.example → .env, ran npm install, prisma generate, prisma migrate deploy, npm run db:test:migrate, npm run db:seed, npm run db:seed:demo, started backend (4000) & frontend (5174 since an existing external Vite process held 5173), verified GET /api/health ({"status":"ok"}), verified demo admin API login (admin@example.com / AdminPass!2026 → role: "ADMIN", TOKEN_PRESENT=True), verified frontend HTML title (CrowdLine — Box Office), and passed backend (25/25, 125/125) and frontend (18/18, 81/81) test suites with zero README fixes needed.
+Cloned release/prep into Temp\fresh-check, ran docker compose up -d --wait, copied .env.example → .env, ran npm install, prisma generate, prisma migrate deploy, npm run db:test:migrate, npm run db:seed, npm run db:seed:demo, started backend (4000) & frontend (5174 since an existing external Vite process held 5173), verified GET /api/health ({"status":"ok"}), verified demo admin API login (admin@example.com / AdminPass!2026 → role: "ADMIN", TOKEN_PRESENT=True), verified frontend HTML title (CrowdLine — Box Office), and passed backend (25/25, 125/125) and frontend (18/18, 81/81) test suites with zero README fixes needed.
 
   
 State left in: Ran docker compose down -v in $env:TEMP\fresh-check and docker compose up -d --wait in the original repo. ticketbooking-postgres is up and healthy on port 5432 with Demo User (2 bookings: 1 Confirmed, 1 Cancelled), admin@example.com, and the 9 seeded demo events. No dev servers started in this session remain running.
@@ -3455,7 +3455,7 @@ Frontend Test Suite (cd frontend; npm test):
 text
 > event-ticket-booking-frontend@0.1.0 test
 > vitest run
- RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+ RUN  v5.1.2 /event-ticket-booking/frontend
  ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 79ms
  ✓ src/components/layout/Footer.test.tsx (3 tests) 305ms
  ✓ src/context/AuthContext.test.tsx (2 tests) 511ms

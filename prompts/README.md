@@ -10,5 +10,8 @@
 
 &#x20; named `session-01-backend-skeleton`, so older notes may use that name.
 
+- `2026-12-12_claude_ui-design-session.md`: share link to my Claude chat about the
+  UI design and agent prompts.
+  
 \- Any other files here are the remaining chats, including UI design with Claude.
 
