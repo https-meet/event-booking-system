@@ -498,6 +498,149 @@ MIT License, Copyright (c) eleventhday
   }
 }
 
+/*
+From Uiverse.io by kennyotsu-monochromia - https://uiverse.io/kennyotsu-monochromia/spicy-quail-62
+MIT License, Copyright (c) vinodjangid07, vinodjangid07 (Vinod Jangid), kennyotsu-monochromia (kennyotsu monochromia)
+*/
+.logout-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-ink);
+  border-radius: 2px;
+  background-color: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    width 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.15s ease;
+}
+
+.logout-btn-sign {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  transition:
+    width 0.3s ease,
+    padding-left 0.3s ease;
+}
+
+.logout-btn-sign svg {
+  width: 16px;
+  height: 16px;
+}
+
+.logout-btn-sign svg path {
+  fill: var(--color-ink);
+  transition: fill 0.2s ease;
+}
+
+.logout-btn-text {
+  position: absolute;
+  right: 0;
+  width: 0%;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--color-paper);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+  transition:
+    opacity 0.3s ease,
+    width 0.3s ease,
+    padding-right 0.3s ease;
+}
+
+.logout-btn:focus-visible,
+.logout-btn--expanded {
+  width: 116px;
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+.logout-btn:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.logout-btn:focus-visible .logout-btn-sign,
+.logout-btn--expanded .logout-btn-sign {
+  width: 34%;
+  padding-left: 12px;
+}
+
+.logout-btn:focus-visible .logout-btn-sign svg path,
+.logout-btn--expanded .logout-btn-sign svg path {
+  fill: var(--color-paper);
+}
+
+.logout-btn:focus-visible .logout-btn-text,
+.logout-btn--expanded .logout-btn-text {
+  opacity: 1;
+  width: 66%;
+  padding-right: 10px;
+}
+
+.logout-btn:active {
+  transform: translate(2px, 2px);
+}
+
+@media (hover: hover) {
+  .logout-btn:hover {
+    width: 116px;
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .logout-btn:hover .logout-btn-sign {
+    width: 34%;
+    padding-left: 12px;
+  }
+
+  .logout-btn:hover .logout-btn-sign svg path {
+    fill: var(--color-paper);
+  }
+
+  .logout-btn:hover .logout-btn-text {
+    opacity: 1;
+    width: 66%;
+    padding-right: 10px;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .logout-btn {
+    width: 116px;
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+
+  .logout-btn .logout-btn-sign {
+    width: 34%;
+    padding-left: 12px;
+  }
+
+  .logout-btn .logout-btn-sign svg path {
+    fill: var(--color-paper);
+  }
+
+  .logout-btn .logout-btn-text {
+    opacity: 1;
+    width: 66%;
+    padding-right: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-ticket-print,
   .holo-ticket {
@@ -528,7 +671,15 @@ MIT License, Copyright (c) eleventhday
   .book-cta-label,
   .book-cta-top-key,
   .book-cta-bottom-key-1,
-  .book-cta-bottom-key-2 {
+  .book-cta-bottom-key-2,
+  .logout-btn,
+  .logout-btn-sign,
+  .logout-btn-sign svg path,
+  .logout-btn-text {
     transition: none;
+  }
+
+  .logout-btn:active {
+    transform: none;
   }
 }
