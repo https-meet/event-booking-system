@@ -170,9 +170,18 @@ describe('Events schemas and validateQuery middleware', () => {
 
   describe('optional poster imageUrl validation (shared rules)', () => {
     const validCases = [
-      { input: 'https://cdn.example.com/posters/conc-01.jpg', expected: 'https://cdn.example.com/posters/conc-01.jpg' },
-      { input: '  https://example.com/show.png?w=800  ', expected: 'https://example.com/show.png?w=800' },
-      { input: 'https://example.com/@artist/poster.webp', expected: 'https://example.com/@artist/poster.webp' },
+      {
+        input: 'https://cdn.example.com/posters/conc-01.jpg',
+        expected: 'https://cdn.example.com/posters/conc-01.jpg',
+      },
+      {
+        input: '  https://example.com/show.png?w=800  ',
+        expected: 'https://example.com/show.png?w=800',
+      },
+      {
+        input: 'https://example.com/@artist/poster.webp',
+        expected: 'https://example.com/@artist/poster.webp',
+      },
       { input: '/posters/conc-01.svg', expected: '/posters/conc-01.svg' },
       { input: '  /posters/conf-01.svg  ', expected: '/posters/conf-01.svg' },
     ];

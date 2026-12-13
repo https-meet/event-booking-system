@@ -160,9 +160,18 @@ describe('eventForm helpers', () => {
   describe('poster imageUrl validation and payload rules (matching backend)', () => {
     const fixedNow = new Date('2026-12-20T10:00:00.000Z');
     const validCases = [
-      { input: 'https://cdn.example.com/posters/conc-01.jpg', expected: 'https://cdn.example.com/posters/conc-01.jpg' },
-      { input: '  https://example.com/show.png?w=800  ', expected: 'https://example.com/show.png?w=800' },
-      { input: 'https://example.com/@artist/poster.webp', expected: 'https://example.com/@artist/poster.webp' },
+      {
+        input: 'https://cdn.example.com/posters/conc-01.jpg',
+        expected: 'https://cdn.example.com/posters/conc-01.jpg',
+      },
+      {
+        input: '  https://example.com/show.png?w=800  ',
+        expected: 'https://example.com/show.png?w=800',
+      },
+      {
+        input: 'https://example.com/@artist/poster.webp',
+        expected: 'https://example.com/@artist/poster.webp',
+      },
       { input: '/posters/conc-01.svg', expected: '/posters/conc-01.svg' },
       { input: '  /posters/conf-01.svg  ', expected: '/posters/conf-01.svg' },
     ];
@@ -205,7 +214,11 @@ describe('eventForm helpers', () => {
         expect(createRes.errors).toEqual({});
         expect(createRes.payload?.imageUrl).toBe(expected);
 
-        const updateRes = buildUpdateEventPayload({ ...baseValues, imageUrl: input }, fixedNow, null);
+        const updateRes = buildUpdateEventPayload(
+          { ...baseValues, imageUrl: input },
+          fixedNow,
+          null,
+        );
         expect(updateRes.errors).toEqual({});
         expect(updateRes.payload?.imageUrl).toBe(expected);
       }
@@ -219,7 +232,11 @@ describe('eventForm helpers', () => {
           expect(createRes.payload).toBeUndefined();
           expect(createRes.errors.imageUrl).toBeTruthy();
 
-          const updateRes = buildUpdateEventPayload({ ...baseValues, imageUrl: badUrl }, fixedNow, null);
+          const updateRes = buildUpdateEventPayload(
+            { ...baseValues, imageUrl: badUrl },
+            fixedNow,
+            null,
+          );
           expect(updateRes.payload).toBeUndefined();
           expect(updateRes.errors.imageUrl).toBeTruthy();
         }

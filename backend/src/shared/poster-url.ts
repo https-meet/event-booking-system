@@ -47,7 +47,8 @@ export function validatePosterImageUrl(raw: string): PosterUrlValidationResult {
     if (!RELATIVE_POSTER_PATH_REGEX.test(trimmed) || trimmed.includes('\\')) {
       return {
         valid: false,
-        error: 'Relative poster path must start with / followed by a path segment and no backslashes.',
+        error:
+          'Relative poster path must start with / followed by a path segment and no backslashes.',
       };
     }
     return { valid: true, value: trimmed };

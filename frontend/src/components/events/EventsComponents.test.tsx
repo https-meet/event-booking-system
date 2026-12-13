@@ -128,7 +128,9 @@ describe('EventCard poster and fallback', () => {
 
   it('renders aria-hidden posterArt fallback when imageUrl is null or fails to load', () => {
     const onBook = vi.fn();
-    const { rerender } = render(<EventCard event={makeEvent({ imageUrl: null })} onBook={onBook} />);
+    const { rerender } = render(
+      <EventCard event={makeEvent({ imageUrl: null })} onBook={onBook} />,
+    );
 
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
     const fallback = screen.getByTestId('poster-fallback');

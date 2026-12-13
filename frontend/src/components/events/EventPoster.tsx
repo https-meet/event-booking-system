@@ -52,10 +52,21 @@ function renderPattern(spec: PosterArtSpec) {
   if (pattern === 'blocks') {
     const step = spacing * 1.4;
     return (
-      <g transform={`rotate(${spec.rotationDeg} 100 125)`} fill="var(--color-ink)" fillOpacity="0.22">
+      <g
+        transform={`rotate(${spec.rotationDeg} 100 125)`}
+        fill="var(--color-ink)"
+        fillOpacity="0.22"
+      >
         <rect x="20" y="30" width={step * 2} height={step * 2} />
         <rect x={110 - step * 0.5} y="120" width={step * 1.8} height={step * 1.8} />
-        <rect x="36" y="165" width={step * 1.4} height={step} fill="var(--color-paper)" fillOpacity="0.2" />
+        <rect
+          x="36"
+          y="165"
+          width={step * 1.4}
+          height={step}
+          fill="var(--color-paper)"
+          fillOpacity="0.2"
+        />
       </g>
     );
   }
@@ -147,7 +158,9 @@ export function EventPoster({
         </svg>
       )}
 
-      {muted && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper/75" />}
+      {muted && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-paper/75" />
+      )}
     </div>
   );
 }

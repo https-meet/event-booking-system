@@ -322,7 +322,10 @@ describe('AdminPage and admin modals', () => {
 
     const posterInput = within(createDialog).getByLabelText(/poster image url/i);
     expect(posterInput).toHaveValue('');
-    expect(within(createDialog).getByTestId('poster-fallback')).toHaveAttribute('aria-hidden', 'true');
+    expect(within(createDialog).getByTestId('poster-fallback')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
 
     await user.type(within(createDialog).getByLabelText('Event code'), 'NEW-1');
     await user.type(within(createDialog).getByLabelText('Event name'), 'Poster Night');
