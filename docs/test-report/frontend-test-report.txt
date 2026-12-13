@@ -1,59 +1,57 @@
 RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
       Coverage enabled with v8
 
- ✓ src/utils/utils.test.ts (9 tests) 430ms
-   ✓ formatPrice (2)
-     ✓ formats whole rupee minor units in INR without trailing decimals 316ms
- ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 296ms
- ✓ src/components/layout/Navbar.test.tsx (3 tests) 551ms
-   ✓ Navbar link visibility (3)
-     ✓ shows Login and Register for anonymous visitors and hides My Bookings and Admin 405ms
- ✓ src/context/AuthContext.test.tsx (2 tests) 976ms
+ ✓ src/utils/utils.test.ts (9 tests) 108ms
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 153ms
+ ✓ src/components/layout/Navbar.test.tsx (3 tests) 362ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 535ms
    ✓ AuthContext (2)
-     ✓ persists token and user on login and clears them on logout 781ms
- ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 1197ms
+     ✓ persists token and user on login and clears them on logout 458ms
+ ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 749ms
    ✓ ConfirmDialog (2)
-     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 1072ms
- ✓ src/components/ui/PasswordInput.test.tsx (2 tests) 1587ms
+     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 668ms
+ ✓ src/components/ui/PasswordInput.test.tsx (2 tests) 877ms
    ✓ PasswordInput (2)
-     ✓ toggles visibility between password and text without breaking single-element label queries or value 1537ms
- ✓ src/components/events/EventsComponents.test.tsx (3 tests) 1692ms
+     ✓ toggles visibility between password and text without breaking single-element label queries or value 852ms
+ ✓ src/components/events/EventsComponents.test.tsx (5 tests) 1064ms
    ✓ EventCard (2)
-     ✓ renders details, enabled Book button, and triggers onBook for available future events 1117ms
+     ✓ renders details, enabled Book button, and triggers onBook for available future events 540ms
    ✓ BookTicketsModal (1)
-     ✓ updates live total price within min/max bounds, displays API errors, and submits chosen quantity 423ms
- ✓ src/pages/MyBookingsPage.test.tsx (5 tests) 1375ms
-   ✓ MyBookingsPage (5)
-     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 805ms
- ✓ src/pages/AuthPages.test.tsx (2 tests) 2653ms
+     ✓ updates live total price within min/max bounds, displays API errors, and submits chosen quantity 314ms
+ ✓ src/pages/MyBookingsPage.test.tsx (6 tests) 1376ms
+   ✓ MyBookingsPage (6)
+     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 517ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 2504ms
    ✓ LoginPage and RegisterPage (2)
-     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 1842ms
-     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 791ms
- ✓ src/pages/AdminPage.test.tsx (6 tests) 4507ms
-   ✓ AdminPage and admin modals (6)
-     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 875ms
-     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1289ms
-     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 484ms
-     ✓ validates Add Seats positive integer and shows 409 started-event error inside modal 324ms
-     ✓ enforces MAX_PRICE_MINOR and MAX_SEATS in EventForm and AddSeatsModal and surfaces 409 SEAT_CAPACITY_EXCEEDED 1319ms
- ✓ src/pages/EventsPage.test.tsx (6 tests) 5288ms
-   ✓ EventsPage dashboard, filters, and booking flow (6)
-     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1787ms
-     ✓ shows error state with retry and refreshes events with toast after booking tickets 393ms
-     ✓ reproduces bug: selecting dateFrom later than dateTo shows inline error, keeps event grid, and skips API call 369ms
-     ✓ validates negative, non-numeric, and min > max prices, announces errors, and refreshes when corrected 1002ms
-     ✓ shows inline "Please check your filters" with field messages on API 400 without hiding grid, and Reset clears everything 991ms
-     ✓ rejects filter price above MAX_PRICE_MINOR inline without API call and displays API 400 limit errors inline 727ms
- ✓ src/utils/eventForm.test.ts (7 tests) 15ms
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 1636ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 858ms
  ✓ src/api/client.test.ts (4 tests) 27ms
- ✓ src/utils/filterParams.test.ts (6 tests) 14ms
+ ✓ src/utils/eventForm.test.ts (10 tests) 25ms
+ ✓ src/pages/EventsPage.test.tsx (6 tests) 5395ms
+   ✓ EventsPage dashboard, filters, and booking flow (6)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1745ms
+     ✓ shows error state with retry and refreshes events with toast after booking tickets 394ms
+     ✓ reproduces bug: selecting dateFrom later than dateTo shows inline error, keeps event grid, and skips API call 396ms
+     ✓ validates negative, non-numeric, and min > max prices, announces errors, and refreshes when corrected 1164ms
+     ✓ shows inline "Please check your filters" with field messages on API 400 without hiding grid, and Reset clears everything 948ms
+     ✓ rejects filter price above MAX_PRICE_MINOR inline without API call and displays API 400 limit errors inline 732ms
+ ✓ src/utils/filterParams.test.ts (6 tests) 15ms
+ ✓ src/utils/posterArt.test.ts (2 tests) 11ms
+ ✓ src/pages/AdminPage.test.tsx (7 tests) 7127ms
+   ✓ AdminPage and admin modals (7)
+     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 636ms
+     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1659ms
+     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 563ms
+     ✓ validates Add Seats positive integer and shows 409 started-event error inside modal 362ms
+     ✓ enforces MAX_PRICE_MINOR and MAX_SEATS in EventForm and AddSeatsModal and surfaces 409 SEAT_CAPACITY_EXCEEDED 1396ms
+     ✓ validates optional Poster image URL with live preview and submits only non-empty or changed/cleared values 2315ms
 
- Test Files  14 passed (14)
-      Tests  60 passed (60)
-   Start at  23:12:39
-   Duration  29.53s (environment 61%, setup 16%, import 10%, tests 8%, worker 3%, transform 2%)
+ Test Files  15 passed (15)
+      Tests  69 passed (69)
+   Start at  10:07:05
+   Duration  23.13s (environment 64%, setup 15%, tests 11%, import 7%, worker 2%, transform 1%)
 
-Environment  jsdom was created 14 times · 158.99s total, 61% of tracked time
+Environment  jsdom was created 15 times · 123.91s total, 64% of tracked time
              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
              learn more: https://vitest.dev/guide/improving-performance#test-environments
 
@@ -61,7 +59,7 @@ Environment  jsdom was created 14 times · 158.99s total, 61% of tracked time
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   87.27 |     83.3 |    79.5 |   88.77 |                   
+All files          |   88.34 |    84.14 |   80.84 |   89.69 |                   
  src               |       0 |      100 |       0 |       0 |                   
   App.tsx          |       0 |      100 |       0 |       0 | 5                 
   routes.tsx       |       0 |      100 |       0 |       0 | 14                
@@ -70,14 +68,15 @@ All files          |   87.27 |     83.3 |    79.5 |   88.77 |
   bookings.api.ts  |       0 |      100 |       0 |       0 | 5-16              
   client.ts        |    87.5 |     82.6 |   71.42 |    87.5 | 27-28,58,72       
   events.api.ts    |       0 |        0 |       0 |       0 | 12-53             
- ...mponents/admin |   96.59 |    86.66 |     100 |   96.34 |                   
+ ...mponents/admin |   96.73 |    86.88 |     100 |   96.51 |                   
   ...eatsModal.tsx |     100 |    84.61 |     100 |     100 | 43,56             
-  ...FormModal.tsx |   95.23 |     87.5 |     100 |   94.82 | 110-111,161       
- ...ponents/events |   87.09 |    79.31 |   76.92 |   89.65 |                   
+  ...FormModal.tsx |   95.52 |     87.5 |     100 |   95.16 | 119-120,170       
+ ...ponents/events |   90.36 |    83.33 |   82.35 |    92.2 |                   
   ...ketsModal.tsx |   83.33 |       75 |   66.66 |      90 | 98-109            
-  EventCard.tsx    |     100 |    88.88 |     100 |     100 | 22,68             
+  EventCard.tsx    |     100 |     90.9 |     100 |     100 | 23,117            
   EventFilters.tsx |      80 |       75 |   72.72 |      80 | 52,80,105-115     
-  EventGrid.tsx    |     100 |       75 |     100 |     100 | 62-69             
+  EventGrid.tsx    |     100 |       75 |     100 |     100 | 65-72             
+  EventPoster.tsx  |     100 |     90.9 |     100 |     100 | 110-115           
  ...ponents/layout |   63.41 |    57.14 |   44.44 |   65.78 |                   
   AdminRoute.tsx   |   85.71 |       75 |     100 |   85.71 | 9                 
   AuthShell.tsx    |     100 |      100 |     100 |     100 |                   
@@ -85,7 +84,7 @@ All files          |   87.27 |     83.3 |    79.5 |   88.77 |
   Navbar.tsx       |      50 |       50 |   30.76 |   52.17 | ...-44,55,115-169 
   ...Container.tsx |     100 |      100 |     100 |     100 |                   
   ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
- src/components/ui |   94.54 |    93.82 |   95.65 |      94 |                   
+ src/components/ui |   94.64 |    91.35 |   95.83 |   94.11 |                   
   Badge.tsx        |     100 |      100 |     100 |     100 |                   
   Button.tsx       |     100 |      100 |     100 |     100 |                   
   ...irmDialog.tsx |     100 |      100 |     100 |     100 |                   
@@ -98,7 +97,7 @@ All files          |   87.27 |     83.3 |    79.5 |   88.77 |
   Spinner.tsx      |       0 |        0 |       0 |       0 | 4                 
   Toast.tsx        |     100 |    66.66 |     100 |     100 | 18-21             
   badgeTones.ts    |   77.77 |       50 |     100 |   77.77 | 42-44             
-  ticket.tsx       |     100 |      100 |     100 |     100 |                   
+  ticket.tsx       |     100 |    86.66 |     100 |     100 | 87-93             
  src/config        |     100 |      100 |     100 |     100 |                   
   brand.ts         |     100 |      100 |     100 |     100 |                   
  src/context       |   88.09 |    84.61 |   88.88 |   88.09 |                   
@@ -111,15 +110,17 @@ All files          |   87.27 |     83.3 |    79.5 |   88.77 |
   AdminPage.tsx    |   85.41 |    77.77 |   82.35 |   89.13 | 93-95,238-258     
   EventsPage.tsx   |    90.9 |    81.81 |      75 |      90 | 121-124           
   LoginPage.tsx    |     100 |       85 |     100 |     100 | 20,47-50          
-  ...kingsPage.tsx |   79.31 |    85.29 |   77.77 |   85.18 | 56-58,224         
+  ...kingsPage.tsx |   79.31 |    85.29 |   77.77 |   85.18 | 57-59,238         
   NotFoundPage.tsx |       0 |      100 |       0 |       0 | 5                 
   RegisterPage.tsx |   93.93 |    86.36 |     100 |   93.75 | 37,40             
- src/utils         |   97.26 |    95.31 |     100 |    97.1 |                   
+ src/utils         |   97.04 |    94.02 |     100 |   96.89 |                   
   bookingRef.ts    |     100 |      100 |     100 |     100 |                   
-  eventForm.ts     |   94.11 |    91.52 |     100 |   94.11 | 44,57,87,105      
+  eventForm.ts     |      95 |    92.68 |     100 |      95 | 46,59,89,107      
   eventStatus.ts   |     100 |     90.9 |     100 |     100 | 36                
   filterParams.ts  |     100 |      100 |     100 |     100 |                   
   ...atDateTime.ts |     100 |      100 |     100 |     100 |                   
   formatPrice.ts   |     100 |      100 |     100 |     100 |                   
   limits.ts        |     100 |      100 |     100 |     100 |                   
+  posterArt.ts     |     100 |       50 |     100 |     100 | 45                
+  posterUrl.ts     |   93.75 |    90.32 |     100 |   93.54 | 76,79             
 -------------------|---------|----------|---------|---------|-------------------

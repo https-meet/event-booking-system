@@ -1,7 +1,7 @@
 -------------------------|---------|----------|---------|---------|-------------------
 File                     | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------------|---------|----------|---------|---------|-------------------
-All files                |   96.85 |    89.17 |     100 |   96.83 |                   
+All files                |   96.71 |     89.7 |     100 |   96.69 |                   
  src                     |     100 |    92.85 |     100 |     100 |                   
   app.ts                 |     100 |      100 |     100 |     100 |                   
   composition-root.ts    |     100 |    66.66 |     100 |     100 | 36                
@@ -18,17 +18,18 @@ All files                |   96.85 |    89.17 |     100 |   96.83 |
   bookings.routes.ts     |     100 |      100 |     100 |     100 |                   
   bookings.schemas.ts    |     100 |      100 |     100 |     100 |                   
   bookings.service.ts    |   97.61 |    95.83 |     100 |   97.56 | 82                
- src/modules/events      |   96.35 |    88.97 |     100 |   96.35 |                   
+ src/modules/events      |   96.48 |    89.72 |     100 |   96.48 |                   
   event-search.ts        |     100 |      100 |     100 |     100 |                   
   event.repository.ts    |   94.59 |    89.74 |     100 |   94.59 | 79,96             
   events.controller.ts   |     100 |      100 |     100 |     100 |                   
   events.routes.ts       |     100 |       50 |     100 |     100 | 37                
-  events.schemas.ts      |   93.47 |    89.28 |     100 |   93.47 | 29,48-52          
-  events.service.ts      |   96.29 |    83.72 |     100 |   96.29 | 157,201           
+  events.schemas.ts      |   94.33 |    88.23 |     100 |   94.33 | 30,49-53          
+  events.service.ts      |   96.29 |    87.23 |     100 |   96.29 | 162,206           
  src/modules/users       |    90.9 |       75 |     100 |    90.9 |                   
   user.repository.ts     |    90.9 |       75 |     100 |    90.9 | 50                
- src/shared              |     100 |      100 |     100 |     100 |                   
+ src/shared              |   94.28 |    90.32 |     100 |   94.11 |                   
   limits.ts              |     100 |      100 |     100 |     100 |                   
+  poster-url.ts          |   93.93 |    90.32 |     100 |   93.75 | 75,78             
  src/shared/errors       |     100 |       75 |     100 |     100 |                   
   AppError.ts            |     100 |       75 |     100 |     100 | 53                
  src/shared/middleware   |   92.98 |    91.66 |     100 |   92.85 |                   
@@ -42,34 +43,34 @@ All files                |   96.85 |    89.17 |     100 |   96.83 |
   TokenService.ts        |    87.5 |    77.77 |     100 |    87.5 | 37,43             
 -------------------------|---------|----------|---------|---------|-------------------
 
-PASS tests/integration/events.routes.test.ts
-PASS tests/unit/events.schemas.test.ts
-PASS tests/unit/events.service.test.ts
+PASS tests/integration/events.routes.test.ts (5.522 s)
 PASS tests/integration/bookings.routes.test.ts
-PASS tests/integration/seed-admin.test.ts
-PASS tests/integration/auth.routes.test.ts
 PASS tests/integration/event.repository.test.ts
+PASS tests/integration/auth.routes.test.ts
 PASS tests/integration/booking.repository.test.ts
+PASS tests/integration/seed-admin.test.ts
 PASS tests/integration/user.repository.test.ts
-PASS tests/integration/auth.middleware.routes.test.ts
-PASS tests/integration/health.routes.test.ts
 PASS tests/integration/db-reset.test.ts
-PASS tests/integration/cors.test.ts
-PASS tests/integration/error-handling.routes.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
 PASS tests/unit/bookings.schemas.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/integration/cors.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/unit/bookings.service.test.ts
 PASS tests/unit/env.test.ts
 PASS tests/unit/auth.schemas.test.ts
-PASS tests/unit/auth.middleware.test.ts
 PASS tests/unit/tokenService.test.ts
-PASS tests/unit/bookings.service.test.ts
-PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/auth.middleware.test.ts
 PASS tests/unit/auth.service.test.ts
+PASS tests/unit/clock.test.ts
+PASS tests/unit/errorHandler.test.ts
 PASS tests/unit/passwordHasher.test.ts
 PASS tests/unit/errors.test.ts
-PASS tests/unit/clock.test.ts
 
 Test Suites: 25 passed, 25 total
-Tests:       113 passed, 113 total
+Tests:       117 passed, 117 total
 Snapshots:   0 total
-Time:        15.68 s, estimated 27 s
+Time:        15.059 s, estimated 40 s
 Ran all test suites.
