@@ -226,7 +226,7 @@ Generated from fresh sequential `npm run test:report` runs on `release/prep`:
   - Services: `auth.service.ts` **100% lines**, `events.service.ts` **96.29% lines**, `bookings.service.ts` **97.56% lines**
   - Full reports: [backend-test-report.txt](docs/test-report/backend-test-report.txt) · [backend-coverage.txt](docs/test-report/backend-coverage.txt)
 - **Frontend:** **18 / 18 test files passed**, **81 / 81 tests passed** (`vitest run`)
-  - Coverage (`All files`): **89.17% Statements · 84.98% Branches · 82.62% Functions · 90.43% Lines**
+  - Coverage (`All files`): **89.14% Statements · 85.04% Branches · 82.47% Functions · 90.41% Lines**
   - Full report: [frontend-test-report.txt](docs/test-report/frontend-test-report.txt)
 
 ---
@@ -264,7 +264,7 @@ Full request/response schemas, error codes, and field constraints live in [docs/
 | **Admin Panel (`1440×900`)** | **Admin Add Event Form** |
 | ![Admin panel table](docs/screenshots/07-admin-panel.png) | ![Admin Add Event modal](docs/screenshots/08-admin-event-form.png) |
 | **Mobile Events View (`375×812`)** | |
-| ![Mobile events card view](docs/screenshots/09-mobile-events.png) | |
+| <img src="docs/screenshots/09-mobile-events.png" alt="Mobile events card view" width="300" /> | |
 
 ---
 
@@ -318,32 +318,36 @@ Example real **RED → GREEN → REFACTOR** cycles from `git log`:
 
 ---
 
-## Credits
-
-Three interactive UI components were adapted from MIT-licensed elements on [Uiverse.io](https://uiverse.io/) and restyled into **CrowdLine** tokens (`paper`, `surface`, `ink`, `ticket`, `accent`), typography, `prefers-reduced-motion`, and accessibility controls:
-
-- **Holographic Ticket (`HolographicTicket.tsx`):** Adapted from [dexter-st — `slippery-bird-76`](https://uiverse.io/dexter-st/slippery-bird-76) (`MIT License, Copyright (c) dexter-st`)
-- **Card `"Book"` Button (`BookActionButton.tsx`):** Adapted from [eleventhday — `tidy-fox-94`](https://uiverse.io/eleventhday/tidy-fox-94) (`MIT License, Copyright (c) cssbuttons-io, eleventhday`)
-- **Navbar `"Logout"` Button (`LogoutButton.tsx`):** Adapted from [kennyotsu-monochromia — `spicy-quail-62`](https://uiverse.io/kennyotsu-monochromia/spicy-quail-62) (`MIT License, Copyright (c) vinodjangid07, kennyotsu-monochromia`)
-
----
-
 ## My AI Usage
 
-<!-- STUDENT: rewrite this section in your own words, then delete this line -->
+### Tools I used
+- Claude: brainstorming, planning, understanding the requirements, writing the project documents,
+  designing the new UI, and helping me write prompts and check the agent's plans.
+- Google Antigravity (Gemini 4 Hydrogen): writing the code, tests and docs.
 
-### 1. Tools Used
-- **Claude:** Used during upfront planning to analyze the assessment prompt, derive requirement IDs (`E-01`..`E-11`, `BR-01`..`BR-05`, `F-01`..`F-08`), draft the technical specifications in `docs/ai-context/`, establish design direction, and review agent output.
-- **Google Antigravity (Gemini models):** Used as the pair-programming coding agent across implementation, TDD test authoring, UI refinement, debugging, and documentation, recorded chronologically in [docs/AI-USAGE-LOG.md](docs/AI-USAGE-LOG.md) and linked via `Co-authored-by` trailers on commits.
+### How I used them
+I first used Claude to turn the requirements into documents in `docs/ai-context`.
+Antigravity worked from those documents and the rules in `AGENTS.md`, mostly by
+writing a failing test first and then the code to pass it.
 
-### 2. How I Used Them
-I enforced a strict workflow through [AGENTS.md](AGENTS.md) so the AI never skipped straight to production code:
-- **Planning & specs:** Drafted architecture, API contracts, error codes, and TDD checklists in `docs/ai-context/` before writing code (`prompts/2026-12-11_claude_planning-session.md`).
-- **TDD cycles:** For each requirement, I asked Google Antigravity to write one failing test first (`RED` commit), implement the minimal code (`GREEN` commit), and extract clean helpers (`REFACTOR` commit) — for example, separating `BookingService` domain rules from atomic `PrismaBookingRepository` transaction outcomes, writing concurrent `Promise.all` booking/cancel race tests, and building frontend utilities (`eventStatus`, `filterParams`, `password`) test-first.
-- **Unedited audit trail:** All AI conversations are saved raw in `prompts/` alongside `Co-authored-by` Git commit trailers committed with `--cleanup=verbatim` to preserve the required two blank lines.
+The AI wrote most of the code. My part was deciding what to build, setting the
+rules, approving plans, checking commits and test results, and testing the app in
+the browser. Some problems I found that way:
+- A wrong date range in the filters replaced all events with an error page.
+- A very large price in search caused a server error.
+- The date fields, filter alignment and booking popup looked wrong on screen.
+- Login and Register cards were different sizes.
 
-### 3. Reflection on Impact & Mistakes Caught
-AI acceleration dramatically sped up boilerplate (Prisma 7 adapter config, strict TypeScript/Express wiring, RTL fixtures, and responsive CSS tokens), letting me focus on domain edge cases, manual browser verification, and design review. Working with AI also required catching and correcting several real mistakes:
-- **Tests adjusted after failed GREEN runs:** During Phase 7 and poster development, I caught a currency formatting mismatch in `MyBookingsPage.test.tsx` (`₹3,000.00` vs whole-rupee `₹3,000`), duplicate `aria-label` / `<text>` collisions in `EventPoster` / `PasswordInput` queries, and strictly guarded test integrity by banning silent edits to existing tests without explicit approval.
-- **Manual bugs missed by initial unit/happy-path tests:** Browser testing exposed (1) entering an invalid filter range (`dateFrom > dateTo`) wiping the entire events grid into a full-page error screen (`fix/filter-validation`), and (2) an extreme `maxPrice=524444444400000` search query triggering a `500 Internal Server Error` from PostgreSQL 32-bit `Int` overflow (`fix/numeric-limits`), both of which I had reproduced with failing regression tests first.
-- **Environment & tooling gotchas caught by hand:** Caught `.env` `dotenv` truncating unquoted `#` characters inside passwords (`AdminPass#2026`), Express 5 read-only `req.query`, Windows `.git/index.lock` sandbox restrictions, and verified every Quick Start / test command in a clean clone against real CLI output rather than trusting documentation from memory.
+For the UI I rejected the first designs until it felt like a ticket booking site.
+I also added stronger password rules. I tried some UI snippets from Uiverse.io,
+then replaced them with our own styles because the assessment does not allow copied code.
+
+### What I learned
+The AI made me much faster, but its work still needed checking. For example, it
+first installed a Prisma version that did not match the client, and a `#` in the
+admin password cut the value short in `.env`.
+
+I also learned why seat booking is done inside a database transaction, so two
+people cannot book the same last seats.
+
+Commits with AI help have a co-author line.
