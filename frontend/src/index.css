@@ -158,11 +158,221 @@ body:has([aria-modal='true']) .toast-stack {
   animation: auth-seat-fill-cycle 12s ease-in-out infinite;
 }
 
+/*
+From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/slippery-bird-76
+MIT License, Copyright (c) dexter-st
+*/
+.holo-ticket {
+  --holo-width: 172px;
+  --holo-height: 224px;
+  --holo-perf-size: 10px;
+  --holo-cutout-y: 62px;
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.65rem;
+  grid-template-areas:
+    'header'
+    'body'
+    'footer';
+
+  width: var(--holo-width);
+  height: var(--holo-height);
+  padding: var(--holo-perf-size) 0;
+  overflow: hidden;
+
+  filter: drop-shadow(0 2px 1px #00000025) drop-shadow(0 6px 8px #00000030)
+    drop-shadow(0 16px 18px #00000025);
+  animation: holo-ticket-float 3s ease infinite;
+  will-change: transform, filter;
+}
+
+@keyframes holo-ticket-float {
+  50% {
+    filter: drop-shadow(0 4px 3px #00000018) drop-shadow(0 10px 12px #00000025)
+      drop-shadow(0 24px 26px #00000020);
+    transform: translateY(-6px) scale(1.02);
+  }
+}
+
+.holo-ticket-filter {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.holo-ticket-bg {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-ticket);
+  mask:
+    radial-gradient(
+      circle at 50% 0,
+      #fff0 calc(var(--holo-perf-size) - 4px),
+      #000 calc(var(--holo-perf-size) - 3px)
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      #fff0 calc(var(--holo-perf-size) - 4px),
+      #000 calc(var(--holo-perf-size) - 3px)
+    ),
+    radial-gradient(circle 7px at left center, #000 98%, #0000 100%),
+    radial-gradient(circle 7px at right center, #000 98%, #0000 100%),
+    repeating-linear-gradient(90deg, #000 8px, #000 13px, #0000 14px, #0000 20px);
+  mask-repeat: repeat-x, repeat-x, no-repeat, no-repeat, repeat-x;
+  mask-size:
+    calc(var(--holo-perf-size) * 2) 100%,
+    calc(var(--holo-perf-size) * 2) 100%,
+    14px 14px,
+    14px 14px,
+    10px 2px;
+  mask-position:
+    calc(0.5 * var(--holo-perf-size)) top,
+    calc(0.5 * var(--holo-perf-size)) bottom,
+    left var(--holo-cutout-y),
+    right var(--holo-cutout-y),
+    0 calc(var(--holo-cutout-y) + 6px);
+  mask-composite: intersect, exclude, add, add;
+}
+
+.holo-ticket-surface {
+  background-image: linear-gradient(
+    145deg,
+    rgba(251, 250, 248, 0.35) 0%,
+    #f2b705 42%,
+    #e5ac04 72%,
+    rgba(251, 250, 248, 0.28) 100%
+  );
+}
+
+.holo-ticket-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 72% 20%, rgba(255, 252, 232, 0.45), transparent 60%);
+}
+
+.holo-ticket-surface::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(251, 250, 248, 0) 0%,
+    rgba(251, 250, 248, 0.42) 50%,
+    rgba(251, 250, 248, 0) 100%
+  );
+  background-position: 0 0;
+  background-size: 100% 300%;
+  background-repeat: repeat;
+  animation: holo-ticket-sheen-move 3s ease-in-out infinite alternate;
+}
+
+@keyframes holo-ticket-sheen-move {
+  to {
+    background-position: 0 360px;
+  }
+}
+
+.holo-ticket-header {
+  position: relative;
+  grid-area: header;
+  z-index: 1;
+  margin: 0.35rem 0.75rem 0;
+  padding-top: 0.2rem;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--color-ink);
+  text-transform: uppercase;
+}
+
+.holo-ticket-scissor {
+  position: absolute;
+  top: 2.35rem;
+  right: 0.1rem;
+  rotate: 180deg;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--color-ink);
+  opacity: 0.45;
+}
+
+.holo-ticket-body {
+  grid-area: body;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0.75rem;
+  padding: 0.5rem 0.25rem 0;
+  text-align: center;
+}
+
+.holo-ticket-brand {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--color-ink);
+  text-transform: uppercase;
+}
+
+.holo-ticket-footer {
+  grid-area: footer;
+  z-index: 1;
+  margin: 0 0.75rem 0.65rem;
+}
+
+.holo-ticket-barcode-wrap {
+  display: flex;
+  justify-content: center;
+  padding-right: 74px;
+}
+
+.holo-ticket-barcode {
+  width: 0;
+  height: 26px;
+  box-shadow:
+    0 0 0 1px var(--color-ink),
+    5px 0 0 1px var(--color-ink),
+    7px 0 0 1px var(--color-ink),
+    11px 0 0 1px var(--color-ink),
+    15px 0 0 1px var(--color-ink),
+    16px 0 0 1px var(--color-ink),
+    22px 0 0 1px var(--color-ink),
+    27px 0 0 1px var(--color-ink),
+    30px 0 0 1px var(--color-ink),
+    35px 0 0 1px var(--color-ink),
+    36px 0 0 1px var(--color-ink),
+    39px 0 0 1px var(--color-ink),
+    43px 0 0 1px var(--color-ink),
+    47px 0 0 1px var(--color-ink),
+    50px 0 0 1px var(--color-ink),
+    55px 0 0 1px var(--color-ink),
+    59px 0 0 1px var(--color-ink),
+    60px 0 0 1px var(--color-ink),
+    64px 0 0 1px var(--color-ink),
+    69px 0 0 1px var(--color-ink),
+    70px 0 0 1px var(--color-ink),
+    74px 0 0 1px var(--color-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .auth-ticket-print {
+  .auth-ticket-print,
+  .holo-ticket {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+
+  .holo-ticket-surface::after {
+    animation: none;
   }
 
   .auth-seat-dot,
