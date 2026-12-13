@@ -17,14 +17,14 @@ describe('validateBody and auth schemas', () => {
     const { req, next } = runValidateBody(registerSchema, {
       name: '  Meet Chauhan  ',
       email: '  Meet.User@Example.COM ',
-      password: 'Password123',
+      password: 'Password123!',
     });
 
     expect(next).toHaveBeenCalledWith();
     expect(req.body).toEqual({
       name: 'Meet Chauhan',
       email: 'meet.user@example.com',
-      password: 'Password123',
+      password: 'Password123!',
     });
   });
 
@@ -32,7 +32,7 @@ describe('validateBody and auth schemas', () => {
     const { next } = runValidateBody(registerSchema, {
       name: 'Meet',
       email: 'meet@example.com',
-      password: 'Password123',
+      password: 'Password123!',
       role: 'ADMIN',
     });
 
@@ -54,6 +54,35 @@ describe('validateBody and auth schemas', () => {
     expect(err.details?.map((d) => d.field)).toEqual(
       expect.arrayContaining(['name', 'email', 'password']),
     );
+  });
+
+  it.each([
+    ['missing uppercase', 'password1!'],
+    ['missing lowercase', 'PASSWORD1!'],
+    ['missing number', 'Password!'],
+    ['missing special character', 'Password123'],
+    ['space instead of special character', 'Password 1'],
+    ['fewer than 8 characters', 'Pass1!'],
+  ])('rejects register password when %s', (_caseName, weakPassword) => {
+    const { next } = runValidateBody(registerSchema, {
+      name: 'Meet',
+      email: 'meet@example.com',
+      password: weakPassword,
+    });
+
+    const err = (next as jest.Mock).mock.calls[0][0] as ValidationError;
+    expect(err).toBeInstanceOf(ValidationError);
+    expect(err.statusCode).toBe(400);
+    expect(err.details?.map((d) => d.field)).toContain('password');
+  });
+
+  it('keeps loginSchema free of registration complexity rules', () => {
+    const { next } = runValidateBody(loginSchema, {
+      email: 'user@example.com',
+      password: 'weak',
+    });
+
+    expect(next).toHaveBeenCalledWith();
   });
 
   it('rejects missing fields on login payload', () => {
