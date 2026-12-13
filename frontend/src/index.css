@@ -70,3 +70,52 @@
     }
   }
 }
+
+@keyframes auth-ticket-print {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-seat-cycle {
+  0%,
+  12%,
+  40%,
+  100% {
+    background-color: var(--color-line-strong);
+  }
+  18%,
+  34% {
+    background-color: var(--color-ticket);
+  }
+}
+
+.auth-ticket-print {
+  animation: auth-ticket-print 600ms ease-out both;
+}
+
+.auth-seat-dot {
+  background-color: var(--color-line-strong);
+  animation: auth-seat-cycle 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-ticket-print {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .auth-seat-dot {
+    animation: none;
+  }
+
+  .auth-seat-dot--static {
+    background-color: var(--color-ticket);
+  }
+}

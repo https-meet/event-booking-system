@@ -2,7 +2,7 @@ import { FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { ApiError } from '../api/client';
-import { AuthShell } from '../components/layout/AuthShell';
+import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { PasswordInput } from '../components/ui/PasswordInput';
@@ -58,7 +58,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthShell title="Create account" subtitle="It takes a minute. You can book right after.">
+    <AuthLayout title="Create account" subtitle="It takes a minute. You can book right after.">
       {apiError && (
         <div
           role="alert"
@@ -94,7 +94,6 @@ export function RegisterPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             error={fieldErrors.password}
-            placeholder="Minimum 8 characters"
           />
           <p
             className={`flex items-center gap-1.5 text-xs ${
@@ -116,6 +115,6 @@ export function RegisterPage() {
           Sign in
         </Link>
       </p>
-    </AuthShell>
+    </AuthLayout>
   );
 }

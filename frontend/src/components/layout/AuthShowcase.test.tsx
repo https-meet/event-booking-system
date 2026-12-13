@@ -9,8 +9,8 @@ describe('AuthShowcase', () => {
 
     expect(root).toHaveAttribute('aria-hidden', 'true');
     expect(root?.textContent).toContain('Sample seats. Pick yours after you sign in.');
-    expect(container.querySelectorAll('button, a, input, select, textarea, [tabindex]')).toHaveLength(
-      0,
-    );
+    expect(
+      container.querySelectorAll('button, a, input, select, textarea, [tabindex]'),
+    ).toHaveLength(0);
   });
 });
