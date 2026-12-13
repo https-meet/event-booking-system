@@ -39,23 +39,29 @@
 
 ## Phase 7 — My Bookings and Admin — F-06, F-07
 - [x] My Bookings with Cancel, Admin table + forms + add seats + delete confirm
-- [ ] Checkpoint
+- [x] Checkpoint (merged to `main`)
 
 ## Phase 8 — Polish, README, report — F-08, D-02
-- [ ] Responsive pass, accessibility pass, design polish
-- [ ] Seed realistic demo events (script, not committed secrets)
-- [ ] Screenshots to `docs/screenshots/`
-- [ ] `npm run test:report` for backend and frontend → `docs/test-report/`
-- [ ] README complete
-- [ ] `docs/INTERVIEW-NOTES.md` complete; student reads all walkthroughs
+- [x] Responsive pass, accessibility pass, design polish (Box Office system, posters, auth upgrade, CrowdLine rename)
+- [x] Seed realistic demo events (script, not committed secrets)
+- [x] Screenshots to `docs/screenshots/` (`01-login.png` … `09-mobile-events.png`)
+- [x] `npm run test:report` for backend and frontend → `docs/test-report/`
+- [x] README complete (excluding final student rewrite of "My AI Usage")
+- [ ] `docs/INTERVIEW-NOTES.md` complete (done); student reads all walkthroughs and rewrites "My AI Usage"
 
 ## Phase 9 — Bonus: CI/CD and deployment — D-04, D-05
-- [ ] `.github/workflows/ci.yml`
+- [x] `.github/workflows/ci.yml`
 - [ ] Deploy Postgres, backend, frontend
 
 ## Phase 10 — Final QA and submit
-- [ ] Fresh clone test
-- [ ] `git status` clean; no `.env` committed; `.env.example` present
-- [ ] `prompts/` contains every session, unedited
-- [ ] Commit history shows Red/Green/Refactor and co-author trailers
+- [ ] Fresh clone test (pending run on `release/prep`)
+- [x] No `.env` committed; `.env.example` files present
+- [ ] `prompts/` contains every session, unedited (student exports remaining sessions before submit)
+- [x] Commit history shows Red/Green/Refactor and co-author trailers
 - [ ] Submit GitHub link or `.bundle`
+
+## Requirement Coverage (E-01…E-11, BR-01…BR-05, F-01…F-08, P-01…P-06)
+- [x] E-01 … E-11 implemented and verified by automated tests
+- [x] BR-01 … BR-05 enforced in domain/services and tested (incl. concurrency & seats unchanged on errors)
+- [x] F-01 … F-08 implemented and verified by Vitest + RTL and Chrome visual checks
+- [x] P-01 … P-06 followed (strict TDD, coverage reports, clean modular architecture, co-author trailers)
