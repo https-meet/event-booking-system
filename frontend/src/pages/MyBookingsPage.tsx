@@ -4,6 +4,7 @@ import { Calendar, MapPin } from 'lucide-react';
 import { cancelBookingApi } from '../api/bookings.api';
 import { ApiError } from '../api/client';
 import { PageContainer } from '../components/layout/PageContainer';
+import { EventPoster } from '../components/events/EventPoster';
 import { Badge } from '../components/ui/Badge';
 import { getCategoryTone } from '../components/ui/badgeTones';
 import { Button } from '../components/ui/Button';
@@ -167,38 +168,51 @@ export function MyBookingsPage() {
                   </>
                 }
               >
-                <div className="space-y-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={getCategoryTone(booking.event.category)}>
-                      {booking.event.category}
-                    </Badge>
-                    <Badge tone={isConfirmed ? 'success' : 'muted'}>
-                      {isConfirmed ? 'Confirmed' : 'Cancelled'}
-                    </Badge>
-                    <span className="font-mono text-xs text-ink-3">{booking.event.code}</span>
-                    <span className="font-mono text-xs text-ink-3">
-                      REF {shortBookingRef(booking.id)}
-                    </span>
+                <div className="flex items-start gap-3.5">
+                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xs border border-line bg-paper">
+                    <EventPoster
+                      code={booking.event.code}
+                      category={booking.event.category}
+                      name={booking.event.name}
+                      imageUrl={booking.event.imageUrl}
+                      muted={!isConfirmed}
+                      size="thumb"
+                    />
                   </div>
 
-                  <h2 className="font-display text-2xl leading-tight font-bold text-ink">
-                    {booking.event.name}
-                  </h2>
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone={getCategoryTone(booking.event.category)}>
+                        {booking.event.category}
+                      </Badge>
+                      <Badge tone={isConfirmed ? 'success' : 'muted'}>
+                        {isConfirmed ? 'Confirmed' : 'Cancelled'}
+                      </Badge>
+                      <span className="font-mono text-xs text-ink-3">{booking.event.code}</span>
+                      <span className="font-mono text-xs text-ink-3">
+                        REF {shortBookingRef(booking.id)}
+                      </span>
+                    </div>
 
-                  <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
-                    <span className="flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-                      {booking.event.venue}
-                    </span>
-                    <span className="flex items-center gap-1.5">
-                      <Calendar className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-                      {formatDateTime(booking.event.startsAt)}
-                    </span>
+                    <h2 className="font-display text-2xl leading-tight font-bold text-ink">
+                      {booking.event.name}
+                    </h2>
+
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
+                      <span className="flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
+                        {booking.event.venue}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <Calendar className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
+                        {formatDateTime(booking.event.startsAt)}
+                      </span>
+                    </div>
+
+                    <p className="font-mono text-xs text-ink-3">
+                      Booked on <span>{formatDateTime(booking.bookedAt)}</span>
+                    </p>
                   </div>
-
-                  <p className="font-mono text-xs text-ink-3">
-                    Booked on <span>{formatDateTime(booking.bookedAt)}</span>
-                  </p>
                 </div>
               </Ticket>
             );
