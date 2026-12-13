@@ -131,6 +131,19 @@ body:has([aria-modal='true']) .toast-stack {
   }
 }
 
+@keyframes auth-seat-fill-cycle {
+  0%,
+  12%,
+  40%,
+  100% {
+    fill: var(--color-line-strong);
+  }
+  18%,
+  34% {
+    fill: var(--color-ticket);
+  }
+}
+
 .auth-ticket-print {
   animation: auth-ticket-print 600ms ease-out both;
 }
@@ -140,6 +153,11 @@ body:has([aria-modal='true']) .toast-stack {
   animation: auth-seat-cycle 12s ease-in-out infinite;
 }
 
+.auth-seat-rect {
+  fill: var(--color-line-strong);
+  animation: auth-seat-fill-cycle 12s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-ticket-print {
     animation: none;
@@ -147,11 +165,16 @@ body:has([aria-modal='true']) .toast-stack {
     transform: none;
   }
 
-  .auth-seat-dot {
+  .auth-seat-dot,
+  .auth-seat-rect {
     animation: none;
   }
 
   .auth-seat-dot--static {
     background-color: var(--color-ticket);
+  }
+
+  .auth-seat-rect--static {
+    fill: var(--color-ticket);
   }
 }

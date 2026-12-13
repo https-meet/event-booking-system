@@ -18,20 +18,20 @@ export function AuthLayout({
 }) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto grid w-full max-w-[1024px] grid-cols-1 overflow-hidden rounded-xs border border-ink bg-surface lg:h-[640px] lg:min-h-[640px] lg:grid-cols-12">
-        <aside className="flex flex-col justify-between bg-ink p-6 text-paper lg:col-span-5 lg:p-8">
+      <div className="mx-auto grid w-full max-w-[1024px] grid-cols-1 overflow-hidden rounded-xs border border-ink bg-surface lg:h-[660px] lg:min-h-[660px] lg:grid-cols-12">
+        <aside className="hidden bg-ink p-7 text-paper lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-8">
           <div>
             <p className="font-mono text-xs tracking-widest text-ticket uppercase">{BRAND_NAME}</p>
-            <h2 className="mt-2.5 font-display text-3xl leading-none font-bold tracking-tight uppercase lg:text-[44px]">
+            <h2 className="mt-2.5 font-display text-3xl leading-none font-bold tracking-tight uppercase lg:text-[42px]">
               Your seat is waiting.
             </h2>
           </div>
 
-          <div className="my-6 hidden lg:block">
+          <div className="my-4">
             <AuthShowcase />
           </div>
 
-          <div className="hidden space-y-1 border-t border-dashed border-line-strong pt-3 font-mono text-xs text-paper/80 lg:block">
+          <div className="space-y-1 border-t border-dashed border-line-strong pt-3 font-mono text-xs text-paper/80">
             <p>Times shown in your local time</p>
             <p>Cancel any time before the event starts</p>
             <p>Seats are held the moment you book</p>
