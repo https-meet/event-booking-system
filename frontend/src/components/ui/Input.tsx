@@ -29,7 +29,7 @@ export function Input({ label, error, endAdornment, id, className = '', ...props
     <div className="space-y-1.5">
       <label
         htmlFor={inputId}
-        className="block text-xs font-semibold tracking-wider text-ink-2 uppercase"
+        className="block text-[11px] font-semibold tracking-wider text-ink-2 uppercase"
       >
         {label}
       </label>

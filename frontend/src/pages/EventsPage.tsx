@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
 import { BookTicketsModal } from '../components/events/BookTicketsModal';
 import { EventFilters } from '../components/events/EventFilters';
 import { EventGrid } from '../components/events/EventGrid';
 import { PageContainer } from '../components/layout/PageContainer';
+import { Button } from '../components/ui/Button';
 import { Toast, ToastMessage } from '../components/ui/Toast';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { useEvents } from '../hooks/useEvents';
@@ -72,37 +74,42 @@ export function EventsPage() {
         </div>
       )}
 
-      <section className="pb-8">
+      <section className="pb-3">
         <p className="font-mono text-xs tracking-wider text-ink-3 uppercase">{todayLabel}</p>
-        <h1 className="mt-2 font-display text-4xl leading-none font-bold tracking-tight text-ink uppercase sm:text-[56px]">
+        <h1 className="mt-1 font-display text-[40px] leading-none font-bold tracking-tight text-ink uppercase sm:text-[44px]">
           What&apos;s on.
         </h1>
-        <div className="mt-3 h-1 w-16 bg-ticket" aria-hidden="true" />
-        <p className="mt-3 max-w-2xl text-[15px] text-ink-2">
+        <div className="mt-2 h-1 w-14 bg-ticket" aria-hidden="true" />
+        <p className="mt-2 max-w-2xl text-sm text-ink-2">
           Concerts, conferences, matches and plays. Pick a date, pick your seats.
         </p>
 
-        <div className="mt-6">
+        <div className="mt-3">
           <EventFilters
             draft={draft}
             errors={liveValidation.errors}
             serverError={liveValidation.isValid ? filterError : null}
             onChange={setDraft}
-            onReset={handleResetFilters}
           />
         </div>
       </section>
 
-      <section aria-label="Upcoming events list" className="pt-4">
-        <div className="mb-6 flex items-baseline justify-between border-b border-line pb-3">
-          <h2 className="font-display text-[32px] leading-tight font-bold tracking-tight text-ink uppercase">
+      <section aria-label="Upcoming events list" className="pt-2">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-2.5">
+          <h2 className="font-display text-[28px] leading-tight font-bold tracking-tight text-ink uppercase">
             Upcoming events
           </h2>
-          {!loading && !error && (
-            <span className="font-mono text-xs text-ink-3 tabular-nums">
-              {events.length} {events.length === 1 ? 'event' : 'events'}
-            </span>
-          )}
+          <div className="flex items-center gap-3">
+            {!loading && !error && (
+              <span className="font-mono text-xs text-ink-3 tabular-nums">
+                {events.length} {events.length === 1 ? 'event' : 'events'}
+              </span>
+            )}
+            <Button variant="ghost" size="sm" onClick={handleResetFilters}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Reset filters
+            </Button>
+          </div>
         </div>
 
         <EventGrid

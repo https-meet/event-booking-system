@@ -16,6 +16,9 @@
   --color-danger: #b42318;
   --color-success: #1f6b3a;
   --color-caution: #8a5300;
+  --color-accent: #f26b1d;
+  --color-accent-hover: #e0600f;
+  --color-accent-pressed: #d9580a;
 
   --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
@@ -27,6 +30,29 @@
     font-family: var(--font-sans);
     background-color: var(--color-paper);
     color: var(--color-ink);
+  }
+
+  input[type='date'] {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  input[type='date']::-webkit-datetime-edit,
+  input[type='date']::-webkit-datetime-edit-fields-wrapper,
+  input[type='date']::-webkit-datetime-edit-day-field,
+  input[type='date']::-webkit-datetime-edit-month-field,
+  input[type='date']::-webkit-datetime-edit-year-field,
+  input[type='date']::-webkit-datetime-edit-text {
+    color: var(--color-ink);
+    text-transform: none;
+    letter-spacing: normal;
+    padding: 0;
+  }
+
+  input[type='date']::-webkit-datetime-edit-day-field,
+  input[type='date']::-webkit-datetime-edit-month-field,
+  input[type='date']::-webkit-datetime-edit-year-field {
+    min-width: 1.5ch;
   }
 
   :focus-visible {

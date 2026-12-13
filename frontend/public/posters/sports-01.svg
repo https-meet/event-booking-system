@@ -1,13 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Sports 01 poster">
-  <rect width="400" height="500" fill="#2E6B3E" />
-  <rect x="24" y="24" width="352" height="452" fill="none" stroke="#F3F1EC" stroke-width="3" />
-  <line x1="24" y1="250" x2="376" y2="250" stroke="#F3F1EC" stroke-width="2" />
-  <circle cx="200" cy="250" r="68" fill="none" stroke="#F3F1EC" stroke-width="2" />
-  <rect x="130" y="24" width="140" height="52" fill="none" stroke="#F3F1EC" stroke-width="2" />
-  <rect x="44" y="96" width="84" height="12" fill="#F2B705" />
-  <text x="44" y="218" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="136" font-weight="800" letter-spacing="-4">01</text>
-  <rect x="44" y="318" width="148" height="28" fill="#16181D" />
-  <text x="54" y="337" fill="#F2B705" font-family="ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="2">STADIUM PASS</text>
-  <text x="44" y="400" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="2">SPORTS</text>
-  <text x="44" y="440" fill="#F3F1EC" font-family="ui-monospace, monospace" font-size="15" font-weight="600" letter-spacing="3">FIXTURE NIGHT</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Sports poster">
+  <rect width="800" height="500" fill="#2E6B3E" />
+  <circle cx="585" cy="235" r="140" fill="none" stroke="#F2B705" stroke-width="24" />
+  <text x="48" y="440" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="3">SPORTS</text>
 </svg>

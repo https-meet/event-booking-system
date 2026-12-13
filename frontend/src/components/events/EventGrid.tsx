@@ -10,15 +10,15 @@ function EventTicketSkeleton() {
       aria-hidden="true"
       className="flex animate-pulse flex-col overflow-hidden rounded-xs border border-line bg-surface"
     >
-      <div className="aspect-[4/5] w-full bg-line/60" />
+      <div className="aspect-[16/10] w-full bg-line/60" />
       <div className="border-t border-dashed border-line-strong" />
-      <div className="flex-1 space-y-3 p-5">
+      <div className="flex-1 space-y-2.5 p-4">
         <div className="h-4 w-24 bg-line/80" />
         <div className="h-6 w-3/4 bg-line" />
         <div className="h-4 w-1/2 bg-line/60" />
-        <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+        <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
           <div className="h-6 w-20 bg-line" />
-          <div className="h-9 w-20 bg-line" />
+          <div className="h-8 w-20 bg-line" />
         </div>
       </div>
     </div>

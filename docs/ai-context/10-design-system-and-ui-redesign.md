@@ -42,10 +42,11 @@ Define as Tailwind v4 theme tokens in `src/index.css` (`@theme { --color-paper: 
 | `danger` | `#B42318` | errors, destructive, "Sold out" stamp |
 | `success` | `#1F6B3A` | Confirmed, success toast |
 | `caution` | `#8A5300` | "Few left" text and bar |
+| `accent` | `#F26B1D` | **Purchase actions only**: card `Book` button and `Confirm booking` modal button (hover `#E0600F`, pressed `#D9580A`, ink text, 1px ink border) |
 
-Measured WCAG contrast ratios: ink on paper 15.7, ink on surface 17.0, ink-2 on paper 7.6, **ink-3 on paper 4.8** (use only for text ≥ 14px), ink on ticket yellow 9.8, white on concert 6.0, white on conference 11.5, white on sports 6.4, white on theatre 10.9, danger on surface 6.3, success on surface 6.3, caution on surface 6.1. `line` (1.3:1) is decorative only. Interactive input borders use `line-strong` (3.3:1). If the agent adjusts any hex, it must re-verify these pairings with a small script and record the results in the walkthrough.
+Measured WCAG contrast ratios: ink on paper 15.7, ink on surface 17.0, ink-2 on paper 7.6, **ink-3 on paper 4.8** (use only for text ≥ 14px), ink on ticket yellow 9.8, **ink on accent `#F26B1D` 5.83**, **ink on accent hover `#E0600F` 4.95**, white on concert 6.0, white on conference 11.5, white on sports 6.4, white on theatre 10.9, danger on surface 6.3, success on surface 6.3, caution on surface 6.1. `line` (1.3:1) is decorative only. Interactive input borders use `line-strong` (3.3:1). If the agent adjusts any hex, it must re-verify these pairings with a small script and record the results in the walkthrough.
 
-Usage rules: backgrounds are `paper`/`surface` only. Colour appears in (a) category stubs, (b) the yellow accent, (c) state colours. Primary buttons are **ink**, not a brand colour.
+Usage rules: backgrounds are `paper`/`surface` only. Colour appears in (a) category stubs, (b) the yellow accent, (c) state colours, (d) `accent = purchase actions only` (`Book` and `Confirm booking`). All other primary buttons stay **ink**.
 
 ## 4. Typography
 
@@ -82,7 +83,7 @@ A horizontal **ticket card**: left **stub** (date) and right **body** (details),
 
 | Component | Spec |
 |---|---|
-| `Button` | Height 40px (sm 32px), `rounded-xs`, 14px/500. `primary`: ink bg, paper text, hover `#2B2E35`. `secondary`: transparent, 1px ink border. `ghost`: no border, underline on hover. `danger`: danger bg, white text. Disabled: `line` bg, `ink-3` text, `cursor-not-allowed` (used for Sold out/Started). Loading keeps the spinner, same props |
+| `Button` | Height 40px (sm 32px), `rounded-xs`, 14px/500. `primary`: ink bg, paper text, hover `#2B2E35`. `accent` (**purchase actions only**: card `Book` + modal `Confirm booking`): `#F26B1D` bg (`hover #E0600F`, `active #D9580A`), ink text, 1px ink border. `secondary`: transparent, 1px ink border. `ghost`: no border, underline on hover. `danger`: danger bg, white text (plus `dangerOutline` for My Bookings `Cancel booking`). Disabled: `line` bg, `ink-3` text, `cursor-not-allowed` (used for Sold out/Started). Loading keeps the spinner, same props |
 | `Input` / `Select` | `surface` bg, 1px `line-strong`, 2px radius, 40px high, label above (12px uppercase `ink-2`), error text `danger` 13px with `role="alert"`. Keep `aria-invalid`, `aria-describedby` |
 | `PasswordInput` (new) | Wraps `Input`. Trailing square button inside the field toggles `type` password/text. See section 9 |
 | `Badge` → **Tag** | Rectangular, 11px uppercase tracking-wider 600, no pill. Category tag = 8px colour square + text. Status tag = text with 1px border: Confirmed (`success`), Cancelled (`ink-3`, dashed border). Keep component name and `tone` prop so call sites and tests do not change; remap tones to the new colours |
