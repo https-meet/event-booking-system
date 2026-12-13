@@ -35,6 +35,8 @@
   input[type='date'] {
     text-transform: none;
     letter-spacing: normal;
+    min-width: 148px;
+    color-scheme: light;
   }
 
   input[type='date']::-webkit-datetime-edit,
@@ -43,7 +45,7 @@
   input[type='date']::-webkit-datetime-edit-month-field,
   input[type='date']::-webkit-datetime-edit-year-field,
   input[type='date']::-webkit-datetime-edit-text {
-    color: var(--color-ink);
+    color: inherit;
     text-transform: none;
     letter-spacing: normal;
     padding: 0;
@@ -53,6 +55,24 @@
   input[type='date']::-webkit-datetime-edit-month-field,
   input[type='date']::-webkit-datetime-edit-year-field {
     min-width: 1.5ch;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 1;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .date-input-wrap[data-empty='true']:not(:focus-within) input[type='date'] {
+    color: transparent;
+  }
+
+  .date-input-wrap .date-input-hint {
+    opacity: 0;
+  }
+
+  .date-input-wrap[data-empty='true']:not(:focus-within) .date-input-hint {
+    opacity: 1;
   }
 
   :focus-visible {

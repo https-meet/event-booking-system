@@ -10,6 +10,8 @@ export function Input({ label, error, endAdornment, id, className = '', ...props
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
+  const isDateInput = props.type === 'date';
+  const isEmptyDate = isDateInput && !props.value;
 
   const inputElement = (
     <input
@@ -33,7 +35,20 @@ export function Input({ label, error, endAdornment, id, className = '', ...props
       >
         {label}
       </label>
-      {endAdornment ? (
+      {isDateInput ? (
+        <div className="date-input-wrap relative" data-empty={isEmptyDate ? 'true' : 'false'}>
+          {inputElement}
+          <span
+            aria-hidden="true"
+            className="date-input-hint pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-ink-3"
+          >
+            Select date
+          </span>
+          {endAdornment && (
+            <div className="absolute inset-y-0 right-1 flex items-center">{endAdornment}</div>
+          )}
+        </div>
+      ) : endAdornment ? (
         <div className="relative">
           {inputElement}
           <div className="absolute inset-y-0 right-1 flex items-center">{endAdornment}</div>
