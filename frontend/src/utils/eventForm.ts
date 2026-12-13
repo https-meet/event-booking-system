@@ -1,5 +1,6 @@
 import { CreateEventRequest, EventCategory, UpdateEventRequest } from '../types/event';
 import { MAX_PRICE_MINOR, MAX_SEATS } from './limits';
+import { validatePosterImageUrl } from './posterUrl';
 
 export interface EventFormValues {
   code: string;
@@ -9,6 +10,7 @@ export interface EventFormValues {
   startsAtLocal: string;
   priceRupees: string;
   totalSeats: string;
+  imageUrl?: string;
 }
 
 export type EventFormErrors = Partial<Record<keyof EventFormValues, string>>;
@@ -93,7 +95,7 @@ export function localDateTimeInputToIso(localValue: string): string | null {
 function validateCommonEventFields(
   values: EventFormValues,
   now: Date,
-): { payload?: UpdateEventRequest; errors: EventFormErrors } {
+): { payload?: UpdateEventRequest; resolvedImageUrl?: string | null; errors: EventFormErrors } {
   const errors: EventFormErrors = {};
   const code = values.code.trim().toUpperCase();
   const name = values.name.trim();
@@ -127,6 +129,17 @@ function validateCommonEventFields(
     errors.priceRupees = 'Maximum price is INR 10,00,000.';
   }
 
+  let resolvedImageUrl: string | null = null;
+  const rawImage = (values.imageUrl ?? '').trim();
+  if (rawImage.length > 0) {
+    const imgCheck = validatePosterImageUrl(rawImage);
+    if (!imgCheck.valid || imgCheck.value === undefined) {
+      errors.imageUrl = imgCheck.error ?? 'Poster image URL is invalid.';
+    } else {
+      resolvedImageUrl = imgCheck.value;
+    }
+  }
+
   if (
     Object.keys(errors).length > 0 ||
     !startsAtIso ||
@@ -138,6 +151,7 @@ function validateCommonEventFields(
 
   return {
     errors: {},
+    resolvedImageUrl,
     payload: {
       code,
       name,
@@ -176,16 +190,34 @@ export function buildCreateEventPayload(
     payload: {
       ...common.payload,
       totalSeats,
+      ...(common.resolvedImageUrl ? { imageUrl: common.resolvedImageUrl } : {}),
     },
   };
 }
 
 /**
  * Validates fields for updating an existing event while deliberately excluding seat fields.
+ * Includes imageUrl only if changed or cleared compared to initialImageUrl.
  */
 export function buildUpdateEventPayload(
   values: EventFormValues,
   now: Date = new Date(),
+  initialImageUrl: string | null = null,
 ): { payload?: UpdateEventRequest; errors: EventFormErrors } {
-  return validateCommonEventFields(values, now);
+  const common = validateCommonEventFields(values, now);
+  if (!common.payload) {
+    return { errors: common.errors };
+  }
+
+  const normalizedInitial =
+    initialImageUrl && initialImageUrl.trim().length > 0 ? initialImageUrl.trim() : null;
+  const nextImage = common.resolvedImageUrl ?? null;
+
+  return {
+    errors: {},
+    payload: {
+      ...common.payload,
+      ...(nextImage !== normalizedInitial ? { imageUrl: nextImage } : {}),
+    },
+  };
 }
