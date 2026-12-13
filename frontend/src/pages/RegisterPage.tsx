@@ -70,7 +70,7 @@ export function RegisterPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-3">
         <Input
           label="Full name"
           type="text"
@@ -110,10 +110,15 @@ export function RegisterPage() {
                 {rule.met ? (
                   <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 ) : (
-                  <span
+                  <svg
+                    width="6"
+                    height="6"
+                    viewBox="0 0 6 6"
                     aria-hidden="true"
-                    className="inline-block h-3 w-3 shrink-0 rounded-xs border border-line-strong"
-                  />
+                    className="mx-1 shrink-0"
+                  >
+                    <circle cx="3" cy="3" r="2.2" fill="currentColor" />
+                  </svg>
                 )}
                 <span>{rule.label}</span>
               </li>
@@ -125,7 +130,7 @@ export function RegisterPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-sm text-ink-2">
+      <p className="mt-4 text-sm text-ink-2">
         Already have an account?{' '}
         <Link to="/login" className="font-semibold text-ink underline underline-offset-4">
           Sign in

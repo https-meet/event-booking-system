@@ -1,11 +1,10 @@
 import { ReactNode } from 'react';
-import { BRAND_NAME } from '../../config/brand';
 import { AuthShowcase } from './AuthShowcase';
 
 /**
  * Unified Box Office authentication layout shared by Login and Register pages.
- * Enforces identical desktop dimensions (max-w-1024px, min-h-640px at lg+) with a 5/12
- * editorial left panel and vertically centered 7/12 right form panel.
+ * Fills remaining 100dvh viewport flexibly without fixed heights, scale transforms,
+ * or overflow-hidden so desktop fits without scrolling and shorter viewports scroll cleanly.
  */
 export function AuthLayout({
   title,
@@ -17,17 +16,14 @@ export function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mx-auto grid w-full max-w-[1024px] grid-cols-1 overflow-hidden rounded-xs border border-ink bg-surface lg:h-[660px] lg:min-h-[660px] lg:grid-cols-12">
-        <aside className="hidden bg-ink p-7 text-paper lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-8">
-          <div>
-            <p className="font-mono text-xs tracking-widest text-ticket uppercase">{BRAND_NAME}</p>
-            <h2 className="mt-2.5 font-display text-3xl leading-none font-bold tracking-tight uppercase lg:text-[42px]">
-              Your seat is waiting.
-            </h2>
-          </div>
+    <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+      <div className="mx-auto grid w-full max-w-[1024px] grid-cols-1 rounded-xs border border-ink bg-surface lg:grid-cols-12">
+        <aside className="hidden bg-ink p-6 text-paper lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-7">
+          <h2 className="font-display text-3xl leading-none font-bold tracking-tight uppercase lg:text-[40px]">
+            Your seat is waiting.
+          </h2>
 
-          <div className="my-4">
+          <div className="flex flex-1 items-center justify-center py-4">
             <AuthShowcase />
           </div>
 
@@ -38,13 +34,13 @@ export function AuthLayout({
           </div>
         </aside>
 
-        <section className="flex flex-col justify-center bg-paper p-6 sm:p-8 lg:col-span-7 lg:p-10">
+        <section className="flex flex-col justify-center bg-paper p-5 sm:p-7 lg:col-span-7 lg:p-8">
           <div className="mx-auto w-full max-w-sm">
             <h1 className="font-display text-[32px] leading-tight font-bold tracking-tight text-ink uppercase">
               {title}
             </h1>
-            <p className="mt-1.5 text-sm text-ink-2">{subtitle}</p>
-            <div className="mt-6">{children}</div>
+            <p className="mt-1 text-sm text-ink-2">{subtitle}</p>
+            <div className="mt-4">{children}</div>
           </div>
         </section>
       </div>
