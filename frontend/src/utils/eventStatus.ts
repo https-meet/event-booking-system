@@ -49,12 +49,26 @@ export function getSeatLevel(seatsAvailable: number, totalSeats: number): SeatLe
  * Stub implementation to drive strict TDD.
  */
 export function summarizeEvents(
-  _events: readonly Pick<EventItem, 'seatsAvailable' | 'totalSeats'>[],
+  events: readonly Pick<EventItem, 'seatsAvailable' | 'totalSeats'>[],
 ): EventsSummary {
+  let soldOutCount = 0;
+  let fewLeftCount = 0;
+  let totalOpenSeats = 0;
+
+  for (const event of events) {
+    const level = getSeatLevel(event.seatsAvailable, event.totalSeats);
+    if (level === 'sold') {
+      soldOutCount += 1;
+    } else if (level === 'low') {
+      fewLeftCount += 1;
+    }
+    totalOpenSeats += Math.max(0, event.seatsAvailable);
+  }
+
   return {
-    upcomingCount: 0,
-    soldOutCount: 0,
-    fewLeftCount: 0,
-    totalOpenSeats: 0,
+    upcomingCount: events.length,
+    soldOutCount,
+    fewLeftCount,
+    totalOpenSeats,
   };
 }
