@@ -71,34 +71,37 @@ export function EventFilters({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-12 xl:grid-cols-[minmax(172px,1.9fr)_minmax(154px,1.25fr)_minmax(125px,1.15fr)_minmax(78px,0.72fr)_minmax(78px,0.72fr)_minmax(148px,1.15fr)_minmax(148px,1.15fr)]">
-        <div className="sm:col-span-2 md:col-span-5 xl:col-span-1">
+      <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="sm:col-span-2 lg:col-span-5">
           <Input
             label="Event name"
             placeholder="Search by event name..."
             value={draft.name}
             onChange={(e) => updateField('name', e.target.value)}
             error={mergedErrors.name}
+            className="h-11"
           />
         </div>
-        <div className="md:col-span-3 xl:col-span-1">
-          <Select
-            label="Category"
-            options={CATEGORY_OPTIONS}
-            value={draft.category}
-            onChange={(e) => updateField('category', e.target.value as '' | EventCategory)}
-          />
-        </div>
-        <div className="md:col-span-4 xl:col-span-1">
+        <div className="lg:col-span-4">
           <Input
             label="Venue"
             placeholder="City or stadium..."
             value={draft.venue}
             onChange={(e) => updateField('venue', e.target.value)}
             error={mergedErrors.venue}
+            className="h-11"
           />
         </div>
-        <div className="md:col-span-2 xl:col-span-1">
+        <div className="lg:col-span-3">
+          <Select
+            label="Category"
+            options={CATEGORY_OPTIONS}
+            value={draft.category}
+            onChange={(e) => updateField('category', e.target.value as '' | EventCategory)}
+            className="h-11"
+          />
+        </div>
+        <div className="lg:col-span-3">
           <Input
             label="Min price (₹)"
             type="text"
@@ -107,9 +110,10 @@ export function EventFilters({
             value={draft.minPriceRupees}
             onChange={(e) => updateField('minPriceRupees', e.target.value)}
             error={mergedErrors.minPriceRupees}
+            className="h-11"
           />
         </div>
-        <div className="md:col-span-2 xl:col-span-1">
+        <div className="lg:col-span-3">
           <Input
             label="Max price (₹)"
             type="text"
@@ -118,26 +122,27 @@ export function EventFilters({
             value={draft.maxPriceRupees}
             onChange={(e) => updateField('maxPriceRupees', e.target.value)}
             error={mergedErrors.maxPriceRupees}
+            className="h-11"
           />
         </div>
-        <div className="md:col-span-4 xl:col-span-1">
+        <div className="lg:col-span-3">
           <Input
             label="Date from"
             type="date"
             value={draft.dateFrom}
             onChange={(e) => updateField('dateFrom', e.target.value)}
             error={mergedErrors.dateFrom}
-            className="px-2.5"
+            className="h-11 px-3"
           />
         </div>
-        <div className="md:col-span-4 xl:col-span-1">
+        <div className="lg:col-span-3">
           <Input
             label="Date to"
             type="date"
             value={draft.dateTo}
             onChange={(e) => updateField('dateTo', e.target.value)}
             error={mergedErrors.dateTo}
-            className="px-2.5"
+            className="h-11 px-3"
           />
         </div>
       </div>
