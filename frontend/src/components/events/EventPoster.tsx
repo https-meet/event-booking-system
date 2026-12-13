@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { EventCategory } from '../../types/event';
 import { posterArt, PosterArtSpec } from '../../utils/posterArt';
 
@@ -15,57 +15,58 @@ function renderPattern(spec: PosterArtSpec) {
   const { pattern, spacing } = spec;
 
   if (pattern === 'stripes') {
-    const offsets = Array.from({ length: 16 }, (_, index) => -80 + index * spacing);
+    const offsets = Array.from({ length: 16 }, (_, index) => -40 + index * spacing);
     return (
       <g
-        transform={`rotate(${spec.rotationDeg} 100 125)`}
+        transform={`rotate(${spec.rotationDeg} 210 100)`}
         stroke="var(--color-paper)"
         strokeWidth="2"
-        strokeOpacity="0.22"
+        strokeOpacity="0.24"
       >
         {offsets.map((x) => (
-          <line key={x} x1={x} y1="-40" x2={x} y2="290" />
+          <line key={x} x1={x} y1="-40" x2={x} y2="240" />
         ))}
       </g>
     );
   }
 
   if (pattern === 'grid') {
-    const lines = Array.from({ length: 14 }, (_, index) => -40 + index * spacing);
+    const cols = Array.from({ length: 16 }, (_, index) => -20 + index * spacing);
+    const rows = Array.from({ length: 10 }, (_, index) => -20 + index * spacing);
     return (
       <g
-        transform={`rotate(${spec.rotationDeg} 100 125)`}
+        transform={`rotate(${spec.rotationDeg} 210 100)`}
         stroke="var(--color-paper)"
         strokeWidth="1.5"
         strokeOpacity="0.24"
       >
-        {lines.map((pos) => (
-          <g key={pos}>
-            <line x1={pos} y1="-40" x2={pos} y2="290" />
-            <line x1="-40" y1={pos} x2="240" y2={pos} />
-          </g>
+        {cols.map((x) => (
+          <line key={`v-${x}`} x1={x} y1="-40" x2={x} y2="240" />
+        ))}
+        {rows.map((y) => (
+          <line key={`h-${y}`} x1="-40" y1={y} x2="360" y2={y} />
         ))}
       </g>
     );
   }
 
   if (pattern === 'blocks') {
-    const step = spacing * 1.4;
+    const step = spacing * 1.3;
     return (
       <g
-        transform={`rotate(${spec.rotationDeg} 100 125)`}
+        transform={`rotate(${spec.rotationDeg} 225 105)`}
         fill="var(--color-ink)"
         fillOpacity="0.22"
       >
-        <rect x="20" y="30" width={step * 2} height={step * 2} />
-        <rect x={110 - step * 0.5} y="120" width={step * 1.8} height={step * 1.8} />
+        <rect x="140" y="34" width={step * 1.9} height={step * 1.9} />
+        <rect x="210" y="96" width={step * 1.7} height={step * 1.7} />
         <rect
-          x="36"
-          y="165"
+          x="130"
+          y="132"
           width={step * 1.4}
           height={step}
           fill="var(--color-paper)"
-          fillOpacity="0.2"
+          fillOpacity="0.22"
         />
       </g>
     );
@@ -73,14 +74,14 @@ function renderPattern(spec: PosterArtSpec) {
 
   return (
     <g
-      transform={`rotate(${spec.rotationDeg} 100 125)`}
+      transform={`rotate(${spec.rotationDeg} 225 105)`}
       fill="none"
       stroke="var(--color-paper)"
       strokeWidth="2"
-      strokeOpacity="0.25"
+      strokeOpacity="0.26"
     >
       {[1, 2, 3, 4].map((ring) => (
-        <circle key={ring} cx="130" cy="110" r={ring * spacing * 0.9} />
+        <circle key={ring} cx="225" cy="105" r={ring * spacing * 0.75} />
       ))}
     </g>
   );
@@ -88,7 +89,8 @@ function renderPattern(spec: PosterArtSpec) {
 
 /**
  * Displays an event's optional poster image (lazy-loaded with no-referrer) and falls back
- * seamlessly to a deterministic flat-SVG geometric composition when missing or broken.
+ * seamlessly to a deterministic flat-SVG 16:10 composition whose top-left 25%x35% stays empty
+ * for the date badge.
  */
 export function EventPoster({
   code,
@@ -99,6 +101,7 @@ export function EventPoster({
   size = 'card',
 }: EventPosterProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const clipId = useId();
   const spec = posterArt(code, category);
   const showImage = Boolean(imageUrl) && failedUrl !== imageUrl;
   const isThumb = size === 'thumb';
@@ -118,43 +121,34 @@ export function EventPoster({
         <svg
           data-testid="poster-fallback"
           aria-hidden="true"
-          viewBox="0 0 200 250"
+          viewBox="0 0 320 200"
           preserveAspectRatio="xMidYMid slice"
           className={`h-full w-full ${muted ? 'grayscale' : ''}`}
         >
-          <rect width="200" height="250" fill={spec.accentVar} />
-          {renderPattern(spec)}
-          {!isThumb && (
-            <>
-              <rect
-                x="14"
-                y="14"
-                width="172"
-                height="222"
-                fill="none"
-                stroke="var(--color-paper)"
-                strokeOpacity="0.35"
-                strokeWidth="1.5"
-              />
-              <rect x="22" y="182" width="52" height="6" fill="var(--color-ticket)" />
-              <rect
-                x="22"
-                y="198"
-                width="110"
-                height="12"
-                fill="var(--color-paper)"
-                fillOpacity="0.9"
-              />
-              <rect
-                x="22"
-                y="216"
-                width="68"
-                height="6"
-                fill="var(--color-paper)"
-                fillOpacity="0.55"
-              />
-            </>
-          )}
+          <defs>
+            {/* Keep top-left 25% x 35% (80x70, padded to 92x80) empty for the date badge */}
+            <clipPath id={clipId}>
+              <rect x="92" y="0" width="228" height="200" />
+              <rect x="0" y="80" width="92" height="120" />
+            </clipPath>
+          </defs>
+          <rect width="320" height="200" fill={spec.accentVar} />
+          <g clipPath={`url(#${clipId})`}>
+            {renderPattern(spec)}
+            {!isThumb && (
+              <>
+                <rect x="20" y="150" width="44" height="5" fill="var(--color-ticket)" />
+                <rect
+                  x="20"
+                  y="164"
+                  width="96"
+                  height="10"
+                  fill="var(--color-paper)"
+                  fillOpacity="0.9"
+                />
+              </>
+            )}
+          </g>
         </svg>
       )}
 

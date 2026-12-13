@@ -16,6 +16,9 @@
   --color-danger: #b42318;
   --color-success: #1f6b3a;
   --color-caution: #8a5300;
+  --color-accent: #f26b1d;
+  --color-accent-hover: #e0600f;
+  --color-accent-pressed: #d9580a;
 
   --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
@@ -27,6 +30,29 @@
     font-family: var(--font-sans);
     background-color: var(--color-paper);
     color: var(--color-ink);
+  }
+
+  input[type='date'] {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  input[type='date']::-webkit-datetime-edit,
+  input[type='date']::-webkit-datetime-edit-fields-wrapper,
+  input[type='date']::-webkit-datetime-edit-day-field,
+  input[type='date']::-webkit-datetime-edit-month-field,
+  input[type='date']::-webkit-datetime-edit-year-field,
+  input[type='date']::-webkit-datetime-edit-text {
+    color: var(--color-ink);
+    text-transform: none;
+    letter-spacing: normal;
+    padding: 0;
+  }
+
+  input[type='date']::-webkit-datetime-edit-day-field,
+  input[type='date']::-webkit-datetime-edit-month-field,
+  input[type='date']::-webkit-datetime-edit-year-field {
+    min-width: 1.5ch;
   }
 
   :focus-visible {
@@ -42,5 +68,54 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+@keyframes auth-ticket-print {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-seat-cycle {
+  0%,
+  12%,
+  40%,
+  100% {
+    background-color: var(--color-line-strong);
+  }
+  18%,
+  34% {
+    background-color: var(--color-ticket);
+  }
+}
+
+.auth-ticket-print {
+  animation: auth-ticket-print 600ms ease-out both;
+}
+
+.auth-seat-dot {
+  background-color: var(--color-line-strong);
+  animation: auth-seat-cycle 12s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-ticket-print {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .auth-seat-dot {
+    animation: none;
+  }
+
+  .auth-seat-dot--static {
+    background-color: var(--color-ticket);
   }
 }

@@ -18,13 +18,13 @@ export function Select({ label, options, id, className = '', ...props }: SelectP
     <div className="space-y-1.5">
       <label
         htmlFor={selectId}
-        className="block text-xs font-semibold tracking-wider text-ink-2 uppercase"
+        className="block text-[11px] font-semibold tracking-wider text-ink-2 uppercase"
       >
         {label}
       </label>
       <select
         id={selectId}
-        className={`h-10 w-full rounded-xs border border-line-strong bg-surface px-3 text-sm text-ink transition-colors duration-150 focus:border-ink focus:outline-none ${className}`}
+        className={`h-10 w-full rounded-xs border border-line-strong bg-surface pr-7 pl-2.5 text-sm text-ink transition-colors duration-150 focus:border-ink focus:outline-none ${className}`}
         {...props}
       >
         {options.map((opt) => (

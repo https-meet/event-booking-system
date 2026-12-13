@@ -144,7 +144,7 @@ function BookTicketsModalForm({
           <Button variant="secondary" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
-          <Button type="submit" loading={submitting}>
+          <Button type="submit" variant="accent" loading={submitting}>
             Confirm booking
           </Button>
         </div>

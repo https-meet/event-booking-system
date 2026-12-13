@@ -1,14 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Concert 01 poster">
-  <rect width="400" height="500" fill="#B4361A" />
-  <rect x="20" y="20" width="360" height="460" fill="none" stroke="#F3F1EC" stroke-width="2" />
-  <circle cx="290" cy="180" r="110" fill="none" stroke="#16181D" stroke-width="18" />
-  <circle cx="290" cy="180" r="68" fill="none" stroke="#F3F1EC" stroke-width="4" />
-  <circle cx="290" cy="180" r="18" fill="#F2B705" />
-  <rect x="36" y="38" width="96" height="24" fill="#16181D" />
-  <text x="46" y="54" fill="#F3F1EC" font-family="ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="2">SERIES</text>
-  <text x="36" y="210" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="136" font-weight="800" letter-spacing="-4">01</text>
-  <rect x="36" y="318" width="120" height="10" fill="#F2B705" />
-  <text x="36" y="378" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="44" font-weight="800" letter-spacing="2">CONCERT</text>
-  <line x1="36" y1="404" x2="364" y2="404" stroke="#F3F1EC" stroke-width="1.5" stroke-dasharray="6 6" />
-  <text x="36" y="446" fill="#F3F1EC" font-family="ui-monospace, monospace" font-size="16" font-weight="600" letter-spacing="3">LIVE STAGE EDITION</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Concert poster">
+  <rect width="800" height="500" fill="#B4361A" />
+  <circle cx="590" cy="230" r="145" fill="none" stroke="#16181D" stroke-width="28" />
+  <text x="48" y="440" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="3">CONCERT</text>
 </svg>

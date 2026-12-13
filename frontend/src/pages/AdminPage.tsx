@@ -14,6 +14,7 @@ import { ErrorState } from '../components/ui/ErrorState';
 import { Toast, ToastMessage } from '../components/ui/Toast';
 import { useEvents } from '../hooks/useEvents';
 import { EventItem } from '../types/event';
+import { getSeatLevel, summarizeEvents } from '../utils/eventStatus';
 import { formatDateTime } from '../utils/formatDateTime';
 import { formatPrice } from '../utils/formatPrice';
 
@@ -41,6 +42,7 @@ export function AdminPage() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const summary = summarizeEvents(events);
 
   function openCreateModal() {
     setEventToEdit(null);
@@ -153,77 +155,133 @@ export function AdminPage() {
       )}
 
       {!loading && !error && events.length > 0 && (
-        <div className="overflow-x-auto rounded-xs border border-line bg-surface">
-          <table className="min-w-full border-collapse text-left text-sm">
-            <thead className="border-b border-ink bg-surface font-mono text-xs font-medium tracking-wider text-ink-2 uppercase">
-              <tr>
-                <th scope="col" className="px-4 py-3">
-                  Code
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Event
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Date
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Price
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Seats
-                </th>
-                <th scope="col" className="px-4 py-3 text-right">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {events.map((event) => (
-                <tr key={event.id} className="transition-colors hover:bg-paper">
-                  <td className="px-4 py-3.5 font-mono text-xs font-medium whitespace-nowrap text-ink-2">
-                    {event.code}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-ink">{event.name}</span>
-                      <Badge tone={getCategoryTone(event.category)}>{event.category}</Badge>
-                    </div>
-                    <p className="text-xs text-ink-3">{event.venue}</p>
-                  </td>
-                  <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap text-ink-2">
-                    {formatDateTime(event.startsAt)}
-                  </td>
-                  <td
-                    data-testid={`admin-price-${event.id}`}
-                    className="px-4 py-3.5 font-mono font-semibold whitespace-nowrap text-ink tabular-nums"
-                  >
-                    {formatPrice(event.priceMinor)}
-                  </td>
-                  <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap text-ink-2 tabular-nums">
-                    {event.seatsAvailable} / {event.totalSeats}
-                  </td>
-                  <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => openEditModal(event)}>
-                        Edit
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={() => setSeatsEvent(event)}>
-                        Add seats
-                      </Button>
-                      <button
-                        type="button"
-                        onClick={() => openDeleteDialog(event)}
-                        className="inline-flex cursor-pointer items-center justify-center rounded-xs px-3 py-1.5 text-xs font-medium text-danger transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </td>
+        <>
+          <p className="mb-3 rounded-xs border border-line bg-surface px-4 py-2 font-mono text-xs text-ink-2 tabular-nums">
+            {`${summary.upcomingCount} upcoming · ${summary.soldOutCount} sold out · ${summary.fewLeftCount} few left · ${summary.totalOpenSeats} seats open`}
+          </p>
+
+          <div className="overflow-x-auto rounded-xs border border-line bg-surface">
+            <table className="min-w-full border-collapse text-left text-sm">
+              <thead className="border-b border-ink bg-surface font-mono text-xs font-medium tracking-wider text-ink-2 uppercase">
+                <tr>
+                  <th scope="col" className="px-4 py-3">
+                    Code
+                  </th>
+                  <th scope="col" className="min-w-[180px] px-4 py-3">
+                    Event
+                  </th>
+                  <th scope="col" className="w-36 px-4 py-3">
+                    Category
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Date
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Price
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Seats
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right">
+                    Actions
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {events.map((event) => {
+                  const seatLevel = getSeatLevel(event.seatsAvailable, event.totalSeats);
+                  const ratio =
+                    event.totalSeats > 0
+                      ? Math.min(100, (event.seatsAvailable / event.totalSeats) * 100)
+                      : 0;
+                  const meterFillClass =
+                    seatLevel === 'sold'
+                      ? 'bg-danger'
+                      : seatLevel === 'low'
+                        ? 'bg-caution'
+                        : 'bg-ink';
+
+                  return (
+                    <tr
+                      key={event.id}
+                      className="h-16 align-middle transition-colors hover:bg-paper"
+                    >
+                      <td className="px-4 py-3 align-middle font-mono text-xs font-medium whitespace-nowrap text-ink-2">
+                        {event.code}
+                      </td>
+                      <td className="px-4 py-3 align-middle">
+                        <p className="line-clamp-2 font-semibold text-ink">{event.name}</p>
+                        <p className="text-xs text-ink-3">{event.venue}</p>
+                      </td>
+                      <td className="w-36 px-4 py-3 align-middle whitespace-nowrap">
+                        <Badge tone={getCategoryTone(event.category)}>{event.category}</Badge>
+                      </td>
+                      <td className="px-4 py-3 align-middle font-mono text-xs whitespace-nowrap text-ink-2">
+                        {formatDateTime(event.startsAt)}
+                      </td>
+                      <td
+                        data-testid={`admin-price-${event.id}`}
+                        className="px-4 py-3 align-middle font-mono font-semibold whitespace-nowrap text-ink tabular-nums"
+                      >
+                        {formatPrice(event.priceMinor)}
+                      </td>
+                      <td className="px-4 py-3 align-middle whitespace-nowrap">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 font-mono text-xs text-ink-2 tabular-nums">
+                            <span>
+                              {event.seatsAvailable} / {event.totalSeats}
+                            </span>
+                            {seatLevel === 'sold' && (
+                              <span className="font-sans text-[10px] font-semibold tracking-wider text-danger uppercase">
+                                SOLD OUT
+                              </span>
+                            )}
+                            {seatLevel === 'low' && (
+                              <span className="font-sans text-[10px] font-semibold tracking-wider text-caution uppercase">
+                                FEW LEFT
+                              </span>
+                            )}
+                          </div>
+                          <div className="h-1 w-24 bg-line">
+                            <div
+                              className={`h-full ${meterFillClass}`}
+                              style={{ width: `${ratio}%` }}
+                            />
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-right align-middle whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(event)}
+                            className="inline-flex h-8 cursor-pointer items-center justify-center rounded-xs px-2.5 text-xs font-medium text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSeatsEvent(event)}
+                            className="inline-flex h-8 cursor-pointer items-center justify-center rounded-xs px-2.5 text-xs font-medium text-ink transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                          >
+                            Add seats
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openDeleteDialog(event)}
+                            className="inline-flex h-8 cursor-pointer items-center justify-center rounded-xs px-2.5 text-xs font-medium text-danger transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
 
       <EventFormModal

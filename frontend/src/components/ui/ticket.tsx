@@ -43,6 +43,7 @@ export function Ticket({
     >
       {/* Left date stub */}
       <div
+        aria-hidden="true"
         className={`flex w-[72px] shrink-0 flex-col justify-between p-3 text-white sm:w-[88px] sm:p-3.5 ${stubBgClass}`}
       >
         <div>

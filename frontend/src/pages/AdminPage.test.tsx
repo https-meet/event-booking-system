@@ -383,4 +383,38 @@ describe('AdminPage and admin modals', () => {
       );
     });
   });
+
+  it('renders summary strip, separate Category column, and seat meters with SOLD OUT / FEW LEFT tags', async () => {
+    vi.mocked(eventsApi.fetchUpcomingEventsApi).mockResolvedValueOnce({
+      events: [
+        { ...sampleEvent, id: 'ev-ok', code: 'OK-1', totalSeats: 150, seatsAvailable: 150 },
+        {
+          ...sampleEvent,
+          id: 'ev-low',
+          code: 'LOW-1',
+          category: 'SPORTS',
+          totalSeats: 100,
+          seatsAvailable: 15,
+        },
+        {
+          ...sampleEvent,
+          id: 'ev-sold',
+          code: 'SOLD-1',
+          category: 'THEATRE',
+          totalSeats: 80,
+          seatsAvailable: 0,
+        },
+      ],
+    });
+
+    renderAdminPage();
+    const table = await screen.findByRole('table');
+
+    expect(
+      screen.getByText('3 upcoming · 1 sold out · 1 few left · 165 seats open'),
+    ).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: 'Category' })).toBeInTheDocument();
+    expect(within(table).getByText('FEW LEFT')).toBeInTheDocument();
+    expect(within(table).getByText('SOLD OUT')).toBeInTheDocument();
+  });
 });

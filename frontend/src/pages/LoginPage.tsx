@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../api/client';
-import { AuthShell } from '../components/layout/AuthShell';
+import { AuthLayout } from '../components/layout/AuthLayout';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { PasswordInput } from '../components/ui/PasswordInput';
@@ -54,7 +54,7 @@ export function LoginPage() {
   }
 
   return (
-    <AuthShell title="Sign in" subtitle="Your bookings are one step away.">
+    <AuthLayout title="Sign in" subtitle="Your bookings are one step away.">
       {state?.registeredEmail && (
         <div
           role="status"
@@ -102,6 +102,6 @@ export function LoginPage() {
           Create an account
         </Link>
       </p>
-    </AuthShell>
+    </AuthLayout>
   );
 }

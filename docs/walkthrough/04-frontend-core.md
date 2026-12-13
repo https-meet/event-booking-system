@@ -60,6 +60,14 @@ After the core behavior and bug fixes were complete, we restyled the frontend in
 | `success` (`#1f6b3a`) on `surface` (`#fbfaf8`) | 6.25:1 | AA text |
 | `caution` (`#8a5300`) on `surface` (`#fbfaf8`) | 6.07:1 | AA text |
 | `line-strong` (`#8f8a7d`) on `surface` (`#fbfaf8`) | 3.30:1 | AA UI controls |
+| `ink` (`#16181d`) on `accent` (`#f26b1d`) | 5.83:1 | AA text |
+| `ink` (`#16181d`) on `accent-hover` (`#e0600f`) | 4.95:1 | AA text |
+
+- **Polish round 2 (`style/ui-polish-2`) refinements:**
+  - **Purchase-only `accent` CTA (`#F26B1D`):** Reserved `accent` strictly for active card `Book` buttons and the modal `"Confirm booking"` button so the booking CTA stands apart visually without changing primary `ink` actions elsewhere. Disabled states (`Sold out` / `Started`) stay muted grey.
+  - **16:10 posters & compact Events layout:** Compacted the Events hero, collapsed all 7 filter inputs onto one row at `1280px+` (2 rows below `1280px`, stacked on mobile) with `"Reset filters"` moved beside the event count, switched cards to `16:10` posters (`~429px` card height at `1280px`), redrew all 8 `frontend/public/posters/*.svg` assets at `800×500`, and updated `EventPoster` with an empty top-left `25% × 35%` safe zone under the `48px` square date badge.
+  - **Windows Chrome `<input type="date">` (`dd-----yyyy`) inspection & fix:** DevTools inspection on Chromium/Windows confirmed Windows regional `dd-MMM-yyyy` short dates render `--` / `---` as the month placeholder when empty (giving `dd-----yyyy`), and any cramped width clips the date segments/icon. Explicit `::-webkit-datetime-edit*` rules (`color: var(--color-ink)`, `text-transform: none`, `letter-spacing: normal`, `min-width: 1.5ch`) plus `min-w-[148px]` columns at `1280px` ensure full dates (`25-Dec-2026`) and calendar icons render clearly at `375`, `768`, and `1280px`.
+  - **My Bookings, Admin, Auth & Footer:** Kept the visual duplicate date removed on My Bookings while placing full formatted date text in an `sr-only` element (`Ticket` stub marked `aria-hidden="true"`), moved `REF` next to venue, switched `Cancel booking` to `dangerOutline`, hid the thumbnail below `md`, added a 7-column Admin table + TDD `summarizeEvents(events)` summary strip, unified `/login` and `/register` inside `1024×640` `AuthLayout` with `aria-hidden` CSS-only `AuthShowcase`, and added route/role-aware `Footer` links via TDD.
 
 ## Try it yourself
 In `frontend/src/components/events/EventsComponents.test.tsx`, add a test verifying that typing a number larger than `event.seatsAvailable` into the `BookTicketsModal` ticket quantity input clamps the value down to `event.seatsAvailable` and keeps the total price equal to `event.seatsAvailable * event.priceMinor`. Run `npm test` inside `frontend/` to see it pass!
