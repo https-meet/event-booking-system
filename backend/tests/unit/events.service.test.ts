@@ -39,6 +39,7 @@ describe('EventService', () => {
         priceMinor: 150000,
         totalSeats: 500,
         seatsAvailable: 500,
+        imageUrl: null,
       });
     });
 

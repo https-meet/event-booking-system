@@ -28,6 +28,7 @@ const EVENT_SUMMARY_SELECT = {
   venue: true,
   category: true,
   startsAt: true,
+  imageUrl: true,
 } as const;
 
 /**

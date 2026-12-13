@@ -10,6 +10,8 @@ import {
   isoToLocalDateTimeInput,
   paiseToRupeesInput,
 } from '../../utils/eventForm';
+import { validatePosterImageUrl } from '../../utils/posterUrl';
+import { EventPoster } from '../events/EventPoster';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { Modal } from '../ui/Modal';
@@ -37,6 +39,7 @@ const SERVER_FIELD_MAP: Record<string, keyof EventFormValues> = {
   startsAt: 'startsAtLocal',
   priceMinor: 'priceRupees',
   totalSeats: 'totalSeats',
+  imageUrl: 'imageUrl',
 };
 
 function getInitialValues(eventToEdit: EventItem | null): EventFormValues {
@@ -49,6 +52,7 @@ function getInitialValues(eventToEdit: EventItem | null): EventFormValues {
       startsAtLocal: '',
       priceRupees: '',
       totalSeats: '',
+      imageUrl: '',
     };
   }
 
@@ -60,6 +64,7 @@ function getInitialValues(eventToEdit: EventItem | null): EventFormValues {
     startsAtLocal: isoToLocalDateTimeInput(eventToEdit.startsAt),
     priceRupees: paiseToRupeesInput(eventToEdit.priceMinor),
     totalSeats: String(eventToEdit.totalSeats),
+    imageUrl: eventToEdit.imageUrl ?? '',
   };
 }
 
@@ -95,6 +100,10 @@ function EventFormModalContent({
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  const trimmedPoster = (values.imageUrl ?? '').trim();
+  const posterCheck = trimmedPoster.length > 0 ? validatePosterImageUrl(trimmedPoster) : null;
+  const previewImageUrl = posterCheck?.valid && posterCheck.value ? posterCheck.value : null;
+
   function updateField<K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) {
     setValues((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: undefined }));
@@ -105,7 +114,7 @@ function EventFormModalContent({
     setServerError(null);
 
     if (isEdit && eventToEdit) {
-      const validation = buildUpdateEventPayload(values);
+      const validation = buildUpdateEventPayload(values, new Date(), eventToEdit.imageUrl);
       if (!validation.payload) {
         setErrors(validation.errors);
         return;
@@ -232,6 +241,28 @@ function EventFormModalContent({
             error={errors.totalSeats}
           />
         )}
+
+        <div className="flex items-start gap-3">
+          <div className="h-20 w-16 shrink-0 overflow-hidden rounded-xs border border-line bg-paper">
+            <EventPoster
+              code={values.code || 'PREVIEW'}
+              category={values.category}
+              name={values.name || 'Poster preview'}
+              imageUrl={previewImageUrl}
+              size="preview"
+            />
+          </div>
+          <div className="min-w-0 flex-1 space-y-1">
+            <Input
+              label="Poster image URL"
+              value={values.imageUrl ?? ''}
+              onChange={(e) => updateField('imageUrl', e.target.value)}
+              placeholder="https://... or leave empty"
+              error={errors.imageUrl}
+            />
+            <p className="text-xs text-ink-3">https://... or leave empty</p>
+          </div>
+        </div>
 
         {serverError && (
           <div

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Theatre 02 poster">
+  <rect width="400" height="500" fill="#F3F1EC" />
+  <rect x="24" y="24" width="352" height="452" fill="none" stroke="#6E1F3B" stroke-width="4" />
+  <rect x="36" y="36" width="328" height="232" fill="#6E1F3B" />
+  <text x="56" y="204" fill="#F2B705" font-family="ui-sans-serif, system-ui, sans-serif" font-size="132" font-weight="800" letter-spacing="-4">02</text>
+  <rect x="234" y="56" width="110" height="28" fill="#16181D" />
+  <text x="252" y="75" fill="#F3F1EC" font-family="ui-monospace, monospace" font-size="13" font-weight="700" letter-spacing="2">ACT II</text>
+  <text x="36" y="348" fill="#6E1F3B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="2">THEATRE</text>
+  <line x1="36" y1="376" x2="364" y2="376" stroke="#16181D" stroke-width="2" />
+  <text x="36" y="424" fill="#16181D" font-family="ui-monospace, monospace" font-size="15" font-weight="600" letter-spacing="3">STAGE PLAYBILL</text>
+</svg>

@@ -35,7 +35,7 @@ Base path: `/api`. JSON in, JSON out. Auth header: `Authorization: Bearer <jwt>`
 // Event
 { "id": "uuid", "code": "CONC-001", "name": "Arijit Live", "venue": "Narendra Modi Stadium",
   "category": "CONCERT", "startsAt": "2026-12-25T13:30:00.000Z", "priceMinor": 150000,
-  "totalSeats": 500, "seatsAvailable": 120 }
+  "totalSeats": 500, "seatsAvailable": 120, "imageUrl": null }
 
 // Booking
 { "id": "uuid", "eventId": "uuid", "tickets": 2, "unitPriceMinor": 150000, "totalPriceMinor": 300000,
@@ -43,7 +43,7 @@ Base path: `/api`. JSON in, JSON out. Auth header: `Authorization: Bearer <jwt>`
 
 // Booking in "my bookings" list (adds event summary + cancellable flag)
 { ...Booking, "cancellable": true,
-  "event": { "id": "uuid", "code": "CONC-001", "name": "...", "venue": "...", "category": "CONCERT", "startsAt": "..." } }
+  "event": { "id": "uuid", "code": "CONC-001", "name": "...", "venue": "...", "category": "CONCERT", "startsAt": "...", "imageUrl": null } }
 ```
 `cancellable` = `status === CONFIRMED && event.startsAt > now`, computed on the server so the UI and API never disagree.
 
@@ -63,9 +63,9 @@ Body: `{ "email", "password" }`
 ## 4. Events (all require login)
 
 ### POST /api/events — admin
-Body (all required): `code` (1–30 chars), `name`, `venue`, `category` (`CONCERT|CONFERENCE|SPORTS|THEATRE`, accept lowercase and normalise), `startsAt` (ISO date in the future), `priceMinor` (integer `0..100_000_000`), `totalSeats` (integer `1..1_000_000`).
-- **201** `{ "event": Event }` (`seatsAvailable = totalSeats`)
-- 400 validation (incl. `startsAt` in the past or numeric limits exceeded) · 401 · 403 · 409 `EVENT_CODE_ALREADY_EXISTS`
+Body (required: `code`, `name`, `venue`, `category`, `startsAt`, `priceMinor`, `totalSeats`; optional: `imageUrl`): `code` (1–30 chars), `name`, `venue`, `category` (`CONCERT|CONFERENCE|SPORTS|THEATRE`, accept lowercase and normalise), `startsAt` (ISO date in the future), `priceMinor` (integer `0..100_000_000`), `totalSeats` (integer `1..1_000_000`), `imageUrl` (`string | null`, max 500 chars trimmed; `https://` URL with host and no credentials, or relative `^/[^/\\]` path without backslashes/whitespace/control chars).
+- **201** `{ "event": Event }` (`seatsAvailable = totalSeats`, `imageUrl` is `null` when omitted)
+- 400 validation (incl. `startsAt` in the past, numeric limits exceeded, or invalid `imageUrl`) · 401 · 403 · 409 `EVENT_CODE_ALREADY_EXISTS`
 
 ### GET /api/events — any logged-in user
 - **200** `{ "events": [Event, ...] }` — only events with `startsAt > now`, ordered by `startsAt` ascending.
@@ -76,7 +76,7 @@ Query params (all optional, combine with AND): `name` (partial, case-insensitive
 - 400 invalid category, unparsable/out-of-range dates/numbers (`> 100_000_000`), `dateFrom > dateTo`, `minPrice > maxPrice`.
 
 ### PUT /api/events/:id — admin
-Body: any subset (at least one) of `code, name, venue, category, startsAt, priceMinor` (`0..100_000_000`). **Strict schema: seat fields (`totalSeats`, `seatsAvailable`) or unknown fields are rejected with `400 VALIDATION_ERROR`.**
+Body: any subset (at least one) of `code, name, venue, category, startsAt, priceMinor, imageUrl` (`priceMinor` `0..100_000_000`; `imageUrl` may be set to `null` to remove the poster). **Strict schema: seat fields (`totalSeats`, `seatsAvailable`) or unknown fields are rejected with `400 VALIDATION_ERROR`.**
 - **200** `{ "event": Event }` · 400 · 401 · 403 · 404 · 409 `EVENT_CODE_ALREADY_EXISTS` (an event keeping its **own** code is fine) · 409 `EVENT_ALREADY_STARTED` (cannot update an event that has already started)
 - Changing the price does **not** change existing bookings (they hold a snapshot).
 - If `startsAt` is provided it must be in the future.

@@ -16,6 +16,7 @@ interface DemoEventSeed {
   priceMinor: number;
   totalSeats: number;
   seatsAvailable: number;
+  imageUrl: string | null;
 }
 
 function addHours(base: Date, hours: number): Date {
@@ -32,6 +33,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 250000,
     totalSeats: 500,
     seatsAvailable: 140,
+    imageUrl: '/posters/concert-01.svg',
   },
   {
     code: 'DEMO-CONC-02',
@@ -42,6 +44,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 89900,
     totalSeats: 80,
     seatsAvailable: 2,
+    imageUrl: '/posters/concert-02.svg',
   },
   {
     code: 'DEMO-CONF-01',
@@ -52,6 +55,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 499900,
     totalSeats: 300,
     seatsAvailable: 185,
+    imageUrl: '/posters/conference-01.svg',
   },
   {
     code: 'DEMO-CONF-02',
@@ -62,6 +66,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 0,
     totalSeats: 150,
     seatsAvailable: 64,
+    imageUrl: null,
   },
   {
     code: 'DEMO-SPRT-01',
@@ -72,6 +77,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 180000,
     totalSeats: 200,
     seatsAvailable: 0,
+    imageUrl: '/posters/sports-01.svg',
   },
   {
     code: 'DEMO-SPRT-02',
@@ -82,6 +88,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 120000,
     totalSeats: 250,
     seatsAvailable: 95,
+    imageUrl: '/posters/sports-02.svg',
   },
   {
     code: 'DEMO-THTR-01',
@@ -92,6 +99,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 150000,
     totalSeats: 120,
     seatsAvailable: 38,
+    imageUrl: '/posters/theatre-01.svg',
   },
   {
     code: 'DEMO-THTR-02',
@@ -102,6 +110,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 60000,
     totalSeats: 90,
     seatsAvailable: 44,
+    imageUrl: null,
   },
   {
     code: 'DEMO-STARTED-01',
@@ -112,6 +121,7 @@ const DEMO_EVENTS: DemoEventSeed[] = [
     priceMinor: 50000,
     totalSeats: 60,
     seatsAvailable: 15,
+    imageUrl: '/posters/concert-01.svg',
   },
 ];
 
@@ -143,6 +153,7 @@ async function main(): Promise<void> {
           priceMinor: item.priceMinor,
           totalSeats: item.totalSeats,
           seatsAvailable: item.seatsAvailable,
+          imageUrl: item.imageUrl,
         },
       });
       createdCount += 1;

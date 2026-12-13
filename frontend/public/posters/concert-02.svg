@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Concert 02 poster">
+  <rect width="400" height="500" fill="#16181D" />
+  <rect x="0" y="310" width="400" height="190" fill="#B4361A" />
+  <line x1="0" y1="310" x2="400" y2="310" stroke="#F2B705" stroke-width="6" />
+  <rect x="36" y="42" width="18" height="220" fill="#F2B705" />
+  <rect x="68" y="84" width="18" height="178" fill="#B4361A" />
+  <rect x="100" y="128" width="18" height="134" fill="#F3F1EC" />
+  <rect x="132" y="64" width="18" height="198" fill="#8F8A7D" />
+  <text x="206" y="210" fill="#F2B705" font-family="ui-sans-serif, system-ui, sans-serif" font-size="132" font-weight="800" letter-spacing="-4">02</text>
+  <text x="36" y="382" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="44" font-weight="800" letter-spacing="2">CONCERT</text>
+  <line x1="36" y1="406" x2="364" y2="406" stroke="#16181D" stroke-width="2" />
+  <text x="36" y="446" fill="#F3F1EC" font-family="ui-monospace, monospace" font-size="16" font-weight="600" letter-spacing="3">ACOUSTIC SESSION</text>
+</svg>

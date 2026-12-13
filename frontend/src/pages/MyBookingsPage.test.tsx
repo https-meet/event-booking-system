@@ -31,6 +31,7 @@ const sampleBookings: BookingWithEvent[] = [
       venue: 'DY Patil Stadium',
       category: 'CONCERT',
       startsAt: '2026-12-25T13:30:00.000Z',
+      imageUrl: null,
     },
   },
   {
@@ -50,6 +51,7 @@ const sampleBookings: BookingWithEvent[] = [
       venue: 'Bangalore Convention Centre',
       category: 'CONFERENCE',
       startsAt: '2026-12-12T06:30:00.000Z',
+      imageUrl: null,
     },
   },
   {
@@ -69,6 +71,7 @@ const sampleBookings: BookingWithEvent[] = [
       venue: 'Prithvi Theatre',
       category: 'THEATRE',
       startsAt: '2026-12-29T14:00:00.000Z',
+      imageUrl: null,
     },
   },
 ];
@@ -203,5 +206,25 @@ describe('MyBookingsPage', () => {
     const dialogAlert = await within(dialog).findByRole('alert');
     expect(dialogAlert).toHaveTextContent('Cannot cancel bookings for an event that has started.');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('renders a 56px poster thumbnail when imageUrl is present and aria-hidden fallback when null', async () => {
+    vi.mocked(bookingsApi.fetchMyBookingsApi).mockResolvedValueOnce({
+      bookings: [
+        {
+          ...sampleBookings[0],
+          event: { ...sampleBookings[0].event, imageUrl: '/posters/concert-01.svg' },
+        },
+        sampleBookings[1],
+      ],
+    });
+
+    renderPage();
+
+    const cards = await screen.findAllByTestId('booking-card');
+    const img = within(cards[0]).getByRole('img', { name: 'Arijit Live poster' });
+    expect(img).toHaveAttribute('src', '/posters/concert-01.svg');
+    expect(within(cards[1]).queryByRole('img')).not.toBeInTheDocument();
+    expect(within(cards[1]).getByTestId('poster-fallback')).toHaveAttribute('aria-hidden', 'true');
   });
 });

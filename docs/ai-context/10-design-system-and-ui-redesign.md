@@ -142,7 +142,7 @@ Dense and calm: table on `surface`, 1px border, sticky-free; header row 12px upp
 | Booking reference on tickets | **Include** (short ref from id) | Display only, makes it feel real |
 | Footer, 404 personality, favicon, page title | **Include** | Polish, no logic |
 | "New" / "Now showing" tags | **Skip** | The API has no created-at, and the list is upcoming-only |
-| Poster images / cover photos (Luma, eventpass.co) | **Skip** | No image field in the API; would need backend, uploads, storage |
+| Poster images / cover photos (Luma, eventpass.co) | **Include (overridden in `feature/event-poster`)** | Added nullable `imageUrl` (`https://` or relative `/posters/*.svg`) on `Event` with a deterministic flat-SVG `posterArt(code, category)` fallback (no file uploads, no external stock photos, same anti-slop rules apply) |
 | QR code on tickets (goeventpass.com) | **Skip** | A fake QR would be misleading; a real one needs check-in flow. List as future work |
 | City selector, organizers, ticket tiers, payouts, pricing, promotions, reviews, ticket transfer, OTP login, language toggle, app download, FAQ, Luma calendars/guest lists | **Skip** | Outside the assessment requirements; no backend support; not worth the time |
 | Sort dropdown, "Show more" | **Skip** | API sorts by start time; no pagination |

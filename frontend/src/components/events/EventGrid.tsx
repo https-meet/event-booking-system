@@ -8,10 +8,10 @@ function EventTicketSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex animate-pulse overflow-hidden rounded-xs border border-line bg-surface"
+      className="flex animate-pulse flex-col overflow-hidden rounded-xs border border-line bg-surface"
     >
-      <div className="w-[72px] shrink-0 bg-line/70 sm:w-[88px]" />
-      <div className="w-0 shrink-0 border-l border-dashed border-line-strong" />
+      <div className="aspect-[4/5] w-full bg-line/60" />
+      <div className="border-t border-dashed border-line-strong" />
       <div className="flex-1 space-y-3 p-5">
         <div className="h-4 w-24 bg-line/80" />
         <div className="h-6 w-3/4 bg-line" />
@@ -44,8 +44,11 @@ export function EventGrid({
 }) {
   if (loading) {
     return (
-      <div aria-label="Loading events" className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {Array.from({ length: 4 }, (_, index) => (
+      <div
+        aria-label="Loading events"
+        className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {Array.from({ length: 6 }, (_, index) => (
           <EventTicketSkeleton key={index} />
         ))}
       </div>
@@ -77,7 +80,7 @@ export function EventGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {events.map((event) => (
         <EventCard key={event.id} event={event} onBook={onBook} />
       ))}

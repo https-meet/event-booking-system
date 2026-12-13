@@ -62,6 +62,7 @@ export class FakeBookingRepository implements BookingRepository {
           venue: event.venue,
           category: event.category,
           startsAt: event.startsAt,
+          imageUrl: event.imageUrl,
         },
       });
     }
@@ -88,6 +89,7 @@ export class FakeBookingRepository implements BookingRepository {
         venue: event.venue,
         category: event.category,
         startsAt: event.startsAt,
+        imageUrl: event.imageUrl,
       },
     };
   }

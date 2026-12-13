@@ -32,6 +32,7 @@ export interface BookingEventSummary {
   venue: string;
   category: EventCategory;
   startsAt: Date;
+  imageUrl: string | null;
 }
 
 export interface BookingWithEventRecord extends BookingRecord {

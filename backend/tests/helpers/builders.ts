@@ -17,6 +17,7 @@ export function anEvent(overrides: Partial<EventRecord> = {}): EventRecord {
     priceMinor: 150000,
     totalSeats: 100,
     seatsAvailable: 100,
+    imageUrl: null,
     createdAt: now,
     updatedAt: now,
     ...overrides,

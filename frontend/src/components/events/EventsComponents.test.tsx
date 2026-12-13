@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as bookingsApi from '../../api/bookings.api';
@@ -20,6 +20,7 @@ function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
     priceMinor: 150000,
     totalSeats: 500,
     seatsAvailable: 120,
+    imageUrl: null,
     ...overrides,
   };
 }
@@ -105,5 +106,46 @@ describe('BookTicketsModal', () => {
       expect(bookingsApi.bookTicketsApi).toHaveBeenLastCalledWith('ev-1', 2);
       expect(onBooked).toHaveBeenCalledTimes(1);
     });
+  });
+});
+
+describe('EventCard poster and fallback', () => {
+  it('renders real poster <img> with alt, lazy loading, and no-referrer when imageUrl is provided', () => {
+    const onBook = vi.fn();
+    render(
+      <EventCard
+        event={makeEvent({ imageUrl: 'https://cdn.example.com/posters/arijit.jpg' })}
+        onBook={onBook}
+      />,
+    );
+
+    const img = screen.getByRole('img', { name: 'Arijit Live poster' });
+    expect(img).toHaveAttribute('src', 'https://cdn.example.com/posters/arijit.jpg');
+    expect(img).toHaveAttribute('loading', 'lazy');
+    expect(img).toHaveAttribute('referrerpolicy', 'no-referrer');
+    expect(screen.queryByTestId('poster-fallback')).not.toBeInTheDocument();
+  });
+
+  it('renders aria-hidden posterArt fallback when imageUrl is null or fails to load', () => {
+    const onBook = vi.fn();
+    const { rerender } = render(
+      <EventCard event={makeEvent({ imageUrl: null })} onBook={onBook} />,
+    );
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    const fallback = screen.getByTestId('poster-fallback');
+    expect(fallback).toHaveAttribute('aria-hidden', 'true');
+
+    rerender(
+      <EventCard
+        event={makeEvent({ imageUrl: 'https://cdn.example.com/broken.jpg' })}
+        onBook={onBook}
+      />,
+    );
+    const brokenImg = screen.getByRole('img', { name: 'Arijit Live poster' });
+    fireEvent.error(brokenImg);
+
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.getByTestId('poster-fallback')).toHaveAttribute('aria-hidden', 'true');
   });
 });

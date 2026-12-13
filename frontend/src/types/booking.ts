@@ -20,6 +20,7 @@ export interface BookingEventSummary {
   venue: string;
   category: EventCategory;
   startsAt: string;
+  imageUrl: string | null;
 }
 
 export interface BookingWithEvent extends Booking {
