@@ -92,32 +92,32 @@ A horizontal **ticket card**: left **stub** (date) and right **body** (details),
 | `Toast` | Bottom-left on desktop, full width on mobile; `surface` with 3px left border (`success`/`danger`); `role="status"` kept |
 | `EmptyState` / `ErrorState` | 1px dashed `line-strong` box, left-aligned display heading + one sentence + action. No circle icons. May include a small inline SVG of a torn ticket (flat, `ink` line, no fill gradients) |
 | `Navbar` | Light: `paper` bg, 1px bottom `line`, height 64px, **not sticky-blurred**. Left: brand mark (a 20px `ticket`-yellow square with a notch, inline SVG) + `BRAND_NAME` in display 22px uppercase. Links: 14px, active = 2px `ink` underline offset 20px. Right: user as a square initials box (28px, 2px radius, ink bg) + name; `Logout` ghost button. Mobile: the same toggle/labels as today, as a full-width list with 1px dividers |
-| Footer | One line: brand, "© 2026", links to Events and My Bookings. 1px top rule. No columns |
-| Skeletons | Ticket-shaped: stub block + 3 grey bars, `animate-pulse` at low contrast |
+| Footer | One line: brand, "© 2026", plus route- & auth-aware links (`getFooterLinks`): none on `/login`/`/register`, `Events` + `My Bookings` (+ `Admin`) for signed-in users, `Login` + `Register` for anonymous visitors on other routes. 1px top rule. No columns |
+| Skeletons | Ticket-shaped: vertical 16:10 poster stub + dashed seam + 3 grey bars, `animate-pulse` at low contrast |
 
 ## 8. Screens
 
 ### Events dashboard (`/`)
-1. **Hero** (on `paper`, not a coloured band): small label with today's weekday/date in mono, H1 (display 56px uppercase, max two lines), one-sentence sub, and a 4px `ticket` yellow bar under the H1. Left-aligned. Height compact (≈ 200px).
-2. **Filter toolbar** directly under the hero: a `surface` panel with 1px `ink` border, **not floating, no shadow, no overlap**. Row 1: Event name (wide) + Category select + Reset filters ghost button. Row 2: Venue, Min price, Max price, Date from, Date to. **Keep every field always visible** (no collapsing/accordion) because tests locate these labels; hiding them could break tests. Keep the live validation + the server-error banner as is.
-3. **Results header**: `Upcoming events` display 32px + mono count (`8 events`). 1px rule below.
-4. **Grid** of ticket cards: 1 column (mobile), **2 columns from 1024px**. Gap 24px.
-5. States: ticket-shaped skeletons; empty and error states as in section 7; the inline `Please check your filters.` banner behaviour is unchanged.
+1. **Hero** (on `paper`, not a coloured band): compact spacing, small mono date label, H1 (`40–44px` display uppercase), 4px `ticket` yellow bar, and one-sentence subtitle (approx. `180px`).
+2. **Filter toolbar** directly under the hero: a `surface` panel with 1px `ink` border and `16px` padding (no header row inside). At `1280px+` (`xl:`) all seven fields sit in **one row** (`Event name` widest, `Category`, `Venue`, `Min price`, `Max price`, `Date from`, `Date to`); below `1280px` two tidy rows; stacked on mobile. Date inputs carry explicit `::-webkit-datetime-edit*` rules (`text-transform: none`, `letter-spacing: normal`, `ink` colour, minimum width) so locale segments stay unclipped. **Keep every field always visible** because tests locate these labels.
+3. **Results header**: `Upcoming events` + right-aligned mono count (`8 events`) beside the `Reset filters` ghost button. 1px rule below.
+4. **Grid** of poster-first vertical ticket cards (`16:10` poster top, `48px` square `ink` date badge top-left over an empty `25% × 35%` safe zone, horizontal perforated seam, compact `16px` body padding, `accent` `#F26B1D` `Book` button): `1` column (mobile), `2` columns from `640px`, `3` columns from `1024px`. Gap `24px`.
+5. States: 16:10 ticket-shaped skeletons; empty and error states as in section 7; inline `Please check your filters.` banner behaviour unchanged.
 
 ### Event card details
-Price: display 24px `₹1,500`, with small `per ticket` caption (12px `ink-3`). **Free events (price 0)** show `Free` instead. The Book button keeps the same text and states. "Few left" tag at ≤ 20 % seats.
+Price: display 22–24px `₹1,500`, with small `per ticket` caption (`ink-3`). **Free events (price 0)** show `Free` instead. Active `Book` buttons use the `accent` token (`#F26B1D` fill, `ink` text & border); `Sold out` / `Started` stay disabled grey. "Few left" tag at ≤ 20 % seats.
 
 ### Book modal
-Ticket-style summary: event name (display), date/venue lines, dashed rule, quantity stepper made of two square 40px buttons and a mono number, dashed rule, a **total row** (label left, display price right, `data-testid="booking-total"` kept). Confirm = primary, Cancel = secondary.
+Ticket-style summary: event name (display), date/venue lines, dashed rule, quantity stepper made of two square 40px buttons and a mono number, dashed rule, a **total row** (label left, display price right, `data-testid="booking-total"` kept). `Confirm booking` uses `accent` (`#F26B1D`); `Cancel` stays `secondary`.
 
 ### Auth pages (`/login`, `/register`)
-Two columns from 1024px: **left panel** (`ink` bg, `paper` text): `BRAND_NAME` wordmark, big display line ("Your seat is waiting."), and a faint dashed ticket outline in `line-strong` as decoration (CSS only). **Right**: form on `paper`, left-aligned, max-w-sm, display title (`Sign in` / `Create account`), one-line sub. Stacks on mobile with the brand panel reduced to a compact header. All labels/buttons/messages from spec Section 7 stay. Both password fields use `PasswordInput`. Register keeps the `Minimum 8 characters` hint and shows a live check mark (text "8+ characters ✓" in `success` using an inline SVG check, not an emoji) when satisfied.
+Unified `AuthLayout` (`max-w-[1024px]`, centered, `lg:h-[640px]`, 5/12 left + 7/12 right vertically centered so `/login` and `/register` render at identical desktop dimensions): **left panel** (`ink` bg, `paper` text) with `BRAND_NAME`, `"Your seat is waiting."`, `AuthShowcase` (`aria-hidden`, flat animated ticket print + 10×5 CSS-animated seat map respecting `prefers-reduced-motion`), and plain bullet guarantees. Stacks cleanly below `lg` with compact header and no widget. **Right**: form on `paper`, max-w-sm. Register keeps the `Minimum 8 characters` helper + live check without duplicating it inside placeholder text.
 
 ### My Bookings (`/bookings`)
-Each booking is a **ticket pass** (reuse the ticket component, horizontal): stub shows the event date; body shows tag(s), event name, venue, event time, `Booked on …`; a dashed vertical rule, then a right column: `TICKETS 2`, total price (display, `data-testid="booking-total"`), and `Cancel booking` (danger, **only when `cancellable`**). Add a mono **reference** `REF A1B2C3D4` (first 8 chars of the id, uppercase, via a tested helper `shortBookingRef`). Cancelled bookings: grey stub, dashed border, `Cancelled` tag, no stamp.
+Each booking is a **ticket pass** (`Ticket` component with `aria-hidden` date stub and `sr-only` full date/time to avoid visual duplication while preserving accessible wording): `56px` poster thumbnail (hidden below `md`), tag row keeping category + status only (event code hidden), venue + mono `REF ...` on one line, `Booked on …`; dashed rule and right column (`TICKETS 2`, total or `Free` when 0, and `dangerOutline` `Cancel booking` strictly when `cancellable`). Cancelled bookings: grey stub, dashed border, `Cancelled` tag, no stamp.
 
 ### Admin (`/admin`)
-Dense and calm: table on `surface`, 1px border, sticky-free; header row 12px uppercase `ink-2` with a 1px `ink` bottom border; rows separated by `line`; hover row `paper`; event code in mono; category as a tag. Row actions are **text buttons** (`Edit`, `Add seats`, `Delete` in `danger` text), not heavy filled buttons. Keep the wrapper `div.overflow-x-auto` immediately around the `<table>` (a test asserts it). Modals as in section 7.
+Summary strip above the table (`N upcoming · N sold out · N few left · N seats open` via `summarizeEvents`). Dense `surface` table inside `div.overflow-x-auto`: 7 columns (`Code | Event (2-line clamped name + venue) | Category | Date | Price | Seats (count + 4px meter + SOLD OUT / FEW LEFT tag) | Actions`). Equal `64px` rows (`align-middle`), right-aligned `32px` action buttons (`Edit`, `Add seats`, `Delete` in `danger` text, `8px` gap, hover `paper`).
 
 ### 404 and misc
 404: huge display "404", one line of text, `Back to events` link. Set a page `<title>` and a favicon (inline SVG data URL: yellow ticket square).
