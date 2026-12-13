@@ -363,6 +363,141 @@ MIT License, Copyright (c) dexter-st
     74px 0 0 1px var(--color-ink);
 }
 
+/*
+From Uiverse.io by eleventhday - https://uiverse.io/eleventhday/tidy-fox-94
+MIT License, Copyright (c) eleventhday
+*/
+.book-cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2rem;
+  margin: 0;
+  padding: 0 0.9rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  background-color: var(--color-accent);
+  color: var(--color-ink);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  overflow: visible;
+  user-select: none;
+  transition:
+    background-color 0.25s ease-in-out,
+    color 0.25s ease-in-out;
+}
+
+.book-cta::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.65rem;
+  width: 0.85rem;
+  height: 2px;
+  background: var(--color-ink);
+  transform: translateY(-50%);
+  transform-origin: center;
+  transition:
+    width 0.25s linear,
+    background-color 0.25s linear;
+}
+
+.book-cta-label {
+  display: block;
+  padding-left: 1.25rem;
+  line-height: 1;
+  transition: padding-left 0.25s ease-in-out;
+}
+
+.book-cta-top-key,
+.book-cta-bottom-key-1,
+.book-cta-bottom-key-2 {
+  position: absolute;
+  height: 2px;
+  background: var(--color-surface);
+}
+
+.book-cta-top-key {
+  top: -2px;
+  left: 0.45rem;
+  width: 0.95rem;
+  transition:
+    width 0.35s ease-out,
+    left 0.25s ease-out;
+}
+
+.book-cta-bottom-key-1 {
+  right: 1.1rem;
+  bottom: -2px;
+  width: 0.95rem;
+  transition:
+    width 0.35s ease-out,
+    right 0.25s ease-out;
+}
+
+.book-cta-bottom-key-2 {
+  right: 0.35rem;
+  bottom: -2px;
+  width: 0.45rem;
+  transition:
+    width 0.35s ease-out,
+    right 0.25s ease-out;
+}
+
+.book-cta:focus-visible {
+  background-color: var(--color-accent-hover);
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.book-cta:focus-visible::before {
+  width: 0.5rem;
+}
+
+.book-cta:focus-visible .book-cta-label {
+  padding-left: 0.9rem;
+}
+
+.book-cta:focus-visible .book-cta-top-key {
+  left: -2px;
+  width: 0;
+}
+
+.book-cta:focus-visible .book-cta-bottom-key-1,
+.book-cta:focus-visible .book-cta-bottom-key-2 {
+  right: 0;
+  width: 0;
+}
+
+@media (hover: hover) {
+  .book-cta:hover {
+    background-color: var(--color-accent-hover);
+  }
+
+  .book-cta:hover::before {
+    width: 0.5rem;
+  }
+
+  .book-cta:hover .book-cta-label {
+    padding-left: 0.9rem;
+  }
+
+  .book-cta:hover .book-cta-top-key {
+    left: -2px;
+    width: 0;
+  }
+
+  .book-cta:hover .book-cta-bottom-key-1,
+  .book-cta:hover .book-cta-bottom-key-2 {
+    right: 0;
+    width: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-ticket-print,
   .holo-ticket {
@@ -386,5 +521,14 @@ MIT License, Copyright (c) dexter-st
 
   .auth-seat-rect--static {
     fill: var(--color-ticket);
+  }
+
+  .book-cta,
+  .book-cta::before,
+  .book-cta-label,
+  .book-cta-top-key,
+  .book-cta-bottom-key-1,
+  .book-cta-bottom-key-2 {
+    transition: none;
   }
 }
