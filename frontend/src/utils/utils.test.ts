@@ -1,6 +1,6 @@
 import { formatDateParts, formatDateTime } from './formatDateTime';
 import { formatPrice } from './formatPrice';
-import { getEventBookingStatus, getSeatLevel } from './eventStatus';
+import { getEventBookingStatus, getSeatLevel, summarizeEvents } from './eventStatus';
 import { shortBookingRef } from './bookingRef';
 
 function normalizeWhitespace(value: string): string {
@@ -79,5 +79,29 @@ describe('getSeatLevel', () => {
 describe('shortBookingRef', () => {
   it('formats the first 8 characters of a booking id in uppercase', () => {
     expect(shortBookingRef('a1b2c3d4-e5f6-7890-1234-567890abcdef')).toBe('A1B2C3D4');
+  });
+});
+
+describe('summarizeEvents', () => {
+  it('computes upcoming, sold-out, few-left, and total open seat counts accurately', () => {
+    expect(summarizeEvents([])).toEqual({
+      upcomingCount: 0,
+      soldOutCount: 0,
+      fewLeftCount: 0,
+      totalOpenSeats: 0,
+    });
+
+    expect(
+      summarizeEvents([
+        { totalSeats: 100, seatsAvailable: 0 },
+        { totalSeats: 100, seatsAvailable: 20 },
+        { totalSeats: 100, seatsAvailable: 85 },
+      ]),
+    ).toEqual({
+      upcomingCount: 3,
+      soldOutCount: 1,
+      fewLeftCount: 1,
+      totalOpenSeats: 105,
+    });
   });
 });
