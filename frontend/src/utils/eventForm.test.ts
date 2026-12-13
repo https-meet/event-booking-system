@@ -7,6 +7,7 @@ import {
   paiseToRupeesInput,
   rupeesToPaise,
 } from './eventForm';
+import { validatePosterImageUrl } from './posterUrl';
 
 describe('eventForm helpers', () => {
   describe('rupeesToPaise and paiseToRupeesInput', () => {
@@ -153,6 +154,98 @@ describe('eventForm helpers', () => {
       );
       expect(invalidEdit.payload).toBeUndefined();
       expect(invalidEdit.errors.priceRupees).toMatch(/10,00,000/);
+    });
+  });
+
+  describe('poster imageUrl validation and payload rules (matching backend)', () => {
+    const fixedNow = new Date('2026-12-20T10:00:00.000Z');
+    const validCases = [
+      { input: 'https://cdn.example.com/posters/conc-01.jpg', expected: 'https://cdn.example.com/posters/conc-01.jpg' },
+      { input: '  https://example.com/show.png?w=800  ', expected: 'https://example.com/show.png?w=800' },
+      { input: 'https://example.com/@artist/poster.webp', expected: 'https://example.com/@artist/poster.webp' },
+      { input: '/posters/conc-01.svg', expected: '/posters/conc-01.svg' },
+      { input: '  /posters/conf-01.svg  ', expected: '/posters/conf-01.svg' },
+    ];
+
+    const invalidCases = [
+      '',
+      '   ',
+      'http://example.com/poster.png',
+      'javascript:alert(1)',
+      'data:image/svg+xml,<svg></svg>',
+      '//evil.com/x.png',
+      '/\\evil.com',
+      '/posters\\bad.svg',
+      '/',
+      'https://',
+      'https://user:pass@host/x.png',
+      'https://user@host/x.png',
+      'https://@host/x.png',
+      'https://example.com/my poster.png',
+      'https://example.com/a\nb.png',
+      `https://example.com/${String.fromCharCode(0)}bad.png`,
+      `https://example.com/${'a'.repeat(485)}`,
+    ];
+
+    const baseValues = {
+      code: 'IMG-1',
+      name: 'Poster Show',
+      venue: 'Main Hall',
+      category: 'CONCERT' as const,
+      startsAtLocal: '2026-12-25T19:00',
+      priceRupees: '1000',
+      totalSeats: '100',
+    };
+
+    it('accepts valid https:// and relative /... URLs in validatePosterImageUrl and forms', () => {
+      for (const { input, expected } of validCases) {
+        expect(validatePosterImageUrl(input)).toEqual({ valid: true, value: expected });
+
+        const createRes = buildCreateEventPayload({ ...baseValues, imageUrl: input }, fixedNow);
+        expect(createRes.errors).toEqual({});
+        expect(createRes.payload?.imageUrl).toBe(expected);
+
+        const updateRes = buildUpdateEventPayload({ ...baseValues, imageUrl: input }, fixedNow, null);
+        expect(updateRes.errors).toEqual({});
+        expect(updateRes.payload?.imageUrl).toBe(expected);
+      }
+    });
+
+    it('rejects malformed, unsafe, credentialed, backslash, or oversized poster URLs inline', () => {
+      for (const badUrl of invalidCases) {
+        expect(validatePosterImageUrl(badUrl).valid).toBe(false);
+        if (badUrl.trim().length > 0) {
+          const createRes = buildCreateEventPayload({ ...baseValues, imageUrl: badUrl }, fixedNow);
+          expect(createRes.payload).toBeUndefined();
+          expect(createRes.errors.imageUrl).toBeTruthy();
+
+          const updateRes = buildUpdateEventPayload({ ...baseValues, imageUrl: badUrl }, fixedNow, null);
+          expect(updateRes.payload).toBeUndefined();
+          expect(updateRes.errors.imageUrl).toBeTruthy();
+        }
+      }
+    });
+
+    it('includes imageUrl in create only when non-empty and in update only when changed or cleared', () => {
+      const emptyCreate = buildCreateEventPayload({ ...baseValues, imageUrl: '   ' }, fixedNow);
+      expect(emptyCreate.errors).toEqual({});
+      expect(emptyCreate.payload).not.toHaveProperty('imageUrl');
+
+      const unchangedUpdate = buildUpdateEventPayload(
+        { ...baseValues, imageUrl: '/posters/conc-01.svg' },
+        fixedNow,
+        '/posters/conc-01.svg',
+      );
+      expect(unchangedUpdate.errors).toEqual({});
+      expect(unchangedUpdate.payload).not.toHaveProperty('imageUrl');
+
+      const clearedUpdate = buildUpdateEventPayload(
+        { ...baseValues, imageUrl: '   ' },
+        fixedNow,
+        '/posters/conc-01.svg',
+      );
+      expect(clearedUpdate.errors).toEqual({});
+      expect(clearedUpdate.payload?.imageUrl).toBeNull();
     });
   });
 });
