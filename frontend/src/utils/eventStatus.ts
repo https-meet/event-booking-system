@@ -8,6 +8,13 @@ export interface EventBookButtonState {
 
 export type SeatLevel = 'sold' | 'low' | 'ok';
 
+export interface EventsSummary {
+  upcomingCount: number;
+  soldOutCount: number;
+  fewLeftCount: number;
+  totalOpenSeats: number;
+}
+
 /**
  * Computes the Book button state for an event card against the current instant.
  */
@@ -35,4 +42,19 @@ export function getSeatLevel(seatsAvailable: number, totalSeats: number): SeatLe
   }
   const ratio = totalSeats > 0 ? (seatsAvailable / totalSeats) * 100 : 0;
   return ratio <= 20 ? 'low' : 'ok';
+}
+
+/**
+ * Computes summary counts across upcoming events for the Admin summary strip.
+ * Stub implementation to drive strict TDD.
+ */
+export function summarizeEvents(
+  _events: readonly Pick<EventItem, 'seatsAvailable' | 'totalSeats'>[],
+): EventsSummary {
+  return {
+    upcomingCount: 0,
+    soldOutCount: 0,
+    fewLeftCount: 0,
+    totalOpenSeats: 0,
+  };
 }
