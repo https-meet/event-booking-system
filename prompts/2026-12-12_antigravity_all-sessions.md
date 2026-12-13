@@ -3599,3 +3599,112 @@ Final submission packaging (PDF Page 4): Ensure your GitHub repo  is public if s
   
 
 Tell me once you have updated "My AI Usage" / prompts/ (or if you want me to merge release/prep into main and push first).
+
+I've rewritten "My AI Usage" and updated prompts/.
+
+Before merging, check these and stop if 1 or 2 is a problem:
+1. Read the assessment PDF for any rule on third-party or copied code. Quote the
+   exact wording, and tell me whether our three Uiverse.io elements (credited, MIT)
+   are allowed. If it is unclear, say so.
+2. Search README.md and prompts/ for real secrets, database URLs, personal email
+   or local file paths. Report file and line only. Do not edit anything in prompts/.
+   Also confirm the STUDENT line is gone.
+3. In README.md, all 9 screenshots in docs/screenshots/ must display as images on
+   the page, not as text links. Use relative paths, match file name capitals
+   exactly, give each a short caption, and keep the mobile one narrow (about 300px
+   wide). If they already display like this, change nothing. Do not touch the
+   "My AI Usage" section.
+
+If all is fine:
+4. On release/prep, commit README.md and the files in prompts/. You have my
+   permission to commit the prompts/ files, not to change them.
+5. Merge release/prep into main with --no-ff and push.
+6. On main, run both test suites one after the other and show the real output.
+7. Confirm the GitHub Actions run passed. If it failed, show the error and propose
+   a fix before changing anything.
+8. Confirm git status is clean and whether the repository is public.
+
+I ran Checks 1 and 2 and stopped before making any edits, committing, merging, or pushing because Check 1 is unclear under the PDF's literal wording and Check 2 found local file paths in prompts/.
+
+Check 1 — Third-Party / Copied Code Rule (Assessment PDF)
+
+Exact quote from page 4 of the attached PDF (Note: under Fresh submission):
+
+
+  
+
+"Note: Plagiarism is strictly forbidden. While we encourage AI assistance, submitting code copied from other repositories or developers will result in immediate rejection. We want to see your work, augmented by modern tools."
+
+
+  
+
+  
+Status for the three Uiverse.io elements (HolographicTicket.tsx, BookActionButton.tsx, LogoutButton.tsx + .holo-ticket*, .book-cta*, .logout-btn* CSS): Unclear.
+  
+  
+
+  
+The PDF explicitly permits AI assistance and rejects "code copied from other repositories or developers", without stating an exception for credited MIT-licensed CSS/HTML snippets from UI galleries.
+
+  
+Although all three are MIT-licensed, attributed in headers + README.md, and adapted into React TSX + CrowdLine tokens + accessibility (aria-hidden, :focus-visible, prefers-reduced-motion), a strict reviewer or automated check could still flag external snippets copied from other authors (dexter-st, eleventhday, kennyotsu-monochromia).
+
+  
+
+  
+Check 2 — Secrets, DB URLs, Emails & Local File Paths
+
+  
+README.md:
+  
+  
+
+  
+STUDENT: line is gone (0 matches).
+
+  
+0 real secrets, 0 database URLs, 0 personal emails, and 0 local file paths (only the template backend/.env.example demo admin admin@example.com / AdminPass!2026).
+
+  
+(FYI, left untouched per your rule: L365–L379 still has the earlier drafted ### 1. Tools Used / ### 2. How I Used Them / ### 3. Reflection... right below your rewritten section at L333–L363.)
+
+  
+
+  
+prompts/ (not edited):
+  
+  
+
+  
+prompts/README.md, 2026-12-11_claude_planning-session.md, and 2026-12-12_claude_ui-design-session.md: 0 real secrets, DB URLs, personal emails, or local paths.
+
+  
+2026-12-12_antigravity_all-sessions.md: 0 real secrets (JWT_SECRET / API keys), 0 database URLs, and 0 personal emails, but 31 lines contain local Windows file paths (C:\..., C:/Meet Chauhan G Drive/..., file:///c:/..., C:\Users\chauh\...):
+  
+  
+
+  
+2026-12-12_antigravity_all-sessions.md: lines 1590, 1591, 1592, 1593, 1594, 1635, 1679, 1680, 1681, 1695, 1950, 1951, 1952, 1953, 1954, 1957, 1958, 2032, 2082, 2220, 2221, 2222, 2406, 2474, 2761, 2982, 3259, 3271, 3379, 3390, 3458.
+
+  
+(Note: the PDF explicitly allows redacting local file paths in prompts/: "You may redact credentials, personal information and local file paths.")
+
+  
+
+  
+
+  
+Check 3 Note (Unchanged)
+
+In README.md, all 9 screenshots already use ![caption](docs/screenshots/...) relative paths with exact capitalization, except 09-mobile-events.png currently renders at full column width rather than width="300".
+
+How do you want to proceed?
+
+  
+Uiverse.io components: Keep them as-is with MIT attribution, or ask me to replace those 3 styles with clean original Box Office styling?
+
+  
+prompts/ local paths: Redact those 31 lines in 2026-12-12_antigravity_all-sessions.md yourself (and let me know once done), or authorize proceeding as-is?
+
+  
+README.md: Confirm updating 09-mobile-events.png to width="300" (and whether you want to remove the duplicate L365–L379 section yourself before committing steps 4–8).
