@@ -13,9 +13,9 @@ import { RegisterPage } from './pages/RegisterPage';
 export function AppRoutes() {
   return (
     <BrowserRouter>
-      <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <div className="flex min-h-dvh flex-col bg-paper text-ink">
         <Navbar />
-        <div className="flex-1">
+        <div className="flex flex-1 flex-col">
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

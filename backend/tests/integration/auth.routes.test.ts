@@ -18,7 +18,7 @@ describe('Auth routes (/api/auth)', () => {
       const response = await request(app).post('/api/auth/register').send({
         name: 'Meet Chauhan',
         email: '  Meet@Example.COM ',
-        password: 'Password123',
+        password: 'Password123!',
       });
 
       expect(response.status).toBe(201);
@@ -34,7 +34,7 @@ describe('Auth routes (/api/auth)', () => {
 
       const dbUser = await prisma.user.findUnique({ where: { email: 'meet@example.com' } });
       expect(dbUser).not.toBeNull();
-      expect(dbUser?.passwordHash).not.toBe('Password123');
+      expect(dbUser?.passwordHash).not.toBe('Password123!');
       expect(dbUser?.passwordHash.startsWith('$2')).toBe(true);
     });
 
@@ -42,7 +42,7 @@ describe('Auth routes (/api/auth)', () => {
       const response = await request(app).post('/api/auth/register').send({
         name: 'Meet',
         email: 'role-test@example.com',
-        password: 'Password123',
+        password: 'Password123!',
         role: 'ADMIN',
       });
 
@@ -54,7 +54,7 @@ describe('Auth routes (/api/auth)', () => {
       const payload = {
         name: 'Concurrent User',
         email: 'race@example.com',
-        password: 'Password123',
+        password: 'Password123!',
       };
 
       const [first, second] = await Promise.all([
@@ -80,12 +80,12 @@ describe('Auth routes (/api/auth)', () => {
       await request(app).post('/api/auth/register').send({
         name: 'Meet',
         email: 'login@example.com',
-        password: 'Password123',
+        password: 'Password123!',
       });
 
       const response = await request(app).post('/api/auth/login').send({
         email: 'LOGIN@example.com',
-        password: 'Password123',
+        password: 'Password123!',
       });
 
       expect(response.status).toBe(200);
@@ -105,16 +105,16 @@ describe('Auth routes (/api/auth)', () => {
       await request(app).post('/api/auth/register').send({
         name: 'Meet',
         email: 'login@example.com',
-        password: 'Password123',
+        password: 'Password123!',
       });
 
       const unknownRes = await request(app).post('/api/auth/login').send({
         email: 'unknown@example.com',
-        password: 'Password123',
+        password: 'Password123!',
       });
       const wrongPwRes = await request(app).post('/api/auth/login').send({
         email: 'login@example.com',
-        password: 'WrongPassword123',
+        password: 'WrongPassword123!',
       });
 
       expect(unknownRes.status).toBe(401);

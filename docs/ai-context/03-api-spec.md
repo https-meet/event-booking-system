@@ -50,7 +50,7 @@ Base path: `/api`. JSON in, JSON out. Auth header: `Authorization: Bearer <jwt>`
 ## 3. Auth
 
 ### POST /api/auth/register — public
-Body: `{ "name": string(1–80), "email": valid email, "password": string(min 8) }`
+Body: `{ "name": string(1–80), "email": valid email, "password": string(>= 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char (not letter, digit, or space)) }`
 - **201** `{ "user": { "id", "name", "email", "role": "USER" } }` (never include `passwordHash`)
 - 400 invalid input · 409 `EMAIL_ALREADY_REGISTERED`
 - Email trimmed + lowercased. Strict schema: any `role` (or unknown) field in the body is rejected with `400 VALIDATION_ERROR`.

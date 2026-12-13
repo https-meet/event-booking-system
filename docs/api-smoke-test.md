@@ -16,11 +16,11 @@ $base = "http://localhost:4000/api"
 
 Invoke-RestMethod -Method Post -Uri "$base/auth/register" `
   -ContentType "application/json" `
-  -Body '{"name":"Meet","email":"meet.smoke@example.com","password":"Password123"}'
+  -Body '{"name":"Meet","email":"meet.smoke@example.com","password":"Password123!"}'
 
 $userLogin = Invoke-RestMethod -Method Post -Uri "$base/auth/login" `
   -ContentType "application/json" `
-  -Body '{"email":"meet.smoke@example.com","password":"Password123"}'
+  -Body '{"email":"meet.smoke@example.com","password":"Password123!"}'
 
 $userHeaders = @{ Authorization = "Bearer $($userLogin.token)" }
 ```
@@ -29,7 +29,7 @@ $userHeaders = @{ Authorization = "Bearer $($userLogin.token)" }
 ```powershell
 $adminLogin = Invoke-RestMethod -Method Post -Uri "$base/auth/login" `
   -ContentType "application/json" `
-  -Body '{"email":"admin@example.com","password":"ChangeMe123!"}'
+  -Body '{"email":"admin@example.com","password":"AdminPass!2026"}'
 
 $adminHeaders = @{ Authorization = "Bearer $($adminLogin.token)" }
 

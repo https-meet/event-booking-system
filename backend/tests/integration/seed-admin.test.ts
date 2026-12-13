@@ -60,4 +60,14 @@ describe('Admin seed (seedAdmin)', () => {
       /Invalid admin seed configuration/i,
     );
   });
+
+  it('parseAdminSeedEnv rejects weak ADMIN_PASSWORD missing complexity rules', () => {
+    expect(() =>
+      parseAdminSeedEnv({
+        ADMIN_NAME: 'Admin',
+        ADMIN_EMAIL: 'admin@example.com',
+        ADMIN_PASSWORD: 'Password123',
+      }),
+    ).toThrow(/Invalid admin seed configuration/i);
+  });
 });

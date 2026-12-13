@@ -7,7 +7,7 @@ Users can register a new `USER` account and log in with their email and password
 Register (`POST /api/auth/register`):
 ```json
 // Request
-{ "name": "Meet Chauhan", "email": "Meet@Example.com", "password": "Password123" }
+{ "name": "Meet Chauhan", "email": "Meet@Example.com", "password": "Password123!" }
 
 // 201 Created
 {
@@ -23,7 +23,7 @@ Register (`POST /api/auth/register`):
 Login (`POST /api/auth/login`):
 ```json
 // Request
-{ "email": "meet@example.com", "password": "Password123" }
+{ "email": "meet@example.com", "password": "Password123!" }
 
 // 200 OK
 {
@@ -68,6 +68,7 @@ Login (`POST /api/auth/login`):
 - **Same `401 INVALID_CREDENTIALS` message for unknown email and wrong password:** `tests/unit/auth.service.test.ts` & `tests/integration/auth.routes.test.ts`.
 - **JWT signing & expiry (`401` for genuinely expired token / bad signature):** `tests/unit/tokenService.test.ts`, `tests/unit/auth.middleware.test.ts`, & `tests/integration/auth.middleware.routes.test.ts`.
 - **Role enforcement (`403 FORBIDDEN` for `USER` on `ADMIN` route):** `tests/unit/auth.middleware.test.ts` & `tests/integration/auth.middleware.routes.test.ts`.
+- **Strong password policy on register and admin seed (login exempt):** `backend/src/shared/password.ts` enforces `>= 8` characters, one uppercase, one lowercase, one digit, and one special character (excluding letters, digits, and whitespace) in `registerSchema` and `adminSeedSchema`, proved by `tests/unit/auth.schemas.test.ts` and `tests/integration/seed-admin.test.ts`.
 - **Idempotent admin seed without overwriting existing users:** `tests/integration/seed-admin.test.ts`.
 
 ## Design choices and why
