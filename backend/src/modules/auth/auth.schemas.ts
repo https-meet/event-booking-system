@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { buildStrongPasswordSchema } from '../../shared/password';
 
 const normalizedEmailSchema = z
   .string()
@@ -14,7 +15,7 @@ export const registerSchema = z
       .min(1, 'Name is required')
       .max(80, 'Name must be at most 80 characters'),
     email: normalizedEmailSchema,
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    password: buildStrongPasswordSchema('Password'),
   })
   .strict();
 

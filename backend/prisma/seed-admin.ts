@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { UserRepository } from '../src/modules/users/user.repository';
+import { buildStrongPasswordSchema } from '../src/shared/password';
 import { PasswordHasher } from '../src/shared/services/PasswordHasher';
 
 const adminSeedSchema = z.object({
@@ -9,7 +10,7 @@ const adminSeedSchema = z.object({
     .trim()
     .pipe(z.email('ADMIN_EMAIL must be a valid email'))
     .transform((value) => value.toLowerCase()),
-  ADMIN_PASSWORD: z.string().min(8, 'ADMIN_PASSWORD must be at least 8 characters'),
+  ADMIN_PASSWORD: buildStrongPasswordSchema('ADMIN_PASSWORD'),
 });
 
 export interface AdminSeedConfig {

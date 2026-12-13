@@ -255,13 +255,13 @@ describe('Bookings routes (/api/events/:id/book, /api/bookings)', () => {
       const regRes = await request(app).post('/api/auth/register').send({
         name: 'Journey User',
         email: 'journey@example.com',
-        password: 'Password123',
+        password: 'Password123!',
       });
       expect(regRes.status).toBe(201);
 
       const loginRes = await request(app).post('/api/auth/login').send({
         email: 'journey@example.com',
-        password: 'Password123',
+        password: 'Password123!',
       });
       expect(loginRes.status).toBe(200);
       const userJwt = loginRes.body.token as string;
