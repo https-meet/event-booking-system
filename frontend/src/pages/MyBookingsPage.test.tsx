@@ -207,4 +207,24 @@ describe('MyBookingsPage', () => {
     expect(dialogAlert).toHaveTextContent('Cannot cancel bookings for an event that has started.');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
+
+  it('renders a 56px poster thumbnail when imageUrl is present and aria-hidden fallback when null', async () => {
+    vi.mocked(bookingsApi.fetchMyBookingsApi).mockResolvedValueOnce({
+      bookings: [
+        {
+          ...sampleBookings[0],
+          event: { ...sampleBookings[0].event, imageUrl: '/posters/concert-01.svg' },
+        },
+        sampleBookings[1],
+      ],
+    });
+
+    renderPage();
+
+    const cards = await screen.findAllByTestId('booking-card');
+    const img = within(cards[0]).getByRole('img', { name: 'Arijit Live poster' });
+    expect(img).toHaveAttribute('src', '/posters/concert-01.svg');
+    expect(within(cards[1]).queryByRole('img')).not.toBeInTheDocument();
+    expect(within(cards[1]).getByTestId('poster-fallback')).toHaveAttribute('aria-hidden', 'true');
+  });
 });
