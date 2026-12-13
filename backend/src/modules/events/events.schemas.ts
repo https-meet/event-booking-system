@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { MAX_PRICE_MINOR, MAX_SEATS } from '../../shared/limits';
+import { validatePosterImageUrl } from '../../shared/poster-url';
 import { EventCategory } from './event.types';
 
 const VALID_CATEGORIES: readonly EventCategory[] = ['CONCERT', 'CONFERENCE', 'SPORTS', 'THEATRE'];
@@ -88,6 +89,23 @@ const priceMinorSchema = z
   .min(0)
   .max(MAX_PRICE_MINOR, `priceMinor must be at most ${MAX_PRICE_MINOR}`);
 
+const posterImageUrlSchema = z
+  .union([
+    z.null(),
+    z.string().transform((value, ctx) => {
+      const result = validatePosterImageUrl(value);
+      if (!result.valid || result.value === undefined) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: result.error ?? 'Invalid poster image URL',
+        });
+        return z.NEVER;
+      }
+      return result.value;
+    }),
+  ])
+  .optional();
+
 export const createEventSchema = z
   .object({
     code: eventCodeSchema,
@@ -101,6 +119,7 @@ export const createEventSchema = z
       .int('totalSeats must be an integer')
       .min(1)
       .max(MAX_SEATS, `totalSeats must be at most ${MAX_SEATS}`),
+    imageUrl: posterImageUrlSchema,
   })
   .strict();
 
@@ -112,6 +131,7 @@ export const updateEventSchema = z
     category: categorySchema.optional(),
     startsAt: strictIsoDateTimeSchema.optional(),
     priceMinor: priceMinorSchema.optional(),
+    imageUrl: posterImageUrlSchema,
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {
