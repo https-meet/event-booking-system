@@ -3,7 +3,7 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { BRAND_NAME } from '../../config/brand';
 import { useAuth } from '../../context/AuthContext';
-import { LogoutButton } from './LogoutButton';
+import { Button } from '../ui/Button';
 
 function TicketMark() {
   return (
@@ -90,9 +90,9 @@ export function Navbar() {
                   {getInitials(user?.name)}
                 </span>
                 <span className="text-sm font-medium text-ink">{user?.name}</span>
-                <div className="flex w-[116px] shrink-0 justify-end">
-                  <LogoutButton onClick={handleLogout} />
-                </div>
+                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                  Logout
+                </Button>
               </div>
             </>
           ) : (
@@ -151,7 +151,9 @@ export function Navbar() {
                   </span>
                   <span className="text-xs font-medium text-ink-2">{user?.email}</span>
                 </div>
-                <LogoutButton onClick={handleLogout} alwaysExpanded />
+                <Button variant="ghost" size="sm" onClick={handleLogout}>
+                  Logout
+                </Button>
               </div>
             </>
           ) : (

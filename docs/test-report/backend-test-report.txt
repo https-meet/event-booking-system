@@ -44,34 +44,34 @@ All files                |   96.76 |    89.37 |     100 |   96.74 |
   TokenService.ts        |    87.5 |    77.77 |     100 |    87.5 | 37,43             
 -------------------------|---------|----------|---------|---------|-------------------
 
-PASS tests/integration/events.routes.test.ts (5.333 s)
+PASS tests/integration/events.routes.test.ts (10.403 s)
 PASS tests/integration/bookings.routes.test.ts
-PASS tests/integration/event.repository.test.ts
 PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/integration/event.repository.test.ts
 PASS tests/integration/seed-admin.test.ts
 PASS tests/integration/booking.repository.test.ts
 PASS tests/integration/user.repository.test.ts
-PASS tests/integration/db-reset.test.ts
-PASS tests/unit/auth.schemas.test.ts
-PASS tests/unit/events.schemas.test.ts
 PASS tests/integration/auth.middleware.routes.test.ts
 PASS tests/integration/error-handling.routes.test.ts
-PASS tests/integration/health.routes.test.ts
-PASS tests/unit/bookings.schemas.test.ts
 PASS tests/integration/cors.test.ts
-PASS tests/unit/events.service.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/unit/events.schemas.test.ts
 PASS tests/unit/env.test.ts
-PASS tests/unit/bookings.service.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/bookings.schemas.test.ts
 PASS tests/unit/tokenService.test.ts
 PASS tests/unit/auth.middleware.test.ts
-PASS tests/unit/auth.service.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/unit/bookings.service.test.ts
 PASS tests/unit/passwordHasher.test.ts
-PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/auth.service.test.ts
 PASS tests/unit/errors.test.ts
+PASS tests/unit/errorHandler.test.ts
 PASS tests/unit/clock.test.ts
 
 Test Suites: 25 passed, 25 total
 Tests:       125 passed, 125 total
 Snapshots:   0 total
-Time:        13.62 s, estimated 42 s
+Time:        20.75 s
 Ran all test suites.

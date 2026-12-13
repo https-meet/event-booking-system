@@ -7,7 +7,6 @@ import { Badge } from '../ui/Badge';
 import { getCategoryTone } from '../ui/badgeTones';
 import { Button } from '../ui/Button';
 import { TicketPerforation } from '../ui/ticket';
-import { BookActionButton } from './BookActionButton';
 import { EventPoster } from './EventPoster';
 
 export function EventCard({
@@ -124,13 +123,14 @@ export function EventCard({
               <span className="mt-0.5 block text-[11px] text-ink-3">per ticket</span>
             )}
           </div>
-          {status.disabled ? (
-            <Button size="sm" disabled variant="secondary">
-              {status.label}
-            </Button>
-          ) : (
-            <BookActionButton label={status.label} onClick={() => onBook(event)} />
-          )}
+          <Button
+            size="sm"
+            disabled={status.disabled}
+            onClick={() => onBook(event)}
+            variant={status.disabled ? 'secondary' : 'accent'}
+          >
+            {status.label}
+          </Button>
         </div>
       </div>
     </article>

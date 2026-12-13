@@ -1587,11 +1587,11 @@ Analyzed .env.example:L1
 Phases 5 and 6 are complete on branch `feature/frontend-core` (ready for your review before merging into `main`).
 
 ### What was built
-1. **Backend CORS fix & demo seed:** Tightened CORS in [app.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/src/app.ts) using an explicit `origin` callback matching `FRONTEND_ORIGIN` and allowing `Authorization` headers, tested in [cors.test.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/tests/integration/cors.test.ts). Added idempotent [seed-demo.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/backend/prisma/seed-demo.ts) (`npm run db:seed:demo`) with relative future dates across all four categories, low-seat/sold-out events, and one started event.
-2. **Frontend scaffold & UI primitives:** Configured Vite, React 19, TypeScript (strict), Tailwind CSS v4, React Router, Vitest + React Testing Library (`TZ=Asia/Kolkata`), ESLint, and Prettier, with accessible Tailwind primitives in [ui/](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/Badge.tsx).
-3. **API client, Auth & Route Guards (`F-01`, `F-02`):** Built [client.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/client.ts) (`Bearer` auth, `{ error }` parsing, `401` auto-logout), [AuthContext.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/context/AuthContext.tsx) (`localStorage`), [ProtectedRoute.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/ProtectedRoute.tsx), [AdminRoute.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/AdminRoute.tsx), [LoginPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/LoginPage.tsx), and [RegisterPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/RegisterPage.tsx).
-4. **Events Dashboard, Search & Booking Modal (`F-03`, `F-04`, `F-05`):** Implemented [EventsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/EventsPage.tsx), debounced [EventFilters.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/EventFilters.tsx) with local-day UTC ISO conversion and INR-to-paise conversion, [EventCard.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/EventCard.tsx) button states via [eventStatus.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventStatus.ts), and [BookTicketsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx).
-5. **Docs & Test Report:** Saved [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [04-frontend-core.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/04-frontend-core.md) (with a **Try it yourself** task), and updated [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/AI-USAGE-LOG.md).
+1. **Backend CORS fix & demo seed:** Tightened CORS in [app.ts](event-ticket-booking/backend/src/app.ts) using an explicit `origin` callback matching `FRONTEND_ORIGIN` and allowing `Authorization` headers, tested in [cors.test.ts](event-ticket-booking/backend/tests/integration/cors.test.ts). Added idempotent [seed-demo.ts](event-ticket-booking/backend/prisma/seed-demo.ts) (`npm run db:seed:demo`) with relative future dates across all four categories, low-seat/sold-out events, and one started event.
+2. **Frontend scaffold & UI primitives:** Configured Vite, React 19, TypeScript (strict), Tailwind CSS v4, React Router, Vitest + React Testing Library (`TZ=Asia/Kolkata`), ESLint, and Prettier, with accessible Tailwind primitives in [ui/](event-ticket-booking/frontend/src/components/ui/Badge.tsx).
+3. **API client, Auth & Route Guards (`F-01`, `F-02`):** Built [client.ts](event-ticket-booking/frontend/src/api/client.ts) (`Bearer` auth, `{ error }` parsing, `401` auto-logout), [AuthContext.tsx](event-ticket-booking/frontend/src/context/AuthContext.tsx) (`localStorage`), [ProtectedRoute.tsx](event-ticket-booking/frontend/src/components/layout/ProtectedRoute.tsx), [AdminRoute.tsx](event-ticket-booking/frontend/src/components/layout/AdminRoute.tsx), [LoginPage.tsx](event-ticket-booking/frontend/src/pages/LoginPage.tsx), and [RegisterPage.tsx](event-ticket-booking/frontend/src/pages/RegisterPage.tsx).
+4. **Events Dashboard, Search & Booking Modal (`F-03`, `F-04`, `F-05`):** Implemented [EventsPage.tsx](event-ticket-booking/frontend/src/pages/EventsPage.tsx), debounced [EventFilters.tsx](event-ticket-booking/frontend/src/components/events/EventFilters.tsx) with local-day UTC ISO conversion and INR-to-paise conversion, [EventCard.tsx](event-ticket-booking/frontend/src/components/events/EventCard.tsx) button states via [eventStatus.ts](event-ticket-booking/frontend/src/utils/eventStatus.ts), and [BookTicketsModal.tsx](event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx).
+5. **Docs & Test Report:** Saved [frontend-test-report.txt](event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [04-frontend-core.md](event-ticket-booking/docs/walkthrough/04-frontend-core.md) (with a **Try it yourself** task), and updated [INTERVIEW-NOTES.md](event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](event-ticket-booking/docs/AI-USAGE-LOG.md).
 
 ---
 
@@ -1632,7 +1632,7 @@ dist/assets/index-od8ODEXg.js   294.51 kB │ gzip: 92.14 kB
  Test Files  8 passed (8)
       Tests  24 passed (24)
 ```
-`npm run test:report` also passed (`8 passed (8)`, `24 passed (24)`, `All files: 80.44% Stmts | 82.53% Lines`), saving output to [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt).
+`npm run test:report` also passed (`8 passed (8)`, `24 passed (24)`, `All files: 80.44% Stmts | 82.53% Lines`), saving output to [frontend-test-report.txt](event-ticket-booking/docs/test-report/frontend-test-report.txt).
 
 #### Backend (`npm test`, `npm run typecheck`, `npm run lint`)
 ```text
@@ -1676,9 +1676,9 @@ Changes not staged for commit:
 ### What to read first & how to run backend + frontend together
 
 Read these first to prepare for interview questions:
-- [04-frontend-core.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/04-frontend-core.md) (plus the **Try it yourself** exercise at the bottom)
-- [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md)
-- [BookTicketsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx), [useEvents.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/hooks/useEvents.ts), and [AuthContext.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/context/AuthContext.tsx)
+- [04-frontend-core.md](event-ticket-booking/docs/walkthrough/04-frontend-core.md) (plus the **Try it yourself** exercise at the bottom)
+- [INTERVIEW-NOTES.md](event-ticket-booking/docs/INTERVIEW-NOTES.md)
+- [BookTicketsModal.tsx](event-ticket-booking/frontend/src/components/events/BookTicketsModal.tsx), [useEvents.ts](event-ticket-booking/frontend/src/hooks/useEvents.ts), and [AuthContext.tsx](event-ticket-booking/frontend/src/context/AuthContext.tsx)
 
 **To start everything together locally:**
 1. From the repo root, make sure PostgreSQL is running:
@@ -1692,7 +1692,7 @@ Read these first to prepare for interview questions:
    npm run db:seed:demo
    npm run dev
    ```
-3. In terminal 2 (`frontend/`), confirm `frontend/.env` has `VITE_API_URL=http://localhost:4000` (from [frontend/.env.example](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/.env.example)) and start Vite (`http://localhost:5173`):
+3. In terminal 2 (`frontend/`), confirm `frontend/.env` has `VITE_API_URL=http://localhost:4000` (from [frontend/.env.example](event-ticket-booking/frontend/.env.example)) and start Vite (`http://localhost:5173`):
    ```powershell
    Set-Location frontend
    npm run dev
@@ -1947,15 +1947,15 @@ Ran check git log and clean working tree
 Phase 7 (`F-06`, `F-07`, and `F-08` states for `/bookings` and `/admin`) is complete on branch `feature/frontend-bookings-admin` (stop at Phase 7 checkpoint for your review).
 
 ### What was built
-1. **API & Navigation checks:** Extended [bookings.api.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/bookings.api.ts) and [events.api.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/api/events.api.ts) with booking history, cancellation, and admin CRUD/seat endpoints, and added characterization tests in [Navbar.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/layout/Navbar.test.tsx).
-2. **Accessible UI primitives:** Built [ConfirmDialog.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx) (`Escape` close, loading lock, inline `role="alert"` error banner, plus `danger` variant on [Button.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/Button.tsx)) and refactored a shared [ErrorState.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ErrorState.tsx) across `EventGrid`, `MyBookingsPage`, and `AdminPage`.
-3. **My Bookings (`/bookings`):** Implemented [useMyBookings.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/hooks/useMyBookings.ts) and [MyBookingsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx) rendering API-ordered bookings, local timestamps, INR totals, `Confirmed`/`Cancelled` badges, `Cancel booking` strictly when `cancellable === true`, `ConfirmDialog` cancel flow with `409 EVENT_ALREADY_STARTED` error display, skeleton, empty state link to `/`, and error retry.
-4. **Admin helpers & panel (`/admin`):** Built string-based exact integer paise parsing and `Asia/Kolkata` local `datetime-local` round-tripping in [eventForm.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx) (read-only seats and no seat fields sent on `PUT`), [AddSeatsModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/AddSeatsModal.tsx), and [AdminPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/AdminPage.tsx) (`overflow-x-auto` table, `409` delete dialog handling, and toast refreshes).
-5. **Reports & Docs:** Updated [frontend-test-report.txt](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [05-bookings-admin.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (with a **Try it yourself** exercise), and updated [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/AI-USAGE-LOG.md).
+1. **API & Navigation checks:** Extended [bookings.api.ts](event-ticket-booking/frontend/src/api/bookings.api.ts) and [events.api.ts](event-ticket-booking/frontend/src/api/events.api.ts) with booking history, cancellation, and admin CRUD/seat endpoints, and added characterization tests in [Navbar.test.tsx](event-ticket-booking/frontend/src/components/layout/Navbar.test.tsx).
+2. **Accessible UI primitives:** Built [ConfirmDialog.tsx](event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx) (`Escape` close, loading lock, inline `role="alert"` error banner, plus `danger` variant on [Button.tsx](event-ticket-booking/frontend/src/components/ui/Button.tsx)) and refactored a shared [ErrorState.tsx](event-ticket-booking/frontend/src/components/ui/ErrorState.tsx) across `EventGrid`, `MyBookingsPage`, and `AdminPage`.
+3. **My Bookings (`/bookings`):** Implemented [useMyBookings.ts](event-ticket-booking/frontend/src/hooks/useMyBookings.ts) and [MyBookingsPage.tsx](event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx) rendering API-ordered bookings, local timestamps, INR totals, `Confirmed`/`Cancelled` badges, `Cancel booking` strictly when `cancellable === true`, `ConfirmDialog` cancel flow with `409 EVENT_ALREADY_STARTED` error display, skeleton, empty state link to `/`, and error retry.
+4. **Admin helpers & panel (`/admin`):** Built string-based exact integer paise parsing and `Asia/Kolkata` local `datetime-local` round-tripping in [eventForm.ts](event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx) (read-only seats and no seat fields sent on `PUT`), [AddSeatsModal.tsx](event-ticket-booking/frontend/src/components/admin/AddSeatsModal.tsx), and [AdminPage.tsx](event-ticket-booking/frontend/src/pages/AdminPage.tsx) (`overflow-x-auto` table, `409` delete dialog handling, and toast refreshes).
+5. **Reports & Docs:** Updated [frontend-test-report.txt](event-ticket-booking/docs/test-report/frontend-test-report.txt), wrote [05-bookings-admin.md](event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (with a **Try it yourself** exercise), and updated [INTERVIEW-NOTES.md](event-ticket-booking/docs/INTERVIEW-NOTES.md), [PROGRESS.md](event-ticket-booking/docs/PROGRESS.md), and [AI-USAGE-LOG.md](event-ticket-booking/docs/AI-USAGE-LOG.md).
 
 **Test assertions adjusted after initial GREEN runs:**
-- [MyBookingsPage.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.test.tsx): updated expected total from `'₹3,000.00'` to `'₹3,000'` because [formatPrice.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/formatPrice.ts) omits `.00` for whole rupees.
-- [AdminPage.test.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/AdminPage.test.tsx): updated `within(dialog).getByRole('alert')` to `getByText('Validation failed.')` + `getAllByRole('alert').toHaveLength(2)` because both the `Input` field error and the form server banner have `role="alert"`.
+- [MyBookingsPage.test.tsx](event-ticket-booking/frontend/src/pages/MyBookingsPage.test.tsx): updated expected total from `'₹3,000.00'` to `'₹3,000'` because [formatPrice.ts](event-ticket-booking/frontend/src/utils/formatPrice.ts) omits `.00` for whole rupees.
+- [AdminPage.test.tsx](event-ticket-booking/frontend/src/pages/AdminPage.test.tsx): updated `within(dialog).getByRole('alert')` to `getByText('Validation failed.')` + `getAllByRole('alert').toHaveLength(2)` because both the `Input` field error and the form server banner have `role="alert"`.
 
 ---
 
@@ -2029,7 +2029,7 @@ dist/assets/index-Bf-09jEq.js   311.53 kB │ gzip: 95.74 kB
 > vitest run
 
 
- RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+ RUN  v5.1.2 /event-ticket-booking/frontend
 
  ✓ src/utils/utils.test.ts (6 tests) 191ms
  ✓ src/api/client.test.ts (4 tests) 35ms
@@ -2079,7 +2079,7 @@ Environment  jsdom was created 13 times · 130.57s total, 69% of tracked time
 > event-ticket-booking-frontend@0.1.0 test:report
 > node scripts/run-test-report.js
 
-RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+RUN  v5.1.2 /event-ticket-booking/frontend
       Coverage enabled with v8
 
  ✓ src/api/client.test.ts (4 tests) 146ms
@@ -2217,9 +2217,9 @@ nothing to commit, working tree clean
 ---
 
 ### What to read first
-- [05-bookings-admin.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (includes a **Try it yourself** exercise)
-- [INTERVIEW-NOTES.md](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/docs/INTERVIEW-NOTES.md)
-- [eventForm.ts](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx), [MyBookingsPage.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx), and [ConfirmDialog.tsx](file:///c:/Meet%20Chauhan%20G%20Drive/Development/Anti%20Gravity/event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx)
+- [05-bookings-admin.md](event-ticket-booking/docs/walkthrough/05-bookings-admin.md) (includes a **Try it yourself** exercise)
+- [INTERVIEW-NOTES.md](event-ticket-booking/docs/INTERVIEW-NOTES.md)
+- [eventForm.ts](event-ticket-booking/frontend/src/utils/eventForm.ts), [EventFormModal.tsx](event-ticket-booking/frontend/src/components/admin/EventFormModal.tsx), [MyBookingsPage.tsx](event-ticket-booking/frontend/src/pages/MyBookingsPage.tsx), and [ConfirmDialog.tsx](event-ticket-booking/frontend/src/components/ui/ConfirmDialog.tsx)
 
 > **Reminder:** Export/save this chat session into `prompts/` now.
 
@@ -2403,7 +2403,7 @@ Ran all test suites.
 text
 > event-ticket-booking-frontend@0.1.0 test
 > vitest run
- RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+ RUN  v5.1.2 /event-ticket-booking/frontend
  ✓ src/utils/eventForm.test.ts (7 tests) 24ms
  ✓ src/context/AuthContext.test.tsx (2 tests) 514ms
    ✓ AuthContext (2)
@@ -2471,7 +2471,7 @@ dist/assets/index-PSVw96k8.js   313.64 kB │ gzip: 96.42 kB
 text
 > event-ticket-booking-frontend@0.1.0 test:report
 > node scripts/run-test-report.js
-RUN  v5.1.2 C:/Meet Chauhan G Drive/Development/Anti Gravity/event-ticket-booking/frontend
+RUN  v5.1.2 /event-ticket-booking/frontend
       Coverage enabled with v8
  ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 93ms
  ✓ src/utils/utils.test.ts (6 tests) 162ms
@@ -2594,3 +2594,1117 @@ ae8b911 test(search): reproduce 500 bug when maxPrice exceeds Postgres Int range
 c2fff2b chore: add mirrored numeric limit constants in backend and frontend
 On branch fix/numeric-limits
 nothing to commit, working tree clean
+
+Go, with one change: do not edit MyBookingsPage.test.tsx. Remove the duplicate
+date visually, but keep the full formatted date ("25 Dec 2026, 7:00 pm") in an
+sr-only element, and mark the date stub spans aria-hidden. Don't edit any other
+test without asking me.
+
+Running Prettier, typecheck, lint, and Vitest for Group 1 (Events compaction, 16:10 posters, and accent button).
+
+Running Prettier, typecheck, lint, and Vitest for Group 1 before committing.
+
+Verifying Group 2 (MyBookingsPage) with Prettier, typecheck, lint, and Vitest.
+
+Verifying Group 3 (summarizeEvents + Admin table & summary strip) with Prettier, typecheck, lint, and Vitest.
+
+Verifying Footer (3/3), typecheck, and lint.
+
+Running Prettier, typecheck, lint, and Vitest for Group 4 (AuthLayout, AuthShowcase, LoginPage, RegisterPage).
+
+Running npm run test:report in frontend/ to refresh docs/test-report/frontend-test-report.txt.
+
+Running the backend test suite, typecheck, and lint sequentially.
+
+Running npm run db:test:migrate in backend/ to ensure test database migrations are applied.
+
+Backend test suite, typecheck, and lint are running against the migrated test database. Waiting for completion.
+
+Running frontend typecheck, lint, format -- --check, build, and npm test sequentially. Waiting for completion.
+
+Group 5 (Verification & Documentation) is complete on branch style/ui-polish-2, and the whole phase passes cleanly.
+
+1. Summary of What Was Built (8 lines)
+
+  
+Events compaction (Group 1): Shortened the hero (~180px), collapsed the filter bar to one 7-field row at 1280px+ (Reset filters moved beside the result count), fixed Chrome's dd-----yyyy date-input clipping via explicit ::-webkit-datetime-edit* rules, switched posters/cards to 16:10 (~429px tall at 1280px), redrew all 8 poster SVGs with an empty top-left date-badge zone, and added purchase-only accent (#F26B1D, contrast 5.83:1 / hover 4.95:1).
+
+  
+My Bookings (Group 2): Kept the formatted date in an sr-only element and marked the <Ticket> left date stub aria-hidden="true", showed REF instead of the event code on the venue line, switched Cancel booking to dangerOutline, hid the 56px thumbnail below md, and formatted ₹0 totals as Free.
+
+  
+Admin panel (Group 3): Added TDD'd summarizeEvents(events) summary strip, moved Category into its own fixed column, added 4px seat meters with SOLD OUT/FEW LEFT tags, clamped names to 2 lines in 64px rows, and aligned 32px action buttons.
+
+  
+Auth & Footer (Group 4): Added shared AuthLayout.tsx (1024 × 640px fixed at lg+), decorative aria-hidden CSS-only AuthShowcase.tsx with prefers-reduced-motion static fallback, updated auth copy, removed duplicate password placeholder, and TDD'd route/role-aware Footer.tsx.
+
+  
+Documentation & Verification (Group 5): Updated 10-design-system-and-ui-redesign.md, 04-frontend-core.md, INTERVIEW-NOTES.md, AI-USAGE-LOG.md, and refreshed frontend-test-report.txt.
+
+  
+2. Existing Test Files Touched & New Tests Added
+
+  
+Existing test assertions modified: None (MyBookingsPage.test.tsx, EventsPage.test.tsx, AuthPages.test.tsx, EventsComponents.test.tsx, Navbar.test.tsx, RouteGuards.test.tsx, ConfirmDialog.test.tsx, PasswordInput.test.tsx, AuthContext.test.tsx, eventForm.test.ts, filterParams.test.ts, posterArt.test.ts, client.test.ts, and all backend tests have 0 changed lines).
+
+  
+New tests appended cleanly to existing suites (verified in git diff main HEAD):
+  
+  
+
+  
+utils.test.ts: 1 test added for summarizeEvents.
+
+  
+AdminPage.test.tsx: 1 render test added for the summary strip, Category column, and seat meters (FEW LEFT / SOLD OUT).
+
+  
+
+  
+New test files added:
+  
+  
+
+  
+Footer.test.tsx (3 tests for /login//register, logged-in user + admin, and anonymous links).
+
+  
+AuthShowcase.test.tsx (1 test verifying aria-hidden="true" and zero interactive/focusable elements).
+
+  
+
+  
+3. Responsive Browser Verification (Chrome DevTools, prior to Group 5 docs commits)
+
+  
+Inspected at 375px, 768px, 1280px, and 1440px in Chrome across Events, Login, Register, My Bookings, and Admin:
+  
+  
+
+  
+Date inputs (dd-----yyyy root cause): Windows Chrome formats <input type="date"> using dd-MMM-yyyy (empty 3-letter month placeholder renders as ---). Explicit ::-webkit-datetime-edit* styles + min-w-[148px] filter tracks render all segments cleanly at 375, 768, and 1280px.
+
+  
+Events cards: 429px tall at 1280px (3 columns at 1280/1440px, 2 at 768px, 1 at 375px).
+
+  
+Auth cards: Identical 1024 × 640px on both Login and Register at 1280px and 1440px; stacked compact header with no showcase widget at 375 and 768px.
+
+  
+
+  
+4. Unelided Verification Outputs (Sequential Runs)
+
+Note: Before running the backend test suite, ticketbooking_test reported 42P01: relation "Booking" does not exist, so npm run db:test:migrate was run once against the test DB (applying 20261212063649_init and 20261213041420_add_event_image_url), after which all backend checks ran cleanly.
+
+A. Backend Test DB Migration (Set-Location backend; npm run db:test:migrate)
+text
+> event-ticket-booking-backend@0.1.0 db:test:migrate
+> node scripts/migrate-test-db.js
+◇ injected env (10) from .env
+◇ injected env (0) from .env
+Loaded Prisma config from prisma.config.ts.
+Prisma schema loaded from prisma\schema.prisma.
+Datasource "db": PostgreSQL database "ticketbooking_test", schema "public" at "localhost:5432"
+2 migrations found in prisma/migrations
+Applying migration `20261212063649_init`
+Applying migration `20261213041420_add_event_image_url`
+The following migration(s) have been applied:
+migrations/
+  └─ 20261212063649_init/
+    └─ migration.sql
+  └─ 20261213041420_add_event_image_url/
+    └─ migration.sql
+All migrations have been successfully applied.
+B. Backend Suite (Set-Location backend; npm test; npm run typecheck; npm run lint)
+text
+> event-ticket-booking-backend@0.1.0 test
+> jest --runInBand
+PASS tests/integration/events.routes.test.ts (5.405 s)
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/bookings.routes.test.ts
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/event.repository.test.ts
+PASS tests/integration/booking.repository.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/integration/cors.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/unit/bookings.schemas.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/unit/bookings.service.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/errors.test.ts
+PASS tests/unit/clock.test.ts
+PASS tests/unit/errorHandler.test.ts
+Test Suites: 25 passed, 25 total
+Tests:       117 passed, 117 total
+Snapshots:   0 total
+Time:        14.37 s
+Ran all test suites.
+> event-ticket-booking-backend@0.1.0 typecheck
+> tsc --noEmit
+> event-ticket-booking-backend@0.1.0 lint
+> eslint .
+C. Frontend Test Report (Set-Location frontend; npm run test:report)
+text
+> event-ticket-booking-frontend@0.1.0 test:report
+> node scripts/run-test-report.js
+RUN  v5.1.2 /event-ticket-booking/frontend
+      Coverage enabled with v8
+ ✓ src/components/layout/AuthShowcase.test.tsx (1 test) 144ms
+ ✓ src/components/layout/Footer.test.tsx (3 tests) 319ms
+ ✓ src/components/layout/Navbar.test.tsx (3 tests) 386ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 433ms
+   ✓ AuthContext (2)
+     ✓ persists token and user on login and clears them on logout 361ms
+ ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 541ms
+   ✓ ConfirmDialog (2)
+     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 461ms
+ ✓ src/components/ui/PasswordInput.test.tsx (2 tests) 823ms
+   ✓ PasswordInput (2)
+     ✓ toggles visibility between password and text without breaking single-element label queries or value 776ms
+ ✓ src/components/events/EventsComponents.test.tsx (5 tests) 908ms
+   ✓ EventCard (2)
+     ✓ renders details, enabled Book button, and triggers onBook for available future events 429ms
+   ✓ BookTicketsModal (1)
+     ✓ updates live total price within min/max bounds, displays API errors, and submits chosen quantity 349ms
+ ✓ src/pages/MyBookingsPage.test.tsx (6 tests) 1333ms
+   ✓ MyBookingsPage (6)
+     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 688ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 3514ms
+   ✓ LoginPage and RegisterPage (2)
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 2141ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 1365ms
+ ✓ src/pages/EventsPage.test.tsx (6 tests) 5687ms
+   ✓ EventsPage dashboard, filters, and booking flow (6)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1706ms
+     ✓ shows error state with retry and refreshes events with toast after booking tickets 511ms
+     ✓ reproduces bug: selecting dateFrom later than dateTo shows inline error, keeps event grid, and skips API call 401ms
+     ✓ validates negative, non-numeric, and min > max prices, announces errors, and refreshes when corrected 1179ms
+     ✓ shows inline "Please check your filters" with field messages on API 400 without hiding grid, and Reset clears everything 1023ms
+     ✓ rejects filter price above MAX_PRICE_MINOR inline without API call and displays API 400 limit errors inline 858ms
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 139ms
+ ✓ src/api/client.test.ts (4 tests) 37ms
+ ✓ src/utils/utils.test.ts (10 tests) 70ms
+ ✓ src/utils/eventForm.test.ts (10 tests) 27ms
+ ✓ src/utils/posterArt.test.ts (2 tests) 9ms
+ ✓ src/utils/filterParams.test.ts (6 tests) 11ms
+ ✓ src/pages/AdminPage.test.tsx (8 tests) 7978ms
+   ✓ AdminPage and admin modals (8)
+     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 570ms
+     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1937ms
+     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 620ms
+     ✓ validates Add Seats positive integer and shows 409 started-event error inside modal 494ms
+     ✓ enforces MAX_PRICE_MINOR and MAX_SEATS in EventForm and AddSeatsModal and surfaces 409 SEAT_CAPACITY_EXCEEDED 1618ms
+     ✓ validates optional Poster image URL with live preview and submits only non-empty or changed/cleared values 2458ms
+ Test Files  17 passed (17)
+      Tests  75 passed (75)
+   Start at  11:13:28
+   Duration  22.47s (environment 59%, setup 21%, tests 11%, import 6%, worker 2%, transform 1%)
+Environment  jsdom was created 17 times · 118.34s total, 59% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   88.99 |    84.46 |    81.9 |    90.3 |                   
+ src               |       0 |      100 |       0 |       0 |                   
+  App.tsx          |       0 |      100 |       0 |       0 | 5                 
+  routes.tsx       |       0 |      100 |       0 |       0 | 14                
+ src/api           |   47.45 |    48.71 |   27.77 |   53.84 |                   
+  auth.api.ts      |       0 |      100 |       0 |       0 | 10-18             
+  bookings.api.ts  |       0 |      100 |       0 |       0 | 5-16              
+  client.ts        |    87.5 |     82.6 |   71.42 |    87.5 | 27-28,58,72       
+  events.api.ts    |       0 |        0 |       0 |       0 | 12-53             
+ ...mponents/admin |   96.73 |    86.88 |     100 |   96.51 |                   
+  ...eatsModal.tsx |     100 |    84.61 |     100 |     100 | 43,56             
+  ...FormModal.tsx |   95.52 |     87.5 |     100 |   95.16 | 119-120,170       
+ ...ponents/events |    90.8 |    83.33 |   83.33 |    92.5 |                   
+  ...ketsModal.tsx |   83.33 |       75 |   66.66 |      90 | 98-109            
+  EventCard.tsx    |     100 |     90.9 |     100 |     100 | 23,118            
+  EventFilters.tsx |      80 |       75 |   72.72 |      80 | 48,65,89-97       
+  EventGrid.tsx    |     100 |       75 |     100 |     100 | 65-72             
+  EventPoster.tsx  |     100 |     90.9 |     100 |     100 | 113-118           
+ ...ponents/layout |   76.66 |    68.42 |   59.09 |   78.94 |                   
+  AdminRoute.tsx   |   85.71 |       75 |     100 |   85.71 | 9                 
+  AuthLayout.tsx   |     100 |      100 |     100 |     100 |                   
+  AuthShowcase.tsx |     100 |      100 |     100 |     100 |                   
+  Footer.tsx       |     100 |      100 |     100 |     100 |                   
+  Navbar.tsx       |      50 |       50 |   30.76 |   52.17 | ...-44,55,115-169 
+  ...Container.tsx |     100 |      100 |     100 |     100 |                   
+  ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
+  footerLinks.ts   |     100 |      100 |     100 |     100 |                   
+ src/components/ui |   94.64 |    91.35 |   95.83 |   94.11 |                   
+  Badge.tsx        |     100 |      100 |     100 |     100 |                   
+  Button.tsx       |     100 |      100 |     100 |     100 |                   
+  ...irmDialog.tsx |     100 |      100 |     100 |     100 |                   
+  EmptyState.tsx   |     100 |      100 |     100 |     100 |                   
+  ErrorState.tsx   |     100 |      100 |     100 |     100 |                   
+  Input.tsx        |     100 |      100 |     100 |     100 |                   
+  Modal.tsx        |     100 |      100 |     100 |     100 |                   
+  ...wordInput.tsx |     100 |      100 |     100 |     100 |                   
+  Select.tsx       |     100 |      100 |     100 |     100 |                   
+  Spinner.tsx      |       0 |        0 |       0 |       0 | 4                 
+  Toast.tsx        |     100 |    66.66 |     100 |     100 | 18-21             
+  badgeTones.ts    |   77.77 |       50 |     100 |   77.77 | 42-44             
+  ticket.tsx       |     100 |    86.66 |     100 |     100 | 88-94             
+ src/config        |     100 |      100 |     100 |     100 |                   
+  brand.ts         |     100 |      100 |     100 |     100 |                   
+ src/context       |   88.09 |    84.61 |   88.88 |   88.09 |                   
+  AuthContext.tsx  |   88.09 |    84.61 |   88.88 |   88.09 | 50-52,75,111      
+ src/hooks         |   96.42 |    75.75 |     100 |      98 |                   
+  ...uncedValue.ts |     100 |      100 |     100 |     100 |                   
+  useEvents.ts     |   93.75 |    79.16 |     100 |   96.42 | 53                
+  useMyBookings.ts |     100 |     62.5 |     100 |     100 | 38-47             
+ src/pages         |   89.22 |    83.33 |   81.81 |   91.19 |                   
+  AdminPage.tsx    |   86.53 |    81.08 |   82.35 |      90 | 95-97,296-316     
+  EventsPage.tsx   |    90.9 |    81.81 |      75 |      90 | 128-131           
+  LoginPage.tsx    |     100 |       85 |     100 |     100 | 20,47-50          
+  ...kingsPage.tsx |   79.31 |    83.33 |   77.77 |   85.18 | 57-59,236         
+  NotFoundPage.tsx |       0 |      100 |       0 |       0 | 5                 
+  RegisterPage.tsx |   93.93 |    86.36 |     100 |   93.75 | 37,40             
+ src/utils         |   97.19 |    94.14 |     100 |   97.05 |                   
+  bookingRef.ts    |     100 |      100 |     100 |     100 |                   
+  eventForm.ts     |      95 |    92.68 |     100 |      95 | 46,59,89,107      
+  eventStatus.ts   |     100 |    93.33 |     100 |     100 | 43                
+  filterParams.ts  |     100 |      100 |     100 |     100 |                   
+  ...atDateTime.ts |     100 |      100 |     100 |     100 |                   
+  formatPrice.ts   |     100 |      100 |     100 |     100 |                   
+  limits.ts        |     100 |      100 |     100 |     100 |                   
+  posterArt.ts     |     100 |       50 |     100 |     100 | 45                
+  posterUrl.ts     |   93.75 |    90.32 |     100 |   93.54 | 76,79             
+-------------------|---------|----------|---------|---------|-------------------
+D. Frontend Suite (Set-Location frontend; npm run typecheck; npm run lint; npm run format -- --check; npm run build; npm test)
+text
+> event-ticket-booking-frontend@0.1.0 typecheck
+> tsc -b --noEmit
+> event-ticket-booking-frontend@0.1.0 lint
+> eslint .
+> event-ticket-booking-frontend@0.1.0 format
+> prettier --write . --check
+Checking formatting...
+All matched files use Prettier code style!
+> event-ticket-booking-frontend@0.1.0 build
+> tsc -b && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2280 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                      0.80 kB │ gzip:   0.51 kB
+dist/assets/ibm-plex-mono-symbols2-500-normal-B2uDemCZ.woff          4.50 kB
+dist/assets/ibm-plex-mono-symbols2-400-normal-zcgetLsW.woff          4.51 kB
+dist/assets/ibm-plex-mono-symbols2-400-normal-CfHJle3d.woff2         5.34 kB
+dist/assets/ibm-plex-mono-symbols2-500-normal-CRFf0Fns.woff2         5.34 kB
+dist/assets/ibm-plex-mono-vietnamese-500-normal-Cg78iyWS.woff        5.59 kB
+dist/assets/ibm-plex-mono-vietnamese-400-normal-BZawu-6i.woff        5.60 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-500-normal-BIfNGwUT.woff      5.77 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-DMdlQ8Kv.woff      5.82 kB
+dist/assets/ibm-plex-mono-vietnamese-400-normal-B9pY-CC4.woff2       5.85 kB
+dist/assets/ibm-plex-mono-vietnamese-500-normal-Cz4OjMys.woff2       6.01 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-CNlPk46_.woff     6.07 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DhIzd8Tb.woff     6.09 kB
+dist/assets/ibm-plex-sans-vietnamese-400-normal-fK1oJ5dG.woff        6.39 kB
+dist/assets/ibm-plex-sans-vietnamese-600-normal-DgdngZtN.woff        6.58 kB
+dist/assets/ibm-plex-sans-vietnamese-500-normal-BEb3_waV.woff        6.58 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-400-normal-xuaO2J-f.woff2     6.91 kB
+dist/assets/ibm-plex-mono-cyrillic-ext-500-normal-BqneJy0T.woff2     6.97 kB
+dist/assets/ibm-plex-mono-cyrillic-400-normal-BPCjvrD2.woff          7.19 kB
+dist/assets/ibm-plex-mono-cyrillic-500-normal-DIARdMoL.woff          7.20 kB
+dist/assets/barlow-condensed-vietnamese-700-normal-DYeBwlKR.woff2    7.63 kB
+dist/assets/barlow-condensed-vietnamese-600-normal-A5AYRdjN.woff2    7.69 kB
+dist/assets/ibm-plex-sans-vietnamese-400-normal-DG4YqDda.woff2       8.20 kB
+dist/assets/ibm-plex-mono-cyrillic-400-normal-DLZYduzh.woff2         8.32 kB
+dist/assets/ibm-plex-sans-vietnamese-500-normal-e4dixQRQ.woff2       8.41 kB
+dist/assets/ibm-plex-mono-cyrillic-500-normal-meemRoWI.woff2         8.45 kB
+dist/assets/ibm-plex-sans-vietnamese-600-normal-DpPYBSTl.woff2       8.46 kB
+dist/assets/ibm-plex-sans-greek-400-normal-D9ESIMu3.woff             8.76 kB
+dist/assets/ibm-plex-sans-greek-500-normal-CuWXN6rf.woff             9.14 kB
+dist/assets/ibm-plex-sans-greek-600-normal-D-CqTdkO.woff             9.22 kB
+dist/assets/ibm-plex-sans-greek-400-normal-_efipK4i.woff2            9.94 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-normal-Dsrv2Tcn.woff     10.28 kB
+dist/assets/ibm-plex-sans-greek-600-normal-DzTrcv_p.woff2           10.36 kB
+dist/assets/ibm-plex-sans-greek-500-normal-JMMifIXV.woff2           10.37 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-500-normal-DB5PtV2g.woff     10.59 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-600-normal-Bz0x94Yp.woff     10.61 kB
+dist/assets/ibm-plex-mono-latin-ext-400-normal-C-AVHoYA.woff        11.75 kB
+dist/assets/ibm-plex-mono-latin-ext-500-normal-D1kGTuuX.woff        11.75 kB
+dist/assets/barlow-condensed-latin-ext-600-normal-Clv9cIcR.woff     11.97 kB
+dist/assets/barlow-condensed-latin-ext-700-normal-BIHFfxf0.woff     11.98 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-400-normal-g30qAdWV.woff2    12.14 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-600-normal-DUMzJB7m.woff2    12.30 kB
+dist/assets/ibm-plex-sans-cyrillic-ext-500-normal-Cs5J6C77.woff2    12.30 kB
+dist/assets/ibm-plex-mono-latin-400-normal-VQZwGNOI.woff            13.11 kB
+dist/assets/ibm-plex-mono-latin-500-normal-DRBRHyJt.woff            13.12 kB
+dist/assets/ibm-plex-mono-latin-ext-400-normal-BAy4Vx0-.woff2       13.35 kB
+dist/assets/ibm-plex-mono-latin-ext-500-normal-DWtoqVZb.woff2       13.40 kB
+dist/assets/ibm-plex-sans-cyrillic-400-normal-BTotfTJu.woff         13.51 kB
+dist/assets/ibm-plex-sans-cyrillic-500-normal-ByOcLdNv.woff         13.85 kB
+dist/assets/ibm-plex-sans-cyrillic-600-normal-BGq0mW3O.woff         13.88 kB
+dist/assets/ibm-plex-sans-latin-ext-400-normal-RBey6euL.woff        14.36 kB
+dist/assets/barlow-condensed-latin-ext-600-normal-18ESti3H.woff2    14.51 kB
+dist/assets/barlow-condensed-latin-ext-700-normal-CwuXbfVR.woff2    14.64 kB
+dist/assets/ibm-plex-mono-latin-400-normal-B6RhGwqP.woff2           14.64 kB
+dist/assets/ibm-plex-sans-latin-ext-500-normal-D0aIdm-b.woff        14.73 kB
+dist/assets/ibm-plex-sans-latin-ext-600-normal-DIrixKbi.woff        14.77 kB
+dist/assets/ibm-plex-sans-cyrillic-400-normal-DZqxrq2p.woff2        14.80 kB
+dist/assets/ibm-plex-mono-latin-500-normal-DCk7SIos.woff2           14.90 kB
+dist/assets/ibm-plex-sans-cyrillic-500-normal-CocWQlwt.woff2        15.00 kB
+dist/assets/ibm-plex-sans-cyrillic-600-normal-71GNu3SW.woff2        15.04 kB
+dist/assets/ibm-plex-sans-latin-ext-400-normal-C5H60-Va.woff2       15.98 kB
+dist/assets/ibm-plex-sans-latin-ext-600-normal-DOrvGEcy.woff2       16.44 kB
+dist/assets/ibm-plex-sans-latin-ext-500-normal-DakdToA3.woff2       16.45 kB
+dist/assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff         18.82 kB
+dist/assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff         18.89 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CYLoc0-x.woff            22.10 kB
+dist/assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2        22.30 kB
+dist/assets/barlow-condensed-latin-700-normal-v1xN8_Wq.woff2        22.44 kB
+dist/assets/ibm-plex-sans-latin-400-normal-CDDApCn2.woff2           22.58 kB
+dist/assets/ibm-plex-sans-latin-600-normal-Cu4Hd6ag.woff            23.87 kB
+dist/assets/ibm-plex-sans-latin-500-normal-BgVn5rGT.woff            23.91 kB
+dist/assets/ibm-plex-sans-latin-500-normal-6ng42L7E.woff2           24.18 kB
+dist/assets/ibm-plex-sans-latin-600-normal-CuJfVYMP.woff2           24.25 kB
+dist/assets/index-BTnw0jSq.css                                      46.19 kB │ gzip:   8.62 kB
+dist/assets/index-CvM_NXZj.js                                      334.79 kB │ gzip: 101.67 kB
+✓ built in 2.42s
+> event-ticket-booking-frontend@0.1.0 test
+> vitest run
+ RUN  v5.1.2 /event-ticket-booking/frontend
+ ✓ src/components/layout/AuthShowcase.test.tsx (1 test) 196ms
+ ✓ src/components/layout/Footer.test.tsx (3 tests) 255ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 318ms
+ ✓ src/components/layout/Navbar.test.tsx (3 tests) 377ms
+ ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 452ms
+   ✓ ConfirmDialog (2)
+     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 383ms
+ ✓ src/components/ui/PasswordInput.test.tsx (2 tests) 641ms
+   ✓ PasswordInput (2)
+     ✓ toggles visibility between password and text without breaking single-element label queries or value 606ms
+ ✓ src/components/events/EventsComponents.test.tsx (5 tests) 838ms
+   ✓ EventCard (2)
+     ✓ renders details, enabled Book button, and triggers onBook for available future events 393ms
+ ✓ src/pages/MyBookingsPage.test.tsx (6 tests) 1130ms
+   ✓ MyBookingsPage (6)
+     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 472ms
+ ✓ src/pages/AuthPages.test.tsx (2 tests) 2870ms
+   ✓ LoginPage and RegisterPage (2)
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 1733ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 1129ms
+ ✓ src/pages/EventsPage.test.tsx (6 tests) 5507ms
+   ✓ EventsPage dashboard, filters, and booking flow (6)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1638ms
+     ✓ shows error state with retry and refreshes events with toast after booking tickets 441ms
+     ✓ reproduces bug: selecting dateFrom later than dateTo shows inline error, keeps event grid, and skips API call 474ms
+     ✓ validates negative, non-numeric, and min > max prices, announces errors, and refreshes when corrected 1169ms
+     ✓ shows inline "Please check your filters" with field messages on API 400 without hiding grid, and Reset clears everything 1002ms
+     ✓ rejects filter price above MAX_PRICE_MINOR inline without API call and displays API 400 limit errors inline 773ms
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 96ms
+ ✓ src/utils/utils.test.ts (10 tests) 66ms
+ ✓ src/api/client.test.ts (4 tests) 32ms
+ ✓ src/utils/eventForm.test.ts (10 tests) 29ms
+ ✓ src/utils/filterParams.test.ts (6 tests) 16ms
+ ✓ src/utils/posterArt.test.ts (2 tests) 9ms
+ ✓ src/pages/AdminPage.test.tsx (8 tests) 7706ms
+   ✓ AdminPage and admin modals (8)
+     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 496ms
+     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1699ms
+     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 584ms
+     ✓ validates Add Seats positive integer and shows 409 started-event error inside modal 455ms
+     ✓ enforces MAX_PRICE_MINOR and MAX_SEATS in EventForm and AddSeatsModal and surfaces 409 SEAT_CAPACITY_EXCEEDED 1738ms
+     ✓ validates optional Poster image URL with live preview and submits only non-empty or changed/cleared values 2493ms
+ Test Files  17 passed (17)
+      Tests  75 passed (75)
+   Start at  11:17:30
+   Duration  18.66s (environment 60%, setup 21%, tests 12%, import 6%, transform 1%, worker 1%)
+Environment  jsdom was created 17 times · 100.38s total, 60% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+E. Doc 10 Grep Gate & Git Checks
+text
+=== GREP GATE (frontend/src) ===
+0 matches
+=== TEST FILES DIFF VS MAIN ===
+ .../src/components/events/BookTicketsModal.tsx     |   2 +-
+ frontend/src/components/events/EventCard.tsx       |  52 +++---
+ frontend/src/components/events/EventFilters.tsx    |  68 ++++---
+ frontend/src/components/events/EventGrid.tsx       |   8 +-
+ frontend/src/components/events/EventPoster.tsx     | 108 ++++++-----
+ frontend/src/components/layout/AuthLayout.tsx      |  53 ++++++
+ frontend/src/components/layout/AuthShell.tsx       |  51 ------
+ .../src/components/layout/AuthShowcase.test.tsx    |  16 ++
+ frontend/src/components/layout/AuthShowcase.tsx    |  48 +++++
+ frontend/src/components/layout/Footer.test.tsx     |  93 ++++++++++
+ frontend/src/components/layout/Footer.tsx          |  36 ++--
+ frontend/src/components/layout/PageContainer.tsx   |   2 +-
+ frontend/src/components/layout/footerLinks.ts      |  36 ++++
+ frontend/src/components/ui/Button.tsx              |   5 +-
+ frontend/src/components/ui/Input.tsx               |   2 +-
+ frontend/src/components/ui/Select.tsx              |   4 +-
+ frontend/src/components/ui/ticket.tsx              |   1 +
+ frontend/src/index.css                             |  75 ++++++++
+ frontend/src/pages/AdminPage.test.tsx              |  34 ++++
+ frontend/src/pages/AdminPage.tsx                   | 198 +++++++++++++--------
+ frontend/src/pages/EventsPage.tsx                  |  35 ++--
+ frontend/src/pages/LoginPage.tsx                   |   6 +-
+ frontend/src/pages/MyBookingsPage.tsx              |  22 ++-
+ frontend/src/pages/RegisterPage.tsx                |   7 +-
+ frontend/src/utils/eventStatus.ts                  |  36 ++++
+ frontend/src/utils/utils.test.ts                   |  26 ++-
+ 26 files changed, 724 insertions(+), 300 deletions(-)
+=== TEST DIFF DETAILS (utils.test.ts & AdminPage.test.tsx) ===
+diff --git a/frontend/src/pages/AdminPage.test.tsx b/frontend/src/pages/AdminPage.test.tsx
+index 32d936e..8325233 100644
+--- a/frontend/src/pages/AdminPage.test.tsx
++++ b/frontend/src/pages/AdminPage.test.tsx
+@@ -383,4 +383,38 @@ describe('AdminPage and admin modals', () => {
+       );
+     });
+   });
++
++  it('renders summary strip, separate Category column, and seat meters with SOLD OUT / FEW LEFT tags', async () => {
++    vi.mocked(eventsApi.fetchUpcomingEventsApi).mockResolvedValueOnce({
++      events: [
++        { ...sampleEvent, id: 'ev-ok', code: 'OK-1', totalSeats: 150, seatsAvailable: 150 },
++        {
++          ...sampleEvent,
++          id: 'ev-low',
++          code: 'LOW-1',
++          category: 'SPORTS',
++          totalSeats: 100,
++          seatsAvailable: 15,
++        },
++        {
++          ...sampleEvent,
++          id: 'ev-sold',
++          code: 'SOLD-1',
++          category: 'THEATRE',
++          totalSeats: 80,
++          seatsAvailable: 0,
++        },
++      ],
++    });
++
++    renderAdminPage();
++    const table = await screen.findByRole('table');
++
++    expect(
++      screen.getByText('3 upcoming · 1 sold out · 1 few left · 165 seats open'),
++    ).toBeInTheDocument();
++    expect(within(table).getByRole('columnheader', { name: 'Category' })).toBeInTheDocument();
++    expect(within(table).getByText('FEW LEFT')).toBeInTheDocument();
++    expect(within(table).getByText('SOLD OUT')).toBeInTheDocument();
++  });
+ });
+diff --git a/frontend/src/utils/utils.test.ts b/frontend/src/utils/utils.test.ts
+index 39d4e55..c093615 100644
+--- a/frontend/src/utils/utils.test.ts
++++ b/frontend/src/utils/utils.test.ts
+@@ -1,6 +1,6 @@
+ import { formatDateParts, formatDateTime } from './formatDateTime';
+ import { formatPrice } from './formatPrice';
+-import { getEventBookingStatus, getSeatLevel } from './eventStatus';
++import { getEventBookingStatus, getSeatLevel, summarizeEvents } from './eventStatus';
+ import { shortBookingRef } from './bookingRef';
+ 
+ function normalizeWhitespace(value: string): string {
+@@ -81,3 +81,27 @@ describe('shortBookingRef', () => {
+     expect(shortBookingRef('a1b2c3d4-e5f6-7890-1234-567890abcdef')).toBe('A1B2C3D4');
+   });
+ });
++
++describe('summarizeEvents', () => {
++  it('computes upcoming, sold-out, few-left, and total open seat counts accurately', () => {
++    expect(summarizeEvents([])).toEqual({
++      upcomingCount: 0,
++      soldOutCount: 0,
++      fewLeftCount: 0,
++      totalOpenSeats: 0,
++    });
++
++    expect(
++      summarizeEvents([
++        { totalSeats: 100, seatsAvailable: 0 },
++        { totalSeats: 100, seatsAvailable: 20 },
++        { totalSeats: 100, seatsAvailable: 85 },
++      ]),
++    ).toEqual({
++      upcomingCount: 3,
++      soldOutCount: 1,
++      fewLeftCount: 1,
++      totalOpenSeats: 105,
++    });
++  });
++});
+=== GIT LOG ===
+b187993 docs(frontend): update design spec, interview notes, and test report for ui-polish-2
+3d13501 style(frontend): adjust filter category width and admin event min-width
+eba61c2 feat(frontend): add AuthLayout, decorative AuthShowcase, and Auth copy polish
+38f0082 test(frontend): add failing test for AuthShowcase accessibility
+647a48c chore(frontend): add AuthShowcase stub
+7d80307 feat(frontend): implement route- and role-aware Footer links
+ae7b1ec test(frontend): add failing tests for Footer link visibility
+d37927a chore(frontend): add getFooterLinks stub
+d44980f feat(frontend): add summarizeEvents and Group 3 Admin table layout
+bc05714 test(frontend): add failing tests for summarizeEvents and admin summary strip
+0e1bcf5 chore(frontend): add summarizeEvents stub for admin summary strip
+081fcb7 style(frontend): polish MyBookingsPage layout, outlined danger cancel, and mobile thumb hiding
+e4736b5 style(frontend): compact Events page, fix date inputs, redraw 16:10 posters, add accent CTA
+=== GIT STATUS ===
+On branch style/ui-polish-2
+nothing to commit, working tree clean
+
+(Backend diff against main: git diff main HEAD --stat -- backend returned empty output.)
+
+5. What to Read First
+
+  
+10-design-system-and-ui-redesign.md — updated design rules (purchase-only accent, responsive layouts, Footer & AuthShowcase rules)
+
+  
+INTERVIEW-NOTES.md — interview explanations for Chrome date-input rendering, sr-only date accessibility, #F26B1D contrast, and CSS-only AuthShowcase
+
+  
+04-frontend-core.md — UI polish round 2 walkthrough & contrast table
+
+Export/save this chat session into prompts/ now.
+
+go
+
+Footer.test.tsx line 32: approved. Import and use BRAND_NAME, change nothing else
+in the tests, and show me the diff.
+
+Also:
+- Before creating release/prep, confirm that feature/auth-upgrade is merged into
+  main and pushed. If it is not, stop and tell me.
+- The Demo User and admin passwords must meet the new password rules, and the
+  README must state those rules.
+- Do not rename seeded emails, localStorage keys, database names or env variable
+  names. If any contain "eventpass", list them and ask me.
+- Add a short "Credits" section to the README for the three Uiverse.io elements
+  (ticket, Book button, Logout button) with author, link and MIT licence.
+- Leave the STUDENT marker for me to fill in.
+- Do not merge or push release/prep until I approve.
+
+Running frontend tests, typecheck, lint, and format checks after renaming the brand to CrowdLine.
+
+Resetting Docker Compose Postgres and running Prisma generate, migrations, admin seed, and demo seed.
+
+Waiting for the local CI equivalent frontend checks (lint, typecheck, test, build) to finish.
+
+Running the README Quick Start commands in the clean clone ($env:TEMP\fresh-check).
+
+Running the backend test suite in the fresh clone ($env:TEMP\fresh-check).
+терминал
+user
+The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+
+<SYSTEM_MESSAGE>
+[Message] timestamp=2026-12-13T12:06:06Z sender=846eb4a2-e524-4a54-86db-13ef086ec927/task-4030 priority=MESSAGE_PRIORITY_HIGH content=Task id "846eb4a2-e524-4a54-86db-13ef086ec927/task-4030" finished with result:
+Duration: 22s
+Command exited with code 0.
+
+Command output:
+
+
+  
+
+event-ticket-booking-backend@0.1.0 test
+jest --runInBand
+
+
+  
+
+PASS tests/integration/events.routes.test.ts (6.985 s)
+PASS tests/integration/bookings.routes.test.ts
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/event.repository.test.ts
+PASS tests/integration/booking.repository.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/integration/cors.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/unit/bookings.schemas.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/bookings.service.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/clock.test.ts
+PASS tests/unit/errors.test.ts
+
+Test Suites: 25 passed, 25 total
+Tests:       125 passed, 125 total
+Snapshots:   0 total
+Time:        20.692 s, estimated 21 s
+Ran all test suites.
+
+Log: tasks/task-4030.log
+</SYSTEM_MESSAGE>
+
+Running the final backend test suite on release/prep before running the frontend test suite.
+
+Running the final frontend test suite on release/prep.
+
+Branch release/prep (9ed01e9, 282 total commits) is ready and verified—kept unmerged and unpushed awaiting your approval. Confirmed beforehand that feature/auth-upgrade is merged into main and pushed (origin/main at 0 ahead/behind).
+
+Part 0 — Brand Rename (CrowdLine)
+
+  
+Updated brand.ts to BRAND_NAME = 'CrowdLine', index.html (<title>CrowdLine — Box Office</title>), main.tsx (document.title = \${BRAND_NAME} — Box Office`), JSDoc comments in [BookActionButton.tsx](event-ticket-booking/frontend/src/components/events/BookActionButton.tsx), [HolographicTicket.tsx](event-ticket-booking/frontend/src/components/layout/HolographicTicket.tsx), [LogoutButton.tsx](event-ticket-booking/frontend/src/components/layout/LogoutButton.tsx), plus [FRONTEND-DESIGN-SPEC.md](event-ticket-booking/docs/FRONTEND-DESIGN-SPEC.md) and [AI-USAGE-LOG.md](event-ticket-booking/docs/AI-USAGE-LOG.md) (committed ated3b55b`).
+
+  
+Verified navbar, footer, holographic ticket, "New to CrowdLine?", page <title>, and runtime document.title all read BRAND_NAME. No seeded emails, localStorage keys, database names, or env variable names contained eventpass.
+
+  
+Search before vs after (git grep -in "eventpass" -- . ':!prompts/' ':!*package-lock.json'):
+  
+  
+
+  
+Before: 19 matches across AI-USAGE-LOG.md (line 77), FRONTEND-DESIGN-SPEC.md (lines 1, 3, 9, 83, 85, 97, 99), index.html (line 11), BookActionButton.tsx (line 15), Footer.test.tsx (line 32), HolographicTicket.tsx (line 10), LogoutButton.tsx (line 13), brand.ts (line 2), and external reference URLs in 10-design-system-and-ui-redesign.md (lines 138, 139, 146, 147).
+
+  
+After: 0 matches outside prompts/, commit history, and those 4 untouched external reference URLs (eventpass.co / goeventpass.com) in read-only planning doc 10-design-system-and-ui-redesign.md.
+
+  
+
+  
+Approved diff in Footer.test.tsx:
+
+  
+diff
+--- a/frontend/src/components/layout/Footer.test.tsx
++++ b/frontend/src/components/layout/Footer.test.tsx
+@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
+ import { MemoryRouter } from 'react-router-dom';
+ import { beforeEach, describe, expect, it, vi } from 'vitest';
+ import * as authContext from '../../context/AuthContext';
++import { BRAND_NAME } from '../../config/brand';
+ import { Footer } from './Footer';
+ 
+ function renderFooter(initialPath: string) {
+@@ -29,7 +30,7 @@ describe('Footer link visibility', () => {
+     });
+ 
+     const { rerender } = renderFooter('/login');
+-    expect(screen.getByText('EventPass')).toBeInTheDocument();
++    expect(screen.getByText(BRAND_NAME)).toBeInTheDocument();
+     expect(screen.queryAllByRole('link')).toHaveLength(0);
+ 
+     rerender(
+Part 1 — Dev Reset & Chrome Screenshots (0b6366d)
+
+  
+Reset Postgres cleanly (docker compose down -v, docker compose up -d --wait), ran npx prisma generate, npx prisma migrate deploy, npm run db:test:migrate, npm run db:seed (admin@example.com), and npm run db:seed:demo (created 9, skipped 0).
+
+  
+Registered "Demo User" (demo.user@example.com / DemoPass!2026), booked 2 tickets on Arijit Singh Symphony Tour, booked 1 ticket on Full-Stack Craft & TDD Summit and cancelled it via My Bookings, then logged in as admin@example.com / AdminPass!2026.
+
+  
+All 9 PNGs captured cleanly via Chrome DevTools (1440×900 desktop, 375×812 mobile) and verified non-empty:
+  
+  
+
+  
+01-login.png (139648 B): CrowdLine Login page with holographic ADMIT ONE / CROWDLINE ticket panel and sign-in form.
+
+  
+02-register.png (150368 B): Register page with "Demo User", demo.user@example.com, and all 5 green password-rule checkmarks ticked.
+
+  
+03-events-dashboard.png (126873 B): Authenticated Events dashboard showing hero, 12-column filter toolbar, and 3-column poster cards (Sold out, Few left, BOOK).
+
+  
+04-events-filters.png (121532 B): Filtered Events view with Venue: Mumbai returning 3 matching Mumbai events.
+
+  
+05-book-modal.png (129087 B): Book Tickets modal open for Arijit Singh Symphony Tour with 2 tickets and live total ₹5,000.
+
+  
+06-my-bookings.png (94865 B): My Bookings page showing one CANCELLED booking (Full-Stack Craft & TDD Summit), one CONFIRMED booking (Arijit Singh Symphony Tour, Cancel booking button), and cancellation toast.
+
+  
+07-admin-panel.png (136992 B): Admin Panel displaying capacity summary strip and 7-column upcoming events table.
+
+  
+08-admin-event-form.png (138790 B): Admin Add Event modal showing event fields, poster URL input, and live fallback preview.
+
+  
+09-mobile-events.png (45088 B): Mobile (375×812) Events dashboard showing responsive date filters, count header, and single-column event card.
+
+  
+
+  
+Parts 2, 3 & 4 — README, CI & Hygiene (cccd931, d658b71, bf93f7d, 9ed01e9)
+
+  
+README (README.md): Complete rewrite following 09-roadmap-and-checklist.md: CI badge, features, tech stack & architecture tree, PowerShell & macOS/Linux Quick Start (Node 24), password complexity rules, demo admin credentials (admin@example.com / AdminPass!2026) with rotation warning, fresh test:report figures (25/25 backend suites / 125/125 tests at 96.76% stmts; 18/18 frontend files / 81/81 tests at 89.17% stmts) linking docs/test-report/, all 11 API endpoints + /api/health, screenshots gallery, real git graph & RED/GREEN/REFACTOR examples, design decisions (incl. "Started" state for live sessions), limitations/future work, Uiverse Credits (author/link/MIT for all 3 components), and 3-part My AI Usage draft with the STUDENT: marker preserved.
+
+  
+CI (.github/workflows/ci.yml): Triggers on push & pull_request, postgres:16-alpine service (ticketbooking_dev + ticketbooking_test), actions/checkout@v4, actions/setup-node@v4 (node-version: '24', cache: npm), npm ci, prisma generate, prisma migrate deploy on both DBs, backend lint, typecheck, test:coverage (--runInBand), frontend lint, typecheck, test, build, test-only env values. GitHub Actions itself cannot run locally; equivalent commands ran locally and passed (backend: eslint, tsc --noEmit, jest --coverage --runInBand 25/25 suites, 125/125 tests; frontend: eslint, tsc -b --noEmit, vitest run 18/18 files, 81/81 tests, vite build).
+
+  
+Hygiene (PROGRESS.md, INTERVIEW-NOTES.md): Checklist ticked only where verified (leaving deployment, reading walkthroughs, and exporting remaining prompts/ sessions unticked).
+
+  
+Files NOT committed (left untouched, nothing deleted):
+  
+  
+
+  
+Unstaged workspace modification left untouched: 2026-12-12_antigravity_session-01-backend-skeleton.md
+
+  
+Gitignored local artifacts: backend/.env, frontend/.env, backend/coverage/, backend/dist/, backend/node_modules/, backend/src/generated/, docs/test-report/backend-coverage-html/, frontend/coverage/, frontend/dist/, frontend/node_modules/, frontend/tsconfig.app.tsbuildinfo
+
+  
+External temp clone folder: Temp\fresh-check (its Docker container, network, and volume were removed via docker compose down -v).
+
+  
+
+  
+Part 5 — Fresh-Clone Test & Final Environment State
+
+  
+Stopped original repo container with docker compose down (without -v, preserving event-ticket-booking_postgres_data while freeing port 5432).
+
+  
+Cloned release/prep into Temp\fresh-check, ran docker compose up -d --wait, copied .env.example → .env, ran npm install, prisma generate, prisma migrate deploy, npm run db:test:migrate, npm run db:seed, npm run db:seed:demo, started backend (4000) & frontend (5174 since an existing external Vite process held 5173), verified GET /api/health ({"status":"ok"}), verified demo admin API login (admin@example.com / AdminPass!2026 → role: "ADMIN", TOKEN_PRESENT=True), verified frontend HTML title (CrowdLine — Box Office), and passed backend (25/25, 125/125) and frontend (18/18, 81/81) test suites with zero README fixes needed.
+
+  
+State left in: Ran docker compose down -v in $env:TEMP\fresh-check and docker compose up -d --wait in the original repo. ticketbooking-postgres is up and healthy on port 5432 with Demo User (2 bookings: 1 Confirmed, 1 Cancelled), admin@example.com, and the 9 seeded demo events. No dev servers started in this session remain running.
+
+  
+Part 6 — Gates & Real Test Outputs (release/prep at 9ed01e9)
+
+Gate checks output:
+
+text
+=== GIT_STATUS ===
+ M prompts/2026-12-12_antigravity_session-01-backend-skeleton.md
+=== TRACKED_ENV ===
+backend/.env.example
+frontend/.env.example
+=== STUDENT_MARKER ===
+README.md:333:<!-- STUDENT: rewrite this section in your own words, then delete this line -->
+=== DOC10_GREP_GATE ===
+=== EVENTPASS_GREP ===
+docs/ai-context/10-design-system-and-ui-redesign.md:138:| Big date block on cards (eventpass.co) | **Include** | Core of the ticket-stub idea; pure display |
+docs/ai-context/10-design-system-and-ui-redesign.md:139:| Status labels: Sold out / Few left (eventpass.co) | **Include** | Derived from existing seat data |
+docs/ai-context/10-design-system-and-ui-redesign.md:146:| Poster images / cover photos (Luma, eventpass.co) | **Include (overridden in `feature/event-poster`)** | Added nullable `imageUrl` (`https://` or relative `/posters/*.svg`) on `Event` with a deterministic flat-SVG `posterArt(code, category)` fallback (no file uploads, no external stock photos, same anti-slop rules apply) |
+docs/ai-context/10-design-system-and-ui-redesign.md:147:| QR code on tickets (goeventpass.com) | **Skip** | A fake QR would be misleading; a real one needs check-in flow. List as future work |
+=== COMMIT_COUNT ===
+282
+
+Backend Test Suite (cd backend; npm test):
+
+text
+> event-ticket-booking-backend@0.1.0 test
+> jest --runInBand
+PASS tests/integration/events.routes.test.ts (9.636 s)
+PASS tests/integration/bookings.routes.test.ts
+PASS tests/integration/auth.routes.test.ts
+PASS tests/integration/event.repository.test.ts
+PASS tests/integration/seed-admin.test.ts
+PASS tests/integration/booking.repository.test.ts
+PASS tests/integration/user.repository.test.ts
+PASS tests/integration/db-reset.test.ts
+PASS tests/unit/events.schemas.test.ts
+PASS tests/integration/auth.middleware.routes.test.ts
+PASS tests/integration/error-handling.routes.test.ts
+PASS tests/integration/cors.test.ts
+PASS tests/integration/health.routes.test.ts
+PASS tests/unit/bookings.schemas.test.ts
+PASS tests/unit/env.test.ts
+PASS tests/unit/auth.schemas.test.ts
+PASS tests/unit/bookings.service.test.ts
+PASS tests/unit/tokenService.test.ts
+PASS tests/unit/auth.middleware.test.ts
+PASS tests/unit/auth.service.test.ts
+PASS tests/unit/events.service.test.ts
+PASS tests/unit/passwordHasher.test.ts
+PASS tests/unit/errors.test.ts
+PASS tests/unit/errorHandler.test.ts
+PASS tests/unit/clock.test.ts
+Test Suites: 25 passed, 25 total
+Tests:       125 passed, 125 total
+Snapshots:   0 total
+Time:        19.593 s
+Ran all test suites.
+
+Frontend Test Suite (cd frontend; npm test):
+
+text
+> event-ticket-booking-frontend@0.1.0 test
+> vitest run
+ RUN  v5.1.2 /event-ticket-booking/frontend
+ ✓ src/components/layout/RouteGuards.test.tsx (3 tests) 79ms
+ ✓ src/components/layout/Footer.test.tsx (3 tests) 305ms
+ ✓ src/context/AuthContext.test.tsx (2 tests) 511ms
+   ✓ AuthContext (2)
+     ✓ persists token and user on login and clears them on logout 451ms
+ ✓ src/components/layout/Navbar.test.tsx (3 tests) 443ms
+   ✓ Navbar link visibility (3)
+     ✓ shows Login and Register for anonymous visitors and hides My Bookings and Admin 331ms
+ ✓ src/components/ui/PasswordInput.test.tsx (2 tests) 851ms
+   ✓ PasswordInput (2)
+     ✓ toggles visibility between password and text without breaking single-element label queries or value 796ms
+ ✓ src/components/ui/ConfirmDialog.test.tsx (2 tests) 518ms
+   ✓ ConfirmDialog (2)
+     ✓ renders accessible dialog content, error banner, and handles Escape and action buttons 435ms
+ ✓ src/components/events/EventsComponents.test.tsx (5 tests) 914ms
+   ✓ EventCard (2)
+     ✓ renders details, enabled Book button, and triggers onBook for available future events 495ms
+ ✓ src/pages/MyBookingsPage.test.tsx (6 tests) 1603ms
+   ✓ MyBookingsPage (6)
+     ✓ renders loading skeleton then bookings in API order with formatted fields and strict Cancel button visibility 675ms
+     ✓ cancels a booking via ConfirmDialog, shows toast, and refreshes list 343ms
+ ✓ src/pages/AuthPages.test.tsx (4 tests) 4576ms
+   ✓ LoginPage and RegisterPage (4)
+     ✓ LoginPage validates fields inline, shows API error, and redirects back to requested path on success 1829ms
+     ✓ RegisterPage enforces password min 8 chars, shows duplicate email error, and redirects to /login on success 1175ms
+     ✓ RegisterPage renders live password rule checklist and blocks submission when a rule is unmet 1143ms
+     ✓ LoginPage allows signing in without register password complexity rules 420ms
+ ✓ src/pages/EventsPage.test.tsx (6 tests) 5555ms
+   ✓ EventsPage dashboard, filters, and booking flow (6)
+     ✓ loads upcoming events, searches with converted filter params, and resets back to full list 1775ms
+     ✓ shows error state with retry and refreshes events with toast after booking tickets 409ms
+     ✓ reproduces bug: selecting dateFrom later than dateTo shows inline error, keeps event grid, and skips API call 401ms
+     ✓ validates negative, non-numeric, and min > max prices, announces errors, and refreshes when corrected 1172ms
+     ✓ shows inline "Please check your filters" with field messages on API 400 without hiding grid, and Reset clears everything 977ms
+     ✓ rejects filter price above MAX_PRICE_MINOR inline without API call and displays API 400 limit errors inline 815ms
+ ✓ src/components/layout/AuthShowcase.test.tsx (2 tests) 93ms
+ ✓ src/pages/AdminPage.test.tsx (8 tests) 7412ms
+   ✓ AdminPage and admin modals (8)
+     ✓ renders loading state, upcoming events table inside overflow-x-auto wrapper, and handles error retry 536ms
+     ✓ validates Add Event form inline, submits exact paise and ISO timestamp, and displays server errors 1889ms
+     ✓ prefills Edit form in local time, shows seats read-only, omits seat fields on PUT, and surfaces 409 duplicate code 647ms
+     ✓ validates Add Seats positive integer and shows 409 started-event error inside modal 433ms
+     ✓ enforces MAX_PRICE_MINOR and MAX_SEATS in EventForm and AddSeatsModal and surfaces 409 SEAT_CAPACITY_EXCEEDED 1466ms
+     ✓ validates optional Poster image URL with live preview and submits only non-empty or changed/cleared values 2188ms
+ ✓ src/utils/utils.test.ts (10 tests) 59ms
+ ✓ src/api/client.test.ts (4 tests) 32ms
+ ✓ src/utils/password.test.ts (3 tests) 14ms
+ ✓ src/utils/eventForm.test.ts (10 tests) 26ms
+ ✓ src/utils/filterParams.test.ts (6 tests) 15ms
+ ✓ src/utils/posterArt.test.ts (2 tests) 11ms
+ Test Files  18 passed (18)
+      Tests  81 passed (81)
+   Start at  17:38:31
+   Duration  19.83s (environment 62%, setup 19%, tests 12%, import 5%, transform 1%, worker 1%)
+Environment  jsdom was created 18 times · 116.13s total, 62% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+Next Steps for You
+
+  
+Rewrite the My AI Usage section in README.md in your own words and delete <!-- STUDENT: ... -->.
+
+  
+Export/save this chat session into prompts/ now, review docs/walkthrough/01–06 and docs/INTERVIEW-NOTES.md.
+
+  
+Tell me when you approve merging release/prep into main and pushing (or creating the .bundle).
+
+  
+Does the readme file contains all the requirenment as per provided?
+• A comprehensive README.md file that includes:
+• A clear explanation of the project.
+• Detailed instructions on how to set up and run the project locally (both backend and frontend).
+• Screenshots of your final application in action.
+• The mandatory "My AI Usage" section.
+
+Also verify that everything was according to the requirnment so that we can continue further
+
+
+Here is a point-by-point audit of README.md and the full project against the attached TDD Kata: Event Ticket Booking System PDF (pages 1–4).
+
+1. Does README.md cover all PDF requirements?
+PDF Requirement (README.md)	Status	Where in README.md
+Comprehensive README.md	Present	README.md (349 lines on release/prep)
+Clear explanation of the project	Present	Overview (L5), User/Admin Features (L9–L21), Tech Stack & SOLID Architecture (L24–L107)
+Detailed local setup (backend + frontend)	Present	Windows PowerShell (L118–L154) & macOS/Linux (L156–L177), Docker Compose, .env.example, Prisma generate/migrate, seed admin/demo, URLs & demo credentials (L178–L190); verified end-to-end in $env:TEMP\fresh-check
+Screenshots of final application in action	Present	Gallery (L255–L268) referencing all 9 existing PNGs in docs/screenshots/01-login.png … 09-mobile-events.png
+Test report showing test suite results	Present	Running Tests + Test Report (L193–L231) with fresh numbers (25/25 backend suites / 125 tests, 18/18 frontend files / 81 tests) linking docs/test-report/
+Mandatory "My AI Usage" section (tools, how used, reflection)	Draft ready — action needed	L331–L349 covers all 3 required parts, but still has <!-- STUDENT: rewrite this section in your own words, then delete this line --> on L333 for you to rewrite in your own voice
+2. Full Project Check Against the Assessment PDF
+
+Satisfied & verified in code, tests, and git:
+
+
+  
+Backend & DB (Page 1): Node.js (v24.15.0) + TypeScript (strict) + Express 5 + PostgreSQL 16 + Prisma 7 (@prisma/adapter-pg). All 11 required API endpoints (POST /api/auth/register, POST /api/auth/login, POST/GET/search/PUT/DELETE /api/events, POST /api/events/:id/book, POST /api/events/:id/add-seats, GET /api/bookings/me, POST /api/bookings/:id/cancel) plus GET /api/health are implemented and verified (25/25 suites, 125/125 tests, 96.76% statement coverage).
+
+  
+Business Rules (Page 2): Unique case-insensitive event code (BR-01), whole-number ticket counts 1..N <= seatsAvailable leaving seats unchanged on any error (BR-02), past/started events blocked (BR-03), price-snapshot booking records (BR-04), owner-only pre-start cancellation returning seats cleanly (BR-05), plus atomic transactions for concurrent booking/cancel/add-seats/delete races.
+
+  
+Frontend SPA (Page 2): HTML5, CSS3, Tailwind CSS v4, React 19 SPA with Register (5-rule live checklist), Login, upcoming Events dashboard + combined filters, Book modal (Sold out / Started disabled), My Bookings (Cancel strictly when cancellable === true), Admin CRUD + Add seats, and responsive 375px mobile layout (18/18 Vitest files, 81/81 tests, tsc, eslint, vite build).
+
+  
+Process, Git & Fresh Repo (Pages 2–4): First commit b8bd01a (Sat Dec 12 11:36:08 2026 +0530), 282 commits total showing Red → Green → Refactor cycles, --no-ff feature branch merges, SOLID layered architecture, and Co-authored-by trailers with two blank lines via --cleanup=verbatim.
+
+  
+Bonus CI: ci.yml configured for Postgres 16 + backend/frontend lint, typecheck, coverage, and build (cannot run GitHub Actions locally; equivalent commands verified locally).
+
+  
+3. Gaps You Must Finish Before Final Submission
+
+  
+Rewrite "My AI Usage" in README.md in your own voice and delete <!-- STUDENT: ... --> on line 333.
+
+  
+Complete and commit the prompts/ folder (PDF Page 3 critical rule):
+Currently prompts/ only contains:
+  
+  
+
+  
+2026-12-11_claude_planning-session.md (392 B)
+
+  
+2026-12-12_antigravity_session-01-backend-skeleton.md (164932 B, currently unstaged M in git status)
+Export and commit every unedited AI chat session used across the rest of the project before submitting (the PDF warns missing/summarised prompt history can trigger rejection).
+
+  
+
+  
+Merge release/prep into main and push:
+Right now all CrowdLine changes, screenshots, README.md, and CI live only on local branch release/prep (9ed01e9), while main / origin/main is still at 7579875. Once you finish editing README.md and adding prompts/, merge release/prep into main (--no-ff) and push to origin/main.
+
+  
+Optional bonus (PDF Page 4): Live deployment (Vercel/Netlify + Render/Railway/Neon) is not deployed; only add it if you choose to deploy before submitting.
+
+  
+Final submission packaging (PDF Page 4): Ensure your GitHub repo  is public if submitting the link, or generate and verify git bundle create <your-full-name>.bundle --all after main is updated and git status is clean.
+
+  
+
+Tell me once you have updated "My AI Usage" / prompts/ (or if you want me to merge release/prep into main and push first).
+
+I've rewritten "My AI Usage" and updated prompts/.
+
+Before merging, check these and stop if 1 or 2 is a problem:
+1. Read the assessment PDF for any rule on third-party or copied code. Quote the
+   exact wording, and tell me whether our three Uiverse.io elements (credited, MIT)
+   are allowed. If it is unclear, say so.
+2. Search README.md and prompts/ for real secrets, database URLs, personal email
+   or local file paths. Report file and line only. Do not edit anything in prompts/.
+   Also confirm the STUDENT line is gone.
+3. In README.md, all 9 screenshots in docs/screenshots/ must display as images on
+   the page, not as text links. Use relative paths, match file name capitals
+   exactly, give each a short caption, and keep the mobile one narrow (about 300px
+   wide). If they already display like this, change nothing. Do not touch the
+   "My AI Usage" section.
+
+If all is fine:
+4. On release/prep, commit README.md and the files in prompts/. You have my
+   permission to commit the prompts/ files, not to change them.
+5. Merge release/prep into main with --no-ff and push.
+6. On main, run both test suites one after the other and show the real output.
+7. Confirm the GitHub Actions run passed. If it failed, show the error and propose
+   a fix before changing anything.
+8. Confirm git status is clean and whether the repository is public.
+
+I ran Checks 1 and 2 and stopped before making any edits, committing, merging, or pushing because Check 1 is unclear under the PDF's literal wording and Check 2 found local file paths in prompts/.
+
+Check 1 — Third-Party / Copied Code Rule (Assessment PDF)
+
+Exact quote from page 4 of the attached PDF (Note: under Fresh submission):
+
+
+  
+
+"Note: Plagiarism is strictly forbidden. While we encourage AI assistance, submitting code copied from other repositories or developers will result in immediate rejection. We want to see your work, augmented by modern tools."
+
+
+  
+
+  
+Status for the three Uiverse.io elements (HolographicTicket.tsx, BookActionButton.tsx, LogoutButton.tsx + .holo-ticket*, .book-cta*, .logout-btn* CSS): Unclear.
+  
+  
+
+  
+The PDF explicitly permits AI assistance and rejects "code copied from other repositories or developers", without stating an exception for credited MIT-licensed CSS/HTML snippets from UI galleries.
+
+  
+Although all three are MIT-licensed, attributed in headers + README.md, and adapted into React TSX + CrowdLine tokens + accessibility (aria-hidden, :focus-visible, prefers-reduced-motion), a strict reviewer or automated check could still flag external snippets copied from other authors (dexter-st, eleventhday, kennyotsu-monochromia).
+
+  
+
+  
+Check 2 — Secrets, DB URLs, Emails & Local File Paths
+
+  
+README.md:
+  
+  
+
+  
+STUDENT: line is gone (0 matches).
+
+  
+0 real secrets, 0 database URLs, 0 personal emails, and 0 local file paths (only the template backend/.env.example demo admin admin@example.com / AdminPass!2026).
+
+  
+(FYI, left untouched per your rule: L365–L379 still has the earlier drafted ### 1. Tools Used / ### 2. How I Used Them / ### 3. Reflection... right below your rewritten section at L333–L363.)
+
+  
+
+  
+prompts/ (not edited):
+  
+  
+
+  
+prompts/README.md, 2026-12-11_claude_planning-session.md, and 2026-12-12_claude_ui-design-session.md: 0 real secrets, DB URLs, personal emails, or local paths.
+
+  
+2026-12-12_antigravity_all-sessions.md: 0 real secrets (JWT_SECRET / API keys), 0 database URLs, and 0 personal emails, but 31 lines contain local Windows file paths (C:\..., C:/Meet Chauhan G Drive/..., file:///c:/..., C:\Users\chauh\...):
+  
+  
+
+  
+2026-12-12_antigravity_all-sessions.md: lines 1590, 1591, 1592, 1593, 1594, 1635, 1679, 1680, 1681, 1695, 1950, 1951, 1952, 1953, 1954, 1957, 1958, 2032, 2082, 2220, 2221, 2222, 2406, 2474, 2761, 2982, 3259, 3271, 3379, 3390, 3458.
+
+  
+(Note: the PDF explicitly allows redacting local file paths in prompts/: "You may redact credentials, personal information and local file paths.")
+
+  
+
+  
+
+  
+Check 3 Note (Unchanged)
+
+In README.md, all 9 screenshots already use ![caption](docs/screenshots/...) relative paths with exact capitalization, except 09-mobile-events.png currently renders at full column width rather than width="300".
+
+How do you want to proceed?
+
+  
+Uiverse.io components: Keep them as-is with MIT attribution, or ask me to replace those 3 styles with clean original Box Office styling?
+
+  
+prompts/ local paths: Redact those 31 lines in 2026-12-12_antigravity_all-sessions.md yourself (and let me know once done), or authorize proceeding as-is?
+
+  
+README.md: Confirm updating 09-mobile-events.png to width="300" (and whether you want to remove the duplicate L365–L379 section yourself before committing steps 4–8).
