@@ -13,4 +13,14 @@ describe('AuthShowcase', () => {
       container.querySelectorAll('button, a, input, select, textarea, [tabindex]'),
     ).toHaveLength(0);
   });
+
+  it('renders a STAGE shape, curved seat map SVG, and an Admit one ticket with barcode', () => {
+    const { container } = render(<AuthShowcase />);
+    const root = container.firstElementChild;
+
+    expect(root?.textContent).toContain('Admit one');
+    expect(root?.textContent).toContain('STAGE');
+    expect(container.querySelector('[data-testid="auth-seat-map"]')).toBeInTheDocument();
+    expect(container.querySelector('[data-testid="auth-ticket-barcode"]')).toBeInTheDocument();
+  });
 });
