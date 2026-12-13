@@ -45,15 +45,13 @@ export function Navbar() {
   }
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `text-sm font-medium transition-colors duration-150 ${
-      isActive
-        ? 'text-ink underline decoration-ink decoration-2 underline-offset-[20px]'
-        : 'text-ink-2 hover:text-ink'
+    `inline-flex items-center border-b-2 py-1 text-sm font-medium no-underline transition-colors duration-150 hover:no-underline visited:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+      isActive ? 'border-ink text-ink' : 'border-transparent text-ink-2 hover:text-ink'
     }`;
 
   const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `block border-b border-line py-3 text-sm font-medium transition-colors duration-150 ${
-      isActive ? 'text-ink underline decoration-ink decoration-2 underline-offset-4' : 'text-ink-2'
+    `block border-b py-3 text-sm font-medium no-underline transition-colors duration-150 hover:no-underline visited:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+      isActive ? 'border-b-2 border-ink text-ink' : 'border-line text-ink-2 hover:text-ink'
     }`;
 
   return (
@@ -64,7 +62,7 @@ export function Navbar() {
       >
         <Link
           to="/"
-          className="inline-flex items-center gap-2.5 font-display text-[22px] font-bold tracking-wide text-ink uppercase"
+          className="inline-flex items-center gap-2.5 font-display text-[22px] font-bold tracking-wide text-ink uppercase no-underline transition-colors duration-150 hover:text-ink-2 hover:no-underline visited:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <TicketMark />
           <span>{BRAND_NAME}</span>
