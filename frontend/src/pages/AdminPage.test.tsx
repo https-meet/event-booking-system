@@ -293,4 +293,91 @@ describe('AdminPage and admin modals', () => {
       /exceed maximum capacity/i,
     );
   });
+
+  it('validates optional Poster image URL with live preview and submits only non-empty or changed/cleared values', async () => {
+    const user = userEvent.setup();
+    const withPoster: EventItem = {
+      ...sampleEvent,
+      id: 'ev-poster',
+      imageUrl: '/posters/concert-01.svg',
+    };
+
+    vi.mocked(eventsApi.fetchUpcomingEventsApi)
+      .mockResolvedValueOnce({ events: [withPoster] })
+      .mockResolvedValueOnce({ events: [withPoster] })
+      .mockResolvedValueOnce({ events: [withPoster] })
+      .mockResolvedValueOnce({ events: [{ ...withPoster, imageUrl: null }] });
+    vi.mocked(eventsApi.createEventApi).mockResolvedValueOnce({
+      event: { ...sampleEvent, id: 'ev-new', imageUrl: 'https://cdn.example.com/posters/new.jpg' },
+    });
+    vi.mocked(eventsApi.updateEventApi)
+      .mockResolvedValueOnce({ event: { ...withPoster, name: 'Renamed Live' } })
+      .mockResolvedValueOnce({ event: { ...withPoster, imageUrl: null } });
+
+    renderAdminPage();
+    await screen.findByRole('table');
+
+    await user.click(screen.getByRole('button', { name: /add event/i }));
+    const createDialog = screen.getByRole('dialog', { name: 'Add event' });
+
+    const posterInput = within(createDialog).getByLabelText(/poster image url/i);
+    expect(posterInput).toHaveValue('');
+    expect(within(createDialog).getByTestId('poster-fallback')).toHaveAttribute('aria-hidden', 'true');
+
+    await user.type(within(createDialog).getByLabelText('Event code'), 'NEW-1');
+    await user.type(within(createDialog).getByLabelText('Event name'), 'Poster Night');
+    await user.type(within(createDialog).getByLabelText('Venue'), 'Hall');
+    await user.type(within(createDialog).getByLabelText('Starts at'), '2026-12-25T19:00');
+    await user.type(within(createDialog).getByLabelText('Price (INR)'), '500');
+    await user.type(within(createDialog).getByLabelText('Total seats'), '50');
+
+    await user.type(posterInput, 'javascript:alert(1)');
+    expect(within(createDialog).queryByRole('img')).not.toBeInTheDocument();
+    await user.click(within(createDialog).getByRole('button', { name: 'Create event' }));
+    expect(eventsApi.createEventApi).not.toHaveBeenCalled();
+
+    await user.clear(posterInput);
+    await user.type(posterInput, 'https://cdn.example.com/posters/new.jpg');
+    expect(within(createDialog).getByRole('img', { name: 'Poster Night poster' })).toHaveAttribute(
+      'src',
+      'https://cdn.example.com/posters/new.jpg',
+    );
+
+    await user.click(within(createDialog).getByRole('button', { name: 'Create event' }));
+    await waitFor(() => {
+      expect(eventsApi.createEventApi).toHaveBeenCalledWith(
+        expect.objectContaining({ imageUrl: 'https://cdn.example.com/posters/new.jpg' }),
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const editDialog1 = screen.getByRole('dialog', { name: 'Edit event' });
+    const editPoster1 = within(editDialog1).getByLabelText(/poster image url/i);
+    expect(editPoster1).toHaveValue('/posters/concert-01.svg');
+    expect(within(editDialog1).getByRole('img', { name: 'Arijit Live poster' })).toHaveAttribute(
+      'src',
+      '/posters/concert-01.svg',
+    );
+
+    const editName1 = within(editDialog1).getByLabelText('Event name');
+    await user.clear(editName1);
+    await user.type(editName1, 'Renamed Live');
+    await user.click(within(editDialog1).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(eventsApi.updateEventApi).toHaveBeenCalledTimes(1);
+    });
+    expect(vi.mocked(eventsApi.updateEventApi).mock.calls[0][1]).not.toHaveProperty('imageUrl');
+
+    await user.click(screen.getByRole('button', { name: 'Edit' }));
+    const editDialog2 = screen.getByRole('dialog', { name: 'Edit event' });
+    const editPoster2 = within(editDialog2).getByLabelText(/poster image url/i);
+    await user.clear(editPoster2);
+    await user.click(within(editDialog2).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() => {
+      expect(eventsApi.updateEventApi).toHaveBeenLastCalledWith(
+        'ev-poster',
+        expect.objectContaining({ imageUrl: null }),
+      );
+    });
+  });
 });
