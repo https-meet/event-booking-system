@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { PasswordInput } from '../components/ui/PasswordInput';
 import { useAuth } from '../context/AuthContext';
+import { evaluatePasswordRules, getRegisterPasswordError } from '../utils/password';
 
 export function RegisterPage() {
   const { register } = useAuth();
@@ -23,7 +24,7 @@ export function RegisterPage() {
   const [apiError, setApiError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const hasMinPasswordLength = password.length >= 8;
+  const passwordRules = evaluatePasswordRules(password);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -39,8 +40,9 @@ export function RegisterPage() {
     if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       nextErrors.email = 'Please enter a valid email address.';
     }
-    if (!hasMinPasswordLength) {
-      nextErrors.password = 'Password must be at least 8 characters.';
+    const passwordError = getRegisterPasswordError(password);
+    if (passwordError) {
+      nextErrors.password = passwordError;
     }
 
     setFieldErrors(nextErrors);
@@ -87,7 +89,7 @@ export function RegisterPage() {
           error={fieldErrors.email}
           placeholder="you@example.com"
         />
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <PasswordInput
             label="Password"
             autoComplete="new-password"
@@ -95,14 +97,28 @@ export function RegisterPage() {
             onChange={(e) => setPassword(e.target.value)}
             error={fieldErrors.password}
           />
-          <p
-            className={`flex items-center gap-1.5 text-xs ${
-              hasMinPasswordLength ? 'font-medium text-success' : 'text-ink-3'
-            }`}
-          >
-            {hasMinPasswordLength && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-            <span>{hasMinPasswordLength ? '8+ characters' : 'Minimum 8 characters'}</span>
-          </p>
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-1 pt-1 text-xs">
+            {passwordRules.map((rule) => (
+              <li
+                key={rule.id}
+                data-testid={`pw-rule-${rule.id}`}
+                data-met={rule.met ? 'true' : 'false'}
+                className={`flex items-center gap-1.5 ${
+                  rule.met ? 'font-medium text-success' : 'text-ink-2'
+                }`}
+              >
+                {rule.met ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-3 w-3 shrink-0 rounded-xs border border-line-strong"
+                  />
+                )}
+                <span>{rule.label}</span>
+              </li>
+            ))}
+          </ul>
         </div>
         <Button type="submit" loading={submitting} className="w-full">
           Create account
