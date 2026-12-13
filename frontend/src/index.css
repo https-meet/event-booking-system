@@ -16,8 +16,8 @@
   --color-danger: #b42318;
   --color-success: #1f6b3a;
   --color-caution: #8a5300;
-  --color-accent: #f26b1d;
-  --color-accent-hover: #e0600f;
+  --color-accent: #e0600f;
+  --color-accent-hover: #d9580a;
   --color-accent-pressed: #d9580a;
 
   --font-display: 'Barlow Condensed', ui-sans-serif, system-ui, sans-serif;
@@ -35,6 +35,8 @@
   input[type='date'] {
     text-transform: none;
     letter-spacing: normal;
+    min-width: 148px;
+    color-scheme: light;
   }
 
   input[type='date']::-webkit-datetime-edit,
@@ -43,7 +45,7 @@
   input[type='date']::-webkit-datetime-edit-month-field,
   input[type='date']::-webkit-datetime-edit-year-field,
   input[type='date']::-webkit-datetime-edit-text {
-    color: var(--color-ink);
+    color: inherit;
     text-transform: none;
     letter-spacing: normal;
     padding: 0;
@@ -53,6 +55,12 @@
   input[type='date']::-webkit-datetime-edit-month-field,
   input[type='date']::-webkit-datetime-edit-year-field {
     min-width: 1.5ch;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    opacity: 1;
+    color: var(--color-ink);
+    cursor: pointer;
   }
 
   :focus-visible {
@@ -69,6 +77,34 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+.date-input-wrap[data-empty='true']:not(:focus-within) input[type='date'],
+.date-input-wrap[data-empty='true']:not(:focus-within) input[type='date']::-webkit-datetime-edit,
+.date-input-wrap[data-empty='true']:not(:focus-within)
+  input[type='date']::-webkit-datetime-edit-fields-wrapper,
+.date-input-wrap[data-empty='true']:not(:focus-within)
+  input[type='date']::-webkit-datetime-edit-day-field,
+.date-input-wrap[data-empty='true']:not(:focus-within)
+  input[type='date']::-webkit-datetime-edit-month-field,
+.date-input-wrap[data-empty='true']:not(:focus-within)
+  input[type='date']::-webkit-datetime-edit-year-field,
+.date-input-wrap[data-empty='true']:not(:focus-within)
+  input[type='date']::-webkit-datetime-edit-text {
+  color: transparent;
+}
+
+.date-input-wrap .date-input-hint {
+  opacity: 0;
+}
+
+.date-input-wrap[data-empty='true']:not(:focus-within) .date-input-hint {
+  opacity: 1;
+}
+
+/* When a modal is open, lift the toast above the modal top clearance (pt-20 = 80px) so it never covers the modal close button. */
+body:has([aria-modal='true']) .toast-stack {
+  top: 1rem;
 }
 
 @keyframes auth-ticket-print {

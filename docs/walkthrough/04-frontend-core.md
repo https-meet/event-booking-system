@@ -60,14 +60,22 @@ After the core behavior and bug fixes were complete, we restyled the frontend in
 | `success` (`#1f6b3a`) on `surface` (`#fbfaf8`) | 6.25:1 | AA text |
 | `caution` (`#8a5300`) on `surface` (`#fbfaf8`) | 6.07:1 | AA text |
 | `line-strong` (`#8f8a7d`) on `surface` (`#fbfaf8`) | 3.30:1 | AA UI controls |
-| `ink` (`#16181d`) on `accent` (`#f26b1d`) | 5.83:1 | AA text |
-| `ink` (`#16181d`) on `accent-hover` (`#e0600f`) | 4.95:1 | AA text |
+| `ink` (`#16181d`) on `accent` (`#e0600f`) | 4.95:1 | AA text |
+| `accent` (`#e0600f`) on `surface` (`#fbfaf8`) | 3.44:1 | AA UI edge |
+| `ink` (`#16181d`) on `accent-hover` (`#d9580a`) | 4.52:1 | AA text |
+| `accent-hover` (`#d9580a`) on `surface` (`#fbfaf8`) | 3.76:1 | AA UI edge |
 
 - **Polish round 2 (`style/ui-polish-2`) refinements:**
   - **Purchase-only `accent` CTA (`#F26B1D`):** Reserved `accent` strictly for active card `Book` buttons and the modal `"Confirm booking"` button so the booking CTA stands apart visually without changing primary `ink` actions elsewhere. Disabled states (`Sold out` / `Started`) stay muted grey.
   - **16:10 posters & compact Events layout:** Compacted the Events hero, collapsed all 7 filter inputs onto one row at `1280px+` (2 rows below `1280px`, stacked on mobile) with `"Reset filters"` moved beside the event count, switched cards to `16:10` posters (`~429px` card height at `1280px`), redrew all 8 `frontend/public/posters/*.svg` assets at `800×500`, and updated `EventPoster` with an empty top-left `25% × 35%` safe zone under the `48px` square date badge.
   - **Windows Chrome `<input type="date">` (`dd-----yyyy`) inspection & fix:** DevTools inspection on Chromium/Windows confirmed Windows regional `dd-MMM-yyyy` short dates render `--` / `---` as the month placeholder when empty (giving `dd-----yyyy`), and any cramped width clips the date segments/icon. Explicit `::-webkit-datetime-edit*` rules (`color: var(--color-ink)`, `text-transform: none`, `letter-spacing: normal`, `min-width: 1.5ch`) plus `min-w-[148px]` columns at `1280px` ensure full dates (`25-Dec-2026`) and calendar icons render clearly at `375`, `768`, and `1280px`.
   - **My Bookings, Admin, Auth & Footer:** Kept the visual duplicate date removed on My Bookings while placing full formatted date text in an `sr-only` element (`Ticket` stub marked `aria-hidden="true"`), moved `REF` next to venue, switched `Cancel booking` to `dangerOutline`, hid the thumbnail below `md`, added a 7-column Admin table + TDD `summarizeEvents(events)` summary strip, unified `/login` and `/register` inside `1024×640` `AuthLayout` with `aria-hidden` CSS-only `AuthShowcase`, and added route/role-aware `Footer` links via TDD.
+
+- **Polish round 3 (`style/ui-polish-3`) fixes:**
+  - **Empty date hint (`Select date`):** Wrapped `<input type="date">` inside `.date-input-wrap` (`data-empty`) in `Input.tsx` with an `aria-hidden`, `pointer-events-none` `"Select date"` span. When empty and unfocused (`:not(:focus-within)`), native segment text is `transparent` while keeping the calendar picker indicator dark `ink` and clickable (`min-width: 148px`); focus or a chosen value restores native text cleanly. Placed these overrides outside Tailwind `@layer base` so they cleanly beat `@layer utilities` `.text-ink`.
+  - **Top-right `Toast` stack & modal clearance:** Repositioned `Toast` to a fixed top-right stack (`top-20`, `inset-x-4` on mobile, `z-[60]`, `gap-2`) and lifted it via `body:has([aria-modal='true']) .toast-stack` (`top: 1rem`) above `Modal`'s `pt-20` top clearance so toasts never cover the modal close button.
+  - **Borderless `accent` (`#E0600F` / `#D9580A`) CTAs:** Removed the dark border on `Book` and `Confirm booking` while darkening the token (`#E0600F` -> `#D9580A`) so both `ink` text (`4.95:1` / `4.52:1`) and the borderless button edge (`3.44:1` / `3.76:1`) clear WCAG AA thresholds with a 2px `ink` focus outline.
+  - **Full-bleed `EventPoster` & deterministic 12-column filters & underline-free `Navbar`:** Applied `absolute inset-0 block h-full w-full object-cover object-center` inside `EventCard` (`aspect-[16/10]`) and My Bookings thumbnails (`56px`), rebuilt `EventFilters` into a 12-column desktop grid (`5+4+3` / `3+3+3+3`, 2 columns below `lg`, 1 mobile, `whitespace-nowrap` labels, `h-11` `44px` controls, `items-start`, `p-4`, `gap-3`), and replaced `Navbar` text underlines with a 2px `border-ink` bottom line strictly on `aria-current="page"`.
 
 ## Try it yourself
 In `frontend/src/components/events/EventsComponents.test.tsx`, add a test verifying that typing a number larger than `event.seatsAvailable` into the `BookTicketsModal` ticket quantity input clamps the value down to `event.seatsAvailable` and keeps the total price equal to `event.seatsAvailable * event.priceMinor`. Run `npm test` inside `frontend/` to see it pass!

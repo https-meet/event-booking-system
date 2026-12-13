@@ -115,7 +115,7 @@ export function EventPoster({
           loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setFailedUrl(imageUrl)}
-          className={`h-full w-full object-cover ${muted ? 'grayscale' : ''}`}
+          className={`absolute inset-0 block h-full w-full object-cover object-center ${muted ? 'grayscale' : ''}`}
         />
       ) : (
         <svg
@@ -123,7 +123,7 @@ export function EventPoster({
           aria-hidden="true"
           viewBox="0 0 320 200"
           preserveAspectRatio="xMidYMid slice"
-          className={`h-full w-full ${muted ? 'grayscale' : ''}`}
+          className={`absolute inset-0 block h-full w-full ${muted ? 'grayscale' : ''}`}
         >
           <defs>
             {/* Keep top-left 25% x 35% (80x70, padded to 92x80) empty for the date badge */}

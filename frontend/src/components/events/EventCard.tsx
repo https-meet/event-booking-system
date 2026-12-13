@@ -32,13 +32,15 @@ export function EventCard({
       }`}
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-paper">
-        <EventPoster
-          code={event.code}
-          category={event.category}
-          name={event.name}
-          imageUrl={event.imageUrl}
-          muted={status.disabled}
-        />
+        <div className="absolute inset-0">
+          <EventPoster
+            code={event.code}
+            category={event.category}
+            name={event.name}
+            imageUrl={event.imageUrl}
+            muted={status.disabled}
+          />
+        </div>
 
         <div className="absolute top-2.5 left-2.5 z-10 flex h-12 w-12 flex-col items-center justify-center rounded-xs border border-paper/20 bg-ink text-center text-paper">
           <span className="block font-mono text-[9px] leading-none tracking-wider uppercase opacity-80">
