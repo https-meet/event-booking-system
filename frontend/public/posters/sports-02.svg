@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Sports 02 poster">
+  <rect width="400" height="500" fill="#16181D" />
+  <polygon points="0,0 400,0 400,290 0,210" fill="#2E6B3E" />
+  <line x1="0" y1="210" x2="400" y2="290" stroke="#F2B705" stroke-width="8" />
+  <text x="36" y="172" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="136" font-weight="800" letter-spacing="-4">02</text>
+  <rect x="268" y="36" width="96" height="96" fill="none" stroke="#F3F1EC" stroke-width="3" />
+  <line x1="268" y1="84" x2="364" y2="84" stroke="#F3F1EC" stroke-width="2" />
+  <line x1="316" y1="36" x2="316" y2="132" stroke="#F3F1EC" stroke-width="2" />
+  <text x="36" y="376" fill="#F3F1EC" font-family="ui-sans-serif, system-ui, sans-serif" font-size="48" font-weight="800" letter-spacing="2">SPORTS</text>
+  <line x1="36" y1="402" x2="364" y2="402" stroke="#8F8A7D" stroke-width="2" stroke-dasharray="6 6" />
+  <text x="36" y="442" fill="#F2B705" font-family="ui-monospace, monospace" font-size="16" font-weight="700" letter-spacing="3">CHAMPIONSHIP</text>
+</svg>
