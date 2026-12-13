@@ -167,7 +167,7 @@ export function AdminPage() {
                   <th scope="col" className="px-4 py-3">
                     Code
                   </th>
-                  <th scope="col" className="px-4 py-3">
+                  <th scope="col" className="min-w-[180px] px-4 py-3">
                     Event
                   </th>
                   <th scope="col" className="w-36 px-4 py-3">

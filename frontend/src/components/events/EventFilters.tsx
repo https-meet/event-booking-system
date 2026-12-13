@@ -71,7 +71,7 @@ export function EventFilters({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-12 xl:grid-cols-[minmax(180px,2fr)_minmax(142px,1.15fr)_minmax(130px,1.2fr)_minmax(80px,0.75fr)_minmax(80px,0.75fr)_minmax(150px,1.15fr)_minmax(150px,1.15fr)]">
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-12 xl:grid-cols-[minmax(172px,1.9fr)_minmax(154px,1.25fr)_minmax(125px,1.15fr)_minmax(78px,0.72fr)_minmax(78px,0.72fr)_minmax(148px,1.15fr)_minmax(148px,1.15fr)]">
         <div className="sm:col-span-2 md:col-span-5 xl:col-span-1">
           <Input
             label="Event name"
