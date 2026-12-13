@@ -163,8 +163,8 @@ From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/slippery-bird-76
 MIT License, Copyright (c) dexter-st
 */
 .holo-ticket {
-  --holo-width: clamp(148px, 21dvh, 180px);
-  --holo-height: clamp(192px, 28dvh, 248px);
+  --holo-width: 172px;
+  --holo-height: 240px;
   --holo-perf-size: 10px;
   --holo-cutout-y: calc(var(--holo-height) * 0.28);
 
@@ -284,7 +284,7 @@ MIT License, Copyright (c) dexter-st
   padding-top: 0.15rem;
   text-align: center;
   font-family: var(--font-display);
-  font-size: clamp(1.4rem, 3dvh, 1.85rem);
+  font-size: 1.65rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: 0.06em;

@@ -17,13 +17,13 @@ export function AuthLayout({
 }) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
-      <div className="mx-auto grid w-full max-w-[1024px] grid-cols-1 rounded-xs border border-ink bg-surface lg:min-h-[60dvh] lg:grid-cols-12">
+      <div className="mx-auto grid w-full max-w-[1024px] grid-cols-1 rounded-xs border border-ink bg-surface lg:min-h-[540px] lg:grid-cols-12">
         <aside className="hidden bg-ink p-6 text-paper lg:col-span-5 lg:flex lg:flex-col lg:justify-between lg:p-7">
           <h2 className="font-display text-3xl leading-none font-bold tracking-tight uppercase lg:text-[40px]">
             Your seat is waiting.
           </h2>
 
-          <div className="flex flex-1 items-center justify-center py-4">
+          <div className="flex flex-1 items-center justify-center py-6">
             <AuthShowcase />
           </div>
 
