@@ -10,6 +10,7 @@ export interface EventRecord {
   priceMinor: number;
   totalSeats: number;
   seatsAvailable: number;
+  imageUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -24,6 +25,7 @@ export interface PublicEvent {
   priceMinor: number;
   totalSeats: number;
   seatsAvailable: number;
+  imageUrl: string | null;
 }
 
 export interface CreateEventRecordInput {
@@ -35,6 +37,7 @@ export interface CreateEventRecordInput {
   priceMinor: number;
   totalSeats: number;
   seatsAvailable: number;
+  imageUrl?: string | null;
 }
 
 export interface UpdateEventRecordInput {
@@ -44,6 +47,7 @@ export interface UpdateEventRecordInput {
   category?: EventCategory;
   startsAt?: Date;
   priceMinor?: number;
+  imageUrl?: string | null;
 }
 
 export interface EventSearchFilters {

@@ -97,6 +97,7 @@ export class FakeEventRepository implements EventRepository {
     const record: EventRecord = {
       id: randomUUID(),
       ...input,
+      imageUrl: input.imageUrl ?? null,
       createdAt: now,
       updatedAt: now,
     };

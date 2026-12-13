@@ -13,6 +13,7 @@ export interface CreateEventServiceInput {
   startsAt: Date;
   priceMinor: number;
   totalSeats: number;
+  imageUrl?: string | null;
 }
 
 export interface UpdateEventServiceInput {
@@ -22,6 +23,7 @@ export interface UpdateEventServiceInput {
   category?: EventCategory;
   startsAt?: Date;
   priceMinor?: number;
+  imageUrl?: string | null;
 }
 
 function toPublicEvent(event: EventRecord): PublicEvent {
@@ -35,6 +37,7 @@ function toPublicEvent(event: EventRecord): PublicEvent {
     priceMinor: event.priceMinor,
     totalSeats: event.totalSeats,
     seatsAvailable: event.seatsAvailable,
+    imageUrl: event.imageUrl,
   };
 }
 
@@ -94,6 +97,7 @@ export class EventService {
       priceMinor: input.priceMinor,
       totalSeats: input.totalSeats,
       seatsAvailable: input.totalSeats,
+      imageUrl: input.imageUrl ?? null,
     });
 
     return toPublicEvent(created);
@@ -151,6 +155,7 @@ export class EventService {
       ...(input.category !== undefined ? { category: input.category } : {}),
       ...(input.startsAt !== undefined ? { startsAt: input.startsAt } : {}),
       ...(input.priceMinor !== undefined ? { priceMinor: input.priceMinor } : {}),
+      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
     });
 
     if (!updated) {
