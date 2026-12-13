@@ -1,12 +1,12 @@
-# EventPass — Complete Frontend Context, Architecture & Design Specification
+# CrowdLine — Complete Frontend Context, Architecture & Design Specification
 
-> **Purpose of this document:** A complete, code-accurate reference of the current **EventPass** frontend (`frontend/`), created so you can understand every screen, color token, copy string, state machine, and test contract before refining the visual design and "un-slopping" generic AI styling — without breaking any business logic or automated tests.
+> **Purpose of this document:** A complete, code-accurate reference of the current **CrowdLine** frontend (`frontend/`), created so you can understand every screen, color token, copy string, state machine, and test contract before refining the visual design and "un-slopping" generic AI styling — without breaking any business logic or automated tests.
 
 ---
 
 ## 1. What This Website Is & Overall Context
 
-**EventPass** is a full-stack **Event Ticket Booking System** built with **React 19 + TypeScript (strict) + Vite + Tailwind CSS v4 + React Router v7 + `lucide-react`**.
+**CrowdLine** is a full-stack **Event Ticket Booking System** built with **React 19 + TypeScript (strict) + Vite + Tailwind CSS v4 + React Router v7 + `lucide-react`**.
 
 ### Core Purpose & Roles
 - **Regular users (`role: 'USER'`)** register, log in, discover upcoming events, filter/search events across multiple criteria, book tickets inside an interactive modal, and view/cancel their eligible bookings.
@@ -80,9 +80,9 @@ There is currently **no `tailwind.config.*` theme extension and no custom webfon
 ## 4. Screen-by-Screen Inventory (Layout, Copy & Behavior)
 
 ### A. Global Chrome & Navigation
-- **Browser `<title>` (`index.html`):** `EventPass — Event Ticket Booking`
+- **Browser `<title>` (`index.html`):** `CrowdLine — Event Ticket Booking`
 - **Navbar (`Navbar.tsx`):**
-  - Left brand link (`/`): `Ticket` icon + `EventPass`
+  - Left brand link (`/`): `Ticket` icon + `CrowdLine`
   - Authenticated desktop links (`hidden md:flex`): `Events` (`/`), `My Bookings` (`/bookings`), `Admin` (`/admin`, only if `isAdmin`), `{user.name} ({user.role})`, `Logout` button (`variant="secondary"`).
   - Anonymous desktop links: `Login` (`/login`), `Register` (`/register`).
   - Mobile (`md:hidden`): toggle button (`aria-label="Toggle navigation menu"`) opening stacked vertical drawer (`user.email` + `Logout` when authenticated).
@@ -94,9 +94,9 @@ There is currently **no `tailwind.config.*` theme extension and no custom webfon
 - **Login (`LoginPage.tsx`):**
   - Title: `Welcome back` / Subtitle: `Sign in to browse and book upcoming events.`
   - Status banner if redirected from register: `Account created! Sign in with your new credentials.`
-  - Fields: `Email`, `Password`, full-width `Sign in` button. Footer link: `New to EventPass? Create an account`.
+  - Fields: `Email`, `Password`, full-width `Sign in` button. Footer link: `New to CrowdLine? Create an account`.
 - **Register (`RegisterPage.tsx`):**
-  - Title: `Create your account` / Subtitle: `Join EventPass to reserve tickets in seconds.`
+  - Title: `Create your account` / Subtitle: `Join CrowdLine to reserve tickets in seconds.`
   - Fields: `Full name`, `Email`, `Password` (`Minimum 8 characters`), full-width `Create account` button. Footer link: `Already have an account? Sign in`.
 
 ### C. Events Dashboard (`/`, `EventsPage.tsx`)

@@ -12,7 +12,7 @@ export interface BookActionButtonProps extends Omit<
 }
 
 /**
- * Animated purchase CTA adapted from Uiverse (eleventhday/tidy-fox-94) into EventPass
+ * Animated purchase CTA adapted from Uiverse (eleventhday/tidy-fox-94) into CrowdLine
  * tokens: accent orange fill (#E0600F / #D9580A hover), ink text, and light-card
  * ink border with surface cutout key lines that animate strictly on hover and focus.
  */

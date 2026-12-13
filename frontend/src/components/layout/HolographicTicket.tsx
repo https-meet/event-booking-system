@@ -7,7 +7,7 @@ import { BRAND_NAME } from '../../config/brand';
 
 /**
  * Decorative holographic box-office ticket adapted from Uiverse (dexter-st) into
- * EventPass tokens: ticket yellow accent with warm light sheen, cutouts, serrated
+ * CrowdLine tokens: ticket yellow accent with warm light sheen, cutouts, serrated
  * perforations, CSS barcode, and ADMIT ONE / BRAND_NAME text only.
  */
 export function HolographicTicket() {

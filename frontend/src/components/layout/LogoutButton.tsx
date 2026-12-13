@@ -10,7 +10,7 @@ interface LogoutButtonProps {
 
 /**
  * Icon-to-label Logout button adapted from Uiverse (kennyotsu-monochromia) into
- * EventPass Box Office tokens: 40px square collapsed (transparent, 1px ink border)
+ * CrowdLine Box Office tokens: 40px square collapsed (transparent, 1px ink border)
  * expanding on hover/focus to 116px ink fill without shifting adjacent navbar items.
  */
 export function LogoutButton({ onClick, alwaysExpanded = false }: LogoutButtonProps) {

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as authContext from '../../context/AuthContext';
+import { BRAND_NAME } from '../../config/brand';
 import { Footer } from './Footer';
 
 function renderFooter(initialPath: string) {
@@ -29,7 +30,7 @@ describe('Footer link visibility', () => {
     });
 
     const { rerender } = renderFooter('/login');
-    expect(screen.getByText('EventPass')).toBeInTheDocument();
+    expect(screen.getByText(BRAND_NAME)).toBeInTheDocument();
     expect(screen.queryAllByRole('link')).toHaveLength(0);
 
     rerender(
