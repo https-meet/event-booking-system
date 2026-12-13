@@ -7,6 +7,7 @@ import {
 } from '../../src/modules/events/events.schemas';
 import { ValidationError } from '../../src/shared/errors/AppError';
 import { MAX_PRICE_MINOR, MAX_SEATS } from '../../src/shared/limits';
+import { validatePosterImageUrl } from '../../src/shared/poster-url';
 import { getValidatedQuery, validateQuery } from '../../src/shared/middleware/validate';
 
 describe('Events schemas and validateQuery middleware', () => {
@@ -165,5 +166,68 @@ describe('Events schemas and validateQuery middleware', () => {
     expect(() => addSeatsSchema.parse({ seats: 1e21 })).toThrow();
     expect(() => addSeatsSchema.parse({ seats: Infinity })).toThrow();
     expect(() => addSeatsSchema.parse({ seats: '1e400' })).toThrow();
+  });
+
+  describe('optional poster imageUrl validation (shared rules)', () => {
+    const validCases = [
+      { input: 'https://cdn.example.com/posters/conc-01.jpg', expected: 'https://cdn.example.com/posters/conc-01.jpg' },
+      { input: '  https://example.com/show.png?w=800  ', expected: 'https://example.com/show.png?w=800' },
+      { input: 'https://example.com/@artist/poster.webp', expected: 'https://example.com/@artist/poster.webp' },
+      { input: '/posters/conc-01.svg', expected: '/posters/conc-01.svg' },
+      { input: '  /posters/conf-01.svg  ', expected: '/posters/conf-01.svg' },
+    ];
+
+    const invalidCases = [
+      '',
+      '   ',
+      'http://example.com/poster.png',
+      'javascript:alert(1)',
+      'data:image/svg+xml,<svg></svg>',
+      '//evil.com/x.png',
+      '/\\evil.com',
+      '/posters\\bad.svg',
+      '/',
+      'https://',
+      'https://user:pass@host/x.png',
+      'https://user@host/x.png',
+      'https://@host/x.png',
+      'https://example.com/my poster.png',
+      'https://example.com/a\nb.png',
+      `https://example.com/${String.fromCharCode(0)}bad.png`,
+      `https://example.com/${'a'.repeat(485)}`,
+    ];
+
+    const baseCreate = {
+      code: 'IMG-1',
+      name: 'Poster Show',
+      venue: 'Main Hall',
+      category: 'CONCERT',
+      startsAt: '2026-12-25T10:00:00.000Z',
+      priceMinor: 1000,
+      totalSeats: 100,
+    };
+
+    it('accepts valid https:// and relative /... URLs in validatePosterImageUrl, createEventSchema, and updateEventSchema', () => {
+      for (const { input, expected } of validCases) {
+        expect(validatePosterImageUrl(input)).toEqual({ valid: true, value: expected });
+
+        const created = createEventSchema.parse({ ...baseCreate, imageUrl: input });
+        expect(created.imageUrl).toBe(expected);
+
+        const updated = updateEventSchema.parse({ imageUrl: input });
+        expect(updated.imageUrl).toBe(expected);
+      }
+
+      expect(createEventSchema.parse({ ...baseCreate, imageUrl: null }).imageUrl).toBeNull();
+      expect(updateEventSchema.parse({ imageUrl: null }).imageUrl).toBeNull();
+    });
+
+    it('rejects malformed, unsafe, credentialed, backslash, or oversized imageUrl values', () => {
+      for (const badUrl of invalidCases) {
+        expect(validatePosterImageUrl(badUrl).valid).toBe(false);
+        expect(() => createEventSchema.parse({ ...baseCreate, imageUrl: badUrl })).toThrow();
+        expect(() => updateEventSchema.parse({ imageUrl: badUrl })).toThrow();
+      }
+    });
   });
 });

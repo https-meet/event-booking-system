@@ -495,4 +495,72 @@ describe('Events routes (/api/events)', () => {
       expect(finalEvent.totalSeats).toBe(999_996);
     });
   });
+
+  describe('optional poster imageUrl on POST and PUT /api/events', () => {
+    const baseBody = {
+      code: 'POSTER-1',
+      name: 'Poster Event',
+      venue: 'Canvas Hall',
+      category: 'CONCERT',
+      startsAt: '2026-12-25T13:30:00.000Z',
+      priceMinor: 100000,
+      totalSeats: 100,
+    };
+
+    it('creates events with trimmed https:// or /posters/... URLs, preserves on unrelated PUT, and clears with null', async () => {
+      const createRes = await request(app)
+        .post('/api/events')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ ...baseBody, imageUrl: '  https://cdn.example.com/posters/show.jpg  ' });
+
+      expect(createRes.status).toBe(201);
+      expect(createRes.body.event.imageUrl).toBe('https://cdn.example.com/posters/show.jpg');
+      const eventId = createRes.body.event.id as string;
+
+      const keepRes = await request(app)
+        .put(`/api/events/${eventId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: 'Renamed Event' });
+
+      expect(keepRes.status).toBe(200);
+      expect(keepRes.body.event.imageUrl).toBe('https://cdn.example.com/posters/show.jpg');
+
+      const relRes = await request(app)
+        .put(`/api/events/${eventId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ imageUrl: ' /posters/conc-01.svg ' });
+
+      expect(relRes.status).toBe(200);
+      expect(relRes.body.event.imageUrl).toBe('/posters/conc-01.svg');
+
+      const clearRes = await request(app)
+        .put(`/api/events/${eventId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ imageUrl: null });
+
+      expect(clearRes.status).toBe(200);
+      expect(clearRes.body.event.imageUrl).toBeNull();
+    });
+
+    it('rejects javascript:, data:, http://, //evil.com, /\\evil.com, and credentialed URLs with 400 VALIDATION_ERROR', async () => {
+      const maliciousAndInvalid = [
+        'javascript:alert(1)',
+        'data:image/svg+xml,<svg></svg>',
+        'http://example.com/poster.png',
+        '//evil.com/x.png',
+        '/\\evil.com',
+        'https://user:pass@host/x.png',
+      ];
+
+      for (const badUrl of maliciousAndInvalid) {
+        const res = await request(app)
+          .post('/api/events')
+          .set('Authorization', `Bearer ${adminToken}`)
+          .send({ ...baseBody, code: 'BAD-POSTER', imageUrl: badUrl });
+
+        expect(res.status).toBe(400);
+        expect(res.body.error.code).toBe('VALIDATION_ERROR');
+      }
+    });
+  });
 });
