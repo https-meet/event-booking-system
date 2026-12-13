@@ -31,6 +31,7 @@ const sampleBookings: BookingWithEvent[] = [
       venue: 'DY Patil Stadium',
       category: 'CONCERT',
       startsAt: '2026-12-25T13:30:00.000Z',
+      imageUrl: null,
     },
   },
   {
@@ -50,6 +51,7 @@ const sampleBookings: BookingWithEvent[] = [
       venue: 'Bangalore Convention Centre',
       category: 'CONFERENCE',
       startsAt: '2026-12-12T06:30:00.000Z',
+      imageUrl: null,
     },
   },
   {
@@ -69,6 +71,7 @@ const sampleBookings: BookingWithEvent[] = [
       venue: 'Prithvi Theatre',
       category: 'THEATRE',
       startsAt: '2026-12-29T14:00:00.000Z',
+      imageUrl: null,
     },
   },
 ];

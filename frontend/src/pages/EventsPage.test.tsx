@@ -21,6 +21,7 @@ const sampleEvent: EventItem = {
   priceMinor: 150000,
   totalSeats: 500,
   seatsAvailable: 120,
+  imageUrl: null,
 };
 
 function renderEventsPage() {

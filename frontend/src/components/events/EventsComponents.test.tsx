@@ -20,6 +20,7 @@ function makeEvent(overrides: Partial<EventItem> = {}): EventItem {
     priceMinor: 150000,
     totalSeats: 500,
     seatsAvailable: 120,
+    imageUrl: null,
     ...overrides,
   };
 }

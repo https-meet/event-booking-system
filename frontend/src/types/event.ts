@@ -10,6 +10,7 @@ export interface EventItem {
   priceMinor: number;
   totalSeats: number;
   seatsAvailable: number;
+  imageUrl: string | null;
 }
 
 export interface EventsListResponse {
@@ -38,6 +39,7 @@ export interface CreateEventRequest {
   startsAt: string;
   priceMinor: number;
   totalSeats: number;
+  imageUrl?: string | null;
 }
 
 export interface UpdateEventRequest {
@@ -47,6 +49,7 @@ export interface UpdateEventRequest {
   category: EventCategory;
   startsAt: string;
   priceMinor: number;
+  imageUrl?: string | null;
 }
 
 export interface AddSeatsRequest {
