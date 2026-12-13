@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { cancelBookingApi } from '../api/bookings.api';
 import { ApiError } from '../api/client';
 import { PageContainer } from '../components/layout/PageContainer';
@@ -150,14 +150,16 @@ export function MyBookingsPage() {
                         data-testid="booking-total"
                         className="mt-1 font-display text-2xl font-bold text-ink tabular-nums"
                       >
-                        {formatPrice(booking.totalPriceMinor)}
+                        {booking.totalPriceMinor === 0
+                          ? 'Free'
+                          : formatPrice(booking.totalPriceMinor)}
                       </p>
                     </div>
 
                     {booking.cancellable === true && (
                       <div className="mt-3 sm:mt-4 sm:flex sm:justify-end">
                         <Button
-                          variant="danger"
+                          variant="dangerOutline"
                           size="sm"
                           onClick={() => openCancelDialog(booking)}
                         >
@@ -169,7 +171,7 @@ export function MyBookingsPage() {
                 }
               >
                 <div className="flex items-start gap-3.5">
-                  <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xs border border-line bg-paper">
+                  <div className="hidden h-14 w-14 shrink-0 overflow-hidden rounded-xs border border-line bg-paper md:block">
                     <EventPoster
                       code={booking.event.code}
                       category={booking.event.category}
@@ -188,25 +190,21 @@ export function MyBookingsPage() {
                       <Badge tone={isConfirmed ? 'success' : 'muted'}>
                         {isConfirmed ? 'Confirmed' : 'Cancelled'}
                       </Badge>
-                      <span className="font-mono text-xs text-ink-3">{booking.event.code}</span>
-                      <span className="font-mono text-xs text-ink-3">
-                        REF {shortBookingRef(booking.id)}
-                      </span>
                     </div>
 
                     <h2 className="font-display text-2xl leading-tight font-bold text-ink">
                       {booking.event.name}
                     </h2>
 
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
                       <span className="flex items-center gap-1.5">
                         <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
                         {booking.event.venue}
                       </span>
-                      <span className="flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
-                        {formatDateTime(booking.event.startsAt)}
+                      <span className="font-mono text-xs text-ink-3">
+                        REF {shortBookingRef(booking.id)}
                       </span>
+                      <span className="sr-only">{formatDateTime(booking.event.startsAt)}</span>
                     </div>
 
                     <p className="font-mono text-xs text-ink-3">

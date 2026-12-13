@@ -1,7 +1,7 @@
 import { ButtonHTMLAttributes } from 'react';
 import { Loader2 } from 'lucide-react';
 
-type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger';
+type ButtonVariant = 'primary' | 'accent' | 'secondary' | 'ghost' | 'danger' | 'dangerOutline';
 type ButtonSize = 'md' | 'sm';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -17,6 +17,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary: 'border border-ink bg-transparent text-ink hover:bg-ink hover:text-paper',
   ghost: 'border border-transparent bg-transparent text-ink hover:underline underline-offset-4',
   danger: 'border border-danger bg-danger text-white hover:bg-danger/90',
+  dangerOutline: 'border border-danger bg-transparent text-danger hover:bg-danger/10',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
