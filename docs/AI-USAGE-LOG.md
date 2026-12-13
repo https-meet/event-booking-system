@@ -71,3 +71,12 @@
 - What went wrong / what I corrected: Preserved `EventRepository.addSeats(id, seats)` delegating to `addSeatsWithinCap(id, seats, MAX_SEATS)` so existing repository tests required no edits, and refactored repeated `minPrice`/`maxPrice` validation into `parsePriceFilterField` in `filterParams.ts`.
 - What I learned: Why syntax/sign checks without domain upper bounds let numbers overflow PostgreSQL `Int` (`500`), and how `totalSeats <= maxSeats - seats` inside a transaction eliminates capacity-cap races.
 - Prompts file: *(to be exported at `fix/numeric-limits` checkpoint into `prompts/`)*
+
+## 2026-12-12 — UI Polish (`style/ui-polish`): "Box Office" Design System & `PasswordInput`
+- Tool & model: Google Antigravity (Gemini 4 Hydrogen)
+- What I asked the AI to do: Redesign the frontend UI to the "Box Office" design system (`paper`/`surface`/`ink` tokens, self-hosted `@fontsource/*` fonts, `BRAND_NAME = 'EventPass'`, reusable `Ticket` card/pass motif, `AuthShell`, dense Admin table, 404 page, and TDD `PasswordInput` + ticket display helpers) with zero behavior changes and zero modifications to existing tests.
+- What the AI produced: `@theme` palette/font tokens (`index.css`), `@fontsource` setup (`main.tsx`), `brand.ts`, restyled UI primitives, TDD `PasswordInput`, `formatDateParts`, `getSeatLevel`, `shortBookingRef`, `Navbar`/`Footer`/`AuthShell`, `Ticket` motif, restyled `EventsPage`, `BookTicketsModal`, `LoginPage`/`RegisterPage`, `MyBookingsPage`, `AdminPage`/modals, `NotFoundPage`, updated `docs/walkthrough/04-frontend-core.md` (`UI design decisions`), `docs/INTERVIEW-NOTES.md`, and refreshed `docs/test-report/frontend-test-report.txt`.
+- What I changed or wrote myself: Supplied the Box Office design specification (`10-design-system-and-ui-redesign.md`), required strict TDD for all new helpers and `PasswordInput`, enforced the anti-slop grep gate (`0` hits outside `ticket.tsx`), and verified WCAG contrast pairings plus sequential backend and frontend test runs.
+- What went wrong / what I corrected: Removed unused legacy `'violet'`/`'slate'` badge tones in `badgeTones.ts` and `MyBookingsPage.tsx` so the grep gate passed cleanly with zero hits, and formatted 4 modified files via Prettier.
+- What I learned: How isolating visual structure into CSS `@theme` tokens and one `Ticket` layout primitive transforms an entire UI consistently without touching domain helpers, API clients, or existing component tests.
+- Prompts file: *(to be exported at `style/ui-polish` checkpoint into `prompts/`)*

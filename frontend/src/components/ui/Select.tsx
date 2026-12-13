@@ -15,13 +15,16 @@ export function Select({ label, options, id, className = '', ...props }: SelectP
   const selectId = id ?? generatedId;
 
   return (
-    <div className="space-y-1">
-      <label htmlFor={selectId} className="block text-sm font-medium text-slate-700">
+    <div className="space-y-1.5">
+      <label
+        htmlFor={selectId}
+        className="block text-xs font-semibold tracking-wider text-ink-2 uppercase"
+      >
         {label}
       </label>
       <select
         id={selectId}
-        className={`w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-xs focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none ${className}`}
+        className={`h-10 w-full rounded-xs border border-line-strong bg-surface px-3 text-sm text-ink transition-colors duration-150 focus:border-ink focus:outline-none ${className}`}
         {...props}
       >
         {options.map((opt) => (

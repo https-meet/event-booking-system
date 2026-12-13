@@ -21,11 +21,11 @@ function AdminTableSkeleton() {
   return (
     <div
       aria-label="Loading admin events"
-      className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
+      className="animate-pulse rounded-xs border border-line bg-surface p-6"
     >
       <div className="space-y-4">
         {Array.from({ length: 4 }, (_, index) => (
-          <div key={index} className="h-10 w-full rounded-lg bg-slate-100" />
+          <div key={index} className="h-10 w-full rounded-xs bg-paper" />
         ))}
       </div>
     </div>
@@ -119,10 +119,12 @@ export function AdminPage() {
 
   return (
     <PageContainer>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Admin Panel</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-ink uppercase">
+            Admin Panel
+          </h1>
+          <p className="mt-1 text-sm text-ink-2">
             Manage upcoming events, pricing, capacity, and seat additions.
           </p>
         </div>
@@ -151,9 +153,9 @@ export function AdminPage() {
       )}
 
       {!loading && !error && events.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+        <div className="overflow-x-auto rounded-xs border border-line bg-surface">
+          <table className="min-w-full border-collapse text-left text-sm">
+            <thead className="border-b border-ink bg-surface font-mono text-xs font-medium tracking-wider text-ink-2 uppercase">
               <tr>
                 <th scope="col" className="px-4 py-3">
                   Code
@@ -175,42 +177,46 @@ export function AdminPage() {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {events.map((event) => (
-                <tr key={event.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3.5 font-mono text-xs font-semibold whitespace-nowrap text-slate-700">
+                <tr key={event.id} className="transition-colors hover:bg-paper">
+                  <td className="px-4 py-3.5 font-mono text-xs font-medium whitespace-nowrap text-ink-2">
                     {event.code}
                   </td>
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-900">{event.name}</span>
+                      <span className="font-semibold text-ink">{event.name}</span>
                       <Badge tone={getCategoryTone(event.category)}>{event.category}</Badge>
                     </div>
-                    <p className="text-xs text-slate-500">{event.venue}</p>
+                    <p className="text-xs text-ink-3">{event.venue}</p>
                   </td>
-                  <td className="px-4 py-3.5 whitespace-nowrap text-slate-600">
+                  <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap text-ink-2">
                     {formatDateTime(event.startsAt)}
                   </td>
                   <td
                     data-testid={`admin-price-${event.id}`}
-                    className="px-4 py-3.5 font-semibold whitespace-nowrap text-slate-900"
+                    className="px-4 py-3.5 font-mono font-semibold whitespace-nowrap text-ink tabular-nums"
                   >
                     {formatPrice(event.priceMinor)}
                   </td>
-                  <td className="px-4 py-3.5 whitespace-nowrap text-slate-700">
+                  <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap text-ink-2 tabular-nums">
                     {event.seatsAvailable} / {event.totalSeats}
                   </td>
                   <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                    <div className="inline-flex items-center gap-2">
-                      <Button variant="secondary" onClick={() => openEditModal(event)}>
+                    <div className="inline-flex items-center gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => openEditModal(event)}>
                         Edit
                       </Button>
-                      <Button variant="secondary" onClick={() => setSeatsEvent(event)}>
+                      <Button variant="ghost" size="sm" onClick={() => setSeatsEvent(event)}>
                         Add seats
                       </Button>
-                      <Button variant="danger" onClick={() => openDeleteDialog(event)}>
+                      <button
+                        type="button"
+                        onClick={() => openDeleteDialog(event)}
+                        className="inline-flex cursor-pointer items-center justify-center rounded-xs px-3 py-1.5 text-xs font-medium text-danger transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                      >
                         Delete
-                      </Button>
+                      </button>
                     </div>
                   </td>
                 </tr>

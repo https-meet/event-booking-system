@@ -1,6 +1,7 @@
-import { formatDateTime } from './formatDateTime';
+import { formatDateParts, formatDateTime } from './formatDateTime';
 import { formatPrice } from './formatPrice';
-import { getEventBookingStatus } from './eventStatus';
+import { getEventBookingStatus, getSeatLevel } from './eventStatus';
+import { shortBookingRef } from './bookingRef';
 
 function normalizeWhitespace(value: string): string {
   return value.replace(/\s+/g, ' ').trim();
@@ -52,5 +53,31 @@ describe('getEventBookingStatus', () => {
     expect(
       getEventBookingStatus({ seatsAvailable: 5, startsAt: '2026-12-20T10:00:01.000Z' }, now),
     ).toEqual({ disabled: false, label: 'Book', reason: 'AVAILABLE' });
+  });
+});
+
+describe('formatDateParts', () => {
+  it('breaks a UTC ISO timestamp into local Asia/Kolkata weekday, day, month, and time', () => {
+    expect(formatDateParts('2026-12-25T13:30:00.000Z')).toEqual({
+      weekday: 'FRI',
+      day: '25',
+      month: 'DEC',
+      time: '7:00 pm',
+    });
+  });
+});
+
+describe('getSeatLevel', () => {
+  it('returns sold at 0, low at <= 20% remaining, and ok above 20%', () => {
+    expect(getSeatLevel(0, 100)).toBe('sold');
+    expect(getSeatLevel(20, 100)).toBe('low');
+    expect(getSeatLevel(19, 100)).toBe('low');
+    expect(getSeatLevel(21, 100)).toBe('ok');
+  });
+});
+
+describe('shortBookingRef', () => {
+  it('formats the first 8 characters of a booking id in uppercase', () => {
+    expect(shortBookingRef('a1b2c3d4-e5f6-7890-1234-567890abcdef')).toBe('A1B2C3D4');
   });
 });

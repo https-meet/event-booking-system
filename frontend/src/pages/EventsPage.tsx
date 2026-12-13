@@ -33,6 +33,19 @@ export function EventsPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
+  const todayLabel = useMemo(
+    () =>
+      new Intl.DateTimeFormat('en-IN', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+        .format(new Date())
+        .toUpperCase(),
+    [],
+  );
+
   function handleResetFilters() {
     setDraft(EMPTY_EVENT_FILTER_DRAFT);
     clearFilterError();
@@ -49,17 +62,27 @@ export function EventsPage() {
   }
 
   return (
-    <div>
-      <section className="bg-gradient-to-br from-indigo-950 via-indigo-900 to-violet-800 px-4 py-10 text-white sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl space-y-6">
-          <div className="max-w-2xl">
-            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Live events, zero hassle.
-            </h1>
-            <p className="mt-2 text-sm text-indigo-100 sm:text-base">
-              Discover concerts, tech conferences, sports finals, and theatre nights near you.
-            </p>
-          </div>
+    <PageContainer>
+      {routeNotice && (
+        <div
+          role="status"
+          className="mb-6 rounded-xs border border-line border-l-4 border-l-caution bg-surface px-4 py-3 text-sm font-medium text-ink"
+        >
+          {routeNotice}
+        </div>
+      )}
+
+      <section className="pb-8">
+        <p className="font-mono text-xs tracking-wider text-ink-3 uppercase">{todayLabel}</p>
+        <h1 className="mt-2 font-display text-4xl leading-none font-bold tracking-tight text-ink uppercase sm:text-[56px]">
+          What&apos;s on.
+        </h1>
+        <div className="mt-3 h-1 w-16 bg-ticket" aria-hidden="true" />
+        <p className="mt-3 max-w-2xl text-[15px] text-ink-2">
+          Concerts, conferences, matches and plays. Pick a date, pick your seats.
+        </p>
+
+        <div className="mt-6">
           <EventFilters
             draft={draft}
             errors={liveValidation.errors}
@@ -70,20 +93,13 @@ export function EventsPage() {
         </div>
       </section>
 
-      <PageContainer>
-        {routeNotice && (
-          <div
-            role="status"
-            className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"
-          >
-            {routeNotice}
-          </div>
-        )}
-
-        <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-xl font-bold text-slate-900">Upcoming Events</h2>
+      <section aria-label="Upcoming events list" className="pt-4">
+        <div className="mb-6 flex items-baseline justify-between border-b border-line pb-3">
+          <h2 className="font-display text-[32px] leading-tight font-bold tracking-tight text-ink uppercase">
+            Upcoming events
+          </h2>
           {!loading && !error && (
-            <span className="text-sm text-slate-600">
+            <span className="font-mono text-xs text-ink-3 tabular-nums">
               {events.length} {events.length === 1 ? 'event' : 'events'}
             </span>
           )}
@@ -98,7 +114,7 @@ export function EventsPage() {
           onClearFilters={handleResetFilters}
           onBook={setSelectedEvent}
         />
-      </PageContainer>
+      </section>
 
       <BookTicketsModal
         event={selectedEvent}
@@ -106,6 +122,6 @@ export function EventsPage() {
         onBooked={handleBooked}
       />
       <Toast toast={toast} onDismiss={() => setToast(null)} />
-    </div>
+    </PageContainer>
   );
 }

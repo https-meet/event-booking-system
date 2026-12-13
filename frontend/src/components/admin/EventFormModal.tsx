@@ -214,9 +214,9 @@ function EventFormModalContent({
         </div>
 
         {isEdit && eventToEdit ? (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-700">
-            <span className="font-medium text-slate-900">Seats:</span>{' '}
-            <span>
+          <div className="rounded-xs border border-line bg-paper px-3.5 py-2.5 text-sm text-ink-2">
+            <span className="font-medium text-ink">Seats:</span>{' '}
+            <span className="font-mono tabular-nums">
               {eventToEdit.seatsAvailable} / {eventToEdit.totalSeats} seats available (read-only)
             </span>
           </div>
@@ -236,7 +236,7 @@ function EventFormModalContent({
         {serverError && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700"
+            className="rounded-xs border border-danger/40 bg-danger/5 px-3 py-2 text-sm font-medium text-danger"
           >
             {serverError}
           </div>

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Calendar, MapPin, Minus, Plus } from 'lucide-react';
 import { bookTicketsApi } from '../../api/bookings.api';
 import { ApiError } from '../../api/client';
 import { Booking } from '../../types/booking';
@@ -66,29 +66,37 @@ function BookTicketsModalForm({
 
   return (
     <Modal open title={`Book tickets — ${event.name}`} onClose={onClose}>
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div className="rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700">
-          <p className="font-semibold text-slate-900">{event.venue}</p>
-          <p className="mt-0.5 text-xs text-slate-600">{formatDateTime(event.startsAt)}</p>
-          <p className="mt-2 text-xs font-medium text-indigo-700">
-            {event.seatsAvailable} seats available · {formatPrice(event.priceMinor)} each
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="rounded-xs border border-line bg-paper p-3.5 text-sm">
+          <p className="font-display text-xl font-bold text-ink">{event.name}</p>
+          <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-2">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
+            <span>{event.venue}</span>
+          </p>
+          <p className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-ink-2">
+            <Calendar className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
+            <span>{formatDateTime(event.startsAt)}</span>
+          </p>
+          <p className="mt-2 font-mono text-xs text-ink-2 tabular-nums">
+            {event.seatsAvailable} seats left ·{' '}
+            {event.priceMinor === 0 ? 'Free' : `${formatPrice(event.priceMinor)} each`}
           </p>
         </div>
 
-        <div>
+        <div className="border-t border-dashed border-line-strong pt-4">
           <label
             htmlFor="ticket-quantity"
-            className="mb-2 block text-sm font-medium text-slate-700"
+            className="mb-2 block text-xs font-semibold tracking-wider text-ink-2 uppercase"
           >
             Number of tickets
           </label>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <Button
               variant="secondary"
               aria-label="Decrease tickets"
               disabled={tickets <= 1 || submitting}
               onClick={() => setTickets((prev) => clampTickets(prev - 1))}
-              className="px-3"
+              className="h-10 w-10 px-0"
             >
               <Minus className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -99,38 +107,41 @@ function BookTicketsModalForm({
               max={maxSeats}
               value={tickets}
               onChange={(e) => setTickets(clampTickets(Number(e.target.value)))}
-              className="w-20 rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+              className="h-10 w-20 rounded-xs border border-line-strong bg-surface px-3 text-center font-mono text-sm font-medium text-ink tabular-nums focus:border-ink focus:outline-none"
             />
             <Button
               variant="secondary"
               aria-label="Increase tickets"
               disabled={tickets >= maxSeats || submitting}
               onClick={() => setTickets((prev) => clampTickets(prev + 1))}
-              className="px-3"
+              className="h-10 w-10 px-0"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
         </div>
 
-        <div className="flex items-center justify-between rounded-xl border border-indigo-100 bg-indigo-50/70 px-4 py-3">
-          <span className="text-sm font-medium text-indigo-950">Total amount</span>
-          <span data-testid="booking-total" className="text-lg font-bold text-indigo-700">
-            {formatPrice(event.priceMinor * tickets)}
+        <div className="flex items-baseline justify-between border-t border-dashed border-line-strong pt-4">
+          <span className="text-xs font-semibold tracking-wider text-ink-2 uppercase">Total</span>
+          <span
+            data-testid="booking-total"
+            className="font-display text-2xl font-bold text-ink tabular-nums"
+          >
+            {event.priceMinor === 0 ? 'Free' : formatPrice(event.priceMinor * tickets)}
           </span>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700"
+            className="rounded-xs border border-line border-l-4 border-l-danger bg-paper px-3 py-2 text-sm font-medium text-danger"
           >
             {error}
           </div>
         )}
 
-        <div className="flex justify-end gap-2 pt-2">
-          <Button variant="ghost" onClick={onClose} disabled={submitting}>
+        <div className="flex justify-end gap-2 border-t border-line pt-4">
+          <Button variant="secondary" onClick={onClose} disabled={submitting}>
             Cancel
           </Button>
           <Button type="submit" loading={submitting}>

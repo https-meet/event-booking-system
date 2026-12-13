@@ -32,5 +32,34 @@ The React single-page app lets users sign up, sign in, browse upcoming events, s
 - **React 19 + `eslint-plugin-react-hooks` strict rules:** Calling `setState` synchronously inside `useEffect` (e.g., to reset modal quantity or set `loading = true`) triggers `react-hooks/set-state-in-effect`. Keying `BookTicketsModalForm` by `event.id` and tracking `loadedKey !== requestKey` in `useEvents` eliminates redundant cascading renders cleanly.
 - **Timezone-sensitive tests:** Running formatting and local-day tests on CI machines in UTC vs developer laptops in `Asia/Kolkata` can cause date strings to drift. Setting `process.env.TZ = 'Asia/Kolkata'` in `frontend/vitest.config.ts` and normalizing Intl non-breaking spaces in assertions keeps tests deterministic everywhere.
 
+## UI design decisions (`style/ui-polish` — Box Office)
+
+After the core behavior and bug fixes were complete, we restyled the frontend into the **"Box Office"** visual theme without altering API calls, validation rules, or state behavior:
+
+- **Warm archival palette instead of generic slate/indigo:** Defined semantic CSS custom properties (`paper` `#f3f1ec`, `surface` `#fbfaf8`, `ink` `#16181d`, `ink-2` `#484c55`, `ink-3` `#666a73`, `line` `#d8d4ca`, `line-strong` `#8f8a7d`, and accent yellow `ticket` `#f2b705`) plus four earthy category ink colours (`concert` `#b4361a`, `conference` `#1e3a5f`, `sports` `#2e6b3e`, `theatre` `#6e1f3b`). Using Tailwind v4 `@theme` tokens lets every page read and share one cohesive palette.
+- **Self-hosted typography (`@fontsource/*`):** Bundled `Barlow Condensed` (600/700) for compact uppercase display titles/prices, `IBM Plex Sans` (400/500/600) for readable UI body copy, and `IBM Plex Mono` (400/500) for tabular ticket dates, event codes, seat counts, and booking references (`shortBookingRef`). Self-hosting guarantees fonts render offline and during CI/Vite builds without external CDN requests.
+- **Printed ticket motif (`Ticket.tsx` + helpers):** Event cards and My Bookings passes reuse one `Ticket` primitive featuring a category-colored left date stub (`formatDateParts`), a dashed perforation seam with two paper-colored semicircle notches (`rounded-full` isolated strictly inside `ticket.tsx`), and optional CSS `SOLD_OUT` / `STARTED` stamps (`after:content-[...]`). My Bookings adds a dashed, grey-stub state for cancelled tickets and an 8-character uppercase reference (`REF ...`).
+- **Why no gradients, blurred glass, or rounded pill buttons:** Avoiding purple/indigo gradients, `backdrop-blur`, heavy drop shadows, and pill badges keeps focus on crisp 1px borders (`rounded-xs`), flat colour contrast, and printed box-office hierarchy while remaining trivial to inspect cleanly via a repository grep gate.
+- **Why no event poster images or fake QR codes:** The backend schema has no image upload or check-in verification endpoints. Skipping unbacked images avoids broken/stock imagery and keeps the focus on clear typography and real seat availability (`getSeatLevel` highlighting "Few left" at <= 20% seats).
+- **`PasswordInput` accessibility without breaking tests:** Added a show/hide toggle button using `aria-pressed`, `aria-controls`, and `<span className="sr-only">Show/Hide password</span>` rather than `aria-label` so Testing Library queries like `getByLabelText(/password/i)` still resolve uniquely to the input.
+- **Verified WCAG 2.1 contrast ratios:**
+
+| Pairing | Ratio | Meets |
+|---|---|---|
+| `ink` (`#16181d`) on `paper` (`#f3f1ec`) | 15.73:1 | AA / AAA text |
+| `ink` (`#16181d`) on `surface` (`#fbfaf8`) | 17.02:1 | AA / AAA text |
+| `ink-2` (`#484c55`) on `paper` (`#f3f1ec`) | 7.62:1 | AA / AAA text |
+| `ink-3` (`#666a73`) on `paper` (`#f3f1ec`) | 4.80:1 | AA normal text |
+| `ink-3` (`#666a73`) on `surface` (`#fbfaf8`) | 5.20:1 | AA normal text |
+| `ink` (`#16181d`) on `ticket` (`#f2b705`) | 9.77:1 | AA / AAA text |
+| `#ffffff` on `concert` (`#b4361a`) | 6.03:1 | AA text |
+| `#ffffff` on `conference` (`#1e3a5f`) | 11.50:1 | AA / AAA text |
+| `#ffffff` on `sports` (`#2e6b3e`) | 6.39:1 | AA text |
+| `#ffffff` on `theatre` (`#6e1f3b`) | 10.93:1 | AA / AAA text |
+| `danger` (`#b42318`) on `surface` (`#fbfaf8`) | 6.30:1 | AA text |
+| `success` (`#1f6b3a`) on `surface` (`#fbfaf8`) | 6.25:1 | AA text |
+| `caution` (`#8a5300`) on `surface` (`#fbfaf8`) | 6.07:1 | AA text |
+| `line-strong` (`#8f8a7d`) on `surface` (`#fbfaf8`) | 3.30:1 | AA UI controls |
+
 ## Try it yourself
 In `frontend/src/components/events/EventsComponents.test.tsx`, add a test verifying that typing a number larger than `event.seatsAvailable` into the `BookTicketsModal` ticket quantity input clamps the value down to `event.seatsAvailable` and keeps the total price equal to `event.seatsAvailable * event.priceMinor`. Run `npm test` inside `frontend/` to see it pass!

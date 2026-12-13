@@ -14,23 +14,21 @@ export function Toast({ toast, onDismiss }: { toast: ToastMessage | null; onDism
     <div
       role="status"
       aria-live="polite"
-      className={`fixed right-4 bottom-4 z-50 flex max-w-sm items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-lg ${
-        isSuccess
-          ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-          : 'border-rose-200 bg-rose-50 text-rose-900'
+      className={`fixed inset-x-4 bottom-4 z-50 flex items-center gap-3 rounded-xs border border-line border-l-4 bg-surface px-4 py-3 text-sm font-medium text-ink shadow-[0_1px_0_rgba(22,24,29,0.06)] sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-sm ${
+        isSuccess ? 'border-l-success' : 'border-l-danger'
       }`}
     >
       {isSuccess ? (
-        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+        <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
       ) : (
-        <AlertCircle className="h-5 w-5 shrink-0 text-rose-600" aria-hidden="true" />
+        <AlertCircle className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />
       )}
       <span className="flex-1">{toast.message}</span>
       <button
         type="button"
         onClick={onDismiss}
         aria-label="Dismiss notification"
-        className="rounded p-1 hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:outline-none"
+        className="rounded-xs p-1 text-ink-2 transition-colors duration-150 hover:bg-paper hover:text-ink"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

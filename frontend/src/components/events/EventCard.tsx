@@ -1,11 +1,12 @@
-import { Calendar, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { EventItem } from '../../types/event';
-import { getEventBookingStatus } from '../../utils/eventStatus';
-import { formatDateTime } from '../../utils/formatDateTime';
+import { getEventBookingStatus, getSeatLevel } from '../../utils/eventStatus';
+import { formatDateParts } from '../../utils/formatDateTime';
 import { formatPrice } from '../../utils/formatPrice';
 import { Badge } from '../ui/Badge';
 import { getCategoryTone } from '../ui/badgeTones';
 import { Button } from '../ui/Button';
+import { Ticket, TicketStamp } from '../ui/ticket';
 
 export function EventCard({
   event,
@@ -15,56 +16,60 @@ export function EventCard({
   onBook: (event: EventItem) => void;
 }) {
   const status = getEventBookingStatus(event);
+  const seatLevel = getSeatLevel(event.seatsAvailable, event.totalSeats);
+  const dateParts = formatDateParts(event.startsAt);
   const ratio =
     event.totalSeats > 0 ? Math.min(100, (event.seatsAvailable / event.totalSeats) * 100) : 0;
 
+  const stamp: TicketStamp =
+    status.reason === 'SOLD_OUT' ? 'SOLD_OUT' : status.reason === 'STARTED' ? 'STARTED' : null;
+
+  const meterFillClass =
+    seatLevel === 'sold' ? 'bg-danger' : seatLevel === 'low' ? 'bg-caution' : 'bg-ink';
+
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-md">
+    <Ticket category={event.category} dateParts={dateParts} muted={status.disabled} stamp={stamp}>
       <div>
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <Badge tone={getCategoryTone(event.category)}>{event.category}</Badge>
-          <span className="text-xs font-medium text-slate-400">{event.code}</span>
+          <span className="font-mono text-xs text-ink-3">{event.code}</span>
         </div>
 
-        <h2 className="text-lg font-bold text-slate-900">{event.name}</h2>
+        <h2 className="font-display text-2xl leading-tight font-bold tracking-tight text-ink">
+          {event.name}
+        </h2>
 
-        <div className="mt-3 space-y-1.5 text-sm text-slate-600">
-          <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-indigo-500" aria-hidden="true" />
-            <span>{event.venue}</span>
-          </p>
-          <p className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 shrink-0 text-indigo-500" aria-hidden="true" />
-            <span>{formatDateTime(event.startsAt)}</span>
-          </p>
-        </div>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm text-ink-2">
+          <MapPin className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+          <span className="truncate">{event.venue}</span>
+        </p>
 
         <div className="mt-4">
-          <div className="mb-1 flex items-center justify-between text-xs font-medium text-slate-600">
-            <span>Seats remaining</span>
-            <span>
-              {event.seatsAvailable} / {event.totalSeats}
+          <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+            <span className="font-mono text-ink-2 tabular-nums">
+              {event.seatsAvailable} / {event.totalSeats} seats left
             </span>
+            {seatLevel === 'low' && (
+              <span className="font-semibold tracking-wider text-caution uppercase">Few left</span>
+            )}
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-1 w-full bg-line">
             <div
-              className={`h-full rounded-full transition-all ${
-                event.seatsAvailable === 0
-                  ? 'bg-rose-400'
-                  : ratio <= 20
-                    ? 'bg-amber-500'
-                    : 'bg-indigo-600'
-              }`}
+              className={`h-full transition-colors duration-150 ${meterFillClass}`}
               style={{ width: `${ratio}%` }}
             />
           </div>
         </div>
       </div>
 
-      <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+      <div className="mt-4 flex items-end justify-between gap-3 border-t border-line pt-3.5">
         <div>
-          <span className="block text-xs text-slate-500">Ticket price</span>
-          <span className="text-lg font-bold text-slate-900">{formatPrice(event.priceMinor)}</span>
+          <span className="block font-display text-2xl leading-none font-bold text-ink tabular-nums">
+            {event.priceMinor === 0 ? 'Free' : formatPrice(event.priceMinor)}
+          </span>
+          {event.priceMinor > 0 && (
+            <span className="mt-1 block text-xs text-ink-3">per ticket</span>
+          )}
         </div>
         <Button
           disabled={status.disabled}
@@ -74,6 +79,6 @@ export function EventCard({
           {status.label}
         </Button>
       </div>
-    </article>
+    </Ticket>
   );
 }

@@ -6,6 +6,8 @@ export interface EventBookButtonState {
   reason: 'SOLD_OUT' | 'STARTED' | 'AVAILABLE';
 }
 
+export type SeatLevel = 'sold' | 'low' | 'ok';
+
 /**
  * Computes the Book button state for an event card against the current instant.
  */
@@ -22,4 +24,15 @@ export function getEventBookingStatus(
   }
 
   return { disabled: false, label: 'Book', reason: 'AVAILABLE' };
+}
+
+/**
+ * Categorizes remaining seat ratio for visual meter and "Few left" tag thresholds.
+ */
+export function getSeatLevel(seatsAvailable: number, totalSeats: number): SeatLevel {
+  if (seatsAvailable <= 0) {
+    return 'sold';
+  }
+  const ratio = totalSeats > 0 ? (seatsAvailable / totalSeats) * 100 : 0;
+  return ratio <= 20 ? 'low' : 'ok';
 }
